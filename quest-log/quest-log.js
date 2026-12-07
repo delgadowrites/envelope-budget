@@ -253,11 +253,16 @@
     results.rows.forEach((row) => {
       const item = el("div", "ql-row " + (row.pass ? "ql-pass" : "ql-fail"));
       item.append(el("p", "ql-row-status", (row.pass ? "✅ Passed: " : "❌ Not yet: ") + row.name));
-      const wanted = el("p", "ql-row-detail");
-      wanted.append(el("strong", null, "Wanted: "), row.wanted);
-      const got = el("p", "ql-row-detail");
-      got.append(el("strong", null, "Got: "), row.got);
-      item.append(wanted, got);
+      if (row.called) {
+        const called = el("p", "ql-row-called");
+        called.append(el("code", null, row.called));
+        item.append(called);
+      }
+      const values = el("dl", "ql-row-values");
+      values.append(el("dt", null, "Wanted"), el("dd", null, row.wanted));
+      values.append(el("dt", null, "Got"), el("dd", null, row.got));
+      item.append(values);
+      if (!row.pass && row.note) item.append(el("p", "ql-row-note", "💡 " + row.note));
       area.append(item);
     });
 

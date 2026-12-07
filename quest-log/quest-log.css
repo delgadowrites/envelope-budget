@@ -248,6 +248,37 @@ a {
   word-break: break-word;
 }
 
+.ql-row-called code {
+  font-size: 13px;
+  color: #9aa0aa;
+  word-break: break-word;
+}
+
+.ql-row-values {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.ql-row-values dt {
+  font-weight: 700;
+  color: #9aa0aa;
+}
+
+.ql-row-values dd {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  word-break: break-word;
+}
+
+.ql-row-note {
+  margin-top: 6px !important;
+  font-size: 13px;
+  color: #f3d98b;
+}
+
 .ql-complete {
   margin-top: 12px;
   padding: 12px;

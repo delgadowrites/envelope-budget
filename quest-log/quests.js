@@ -43,15 +43,29 @@
     return null;
   }
 
-  // Calls the learner's function and compares the result with the expected value
+  // A short plain-words clue for common wrong results (never the solution)
+  function noteFor(result) {
+    if (result === undefined)
+      return "undefined means no value came back. Check that a return runs with the value you want, after the loop finishes.";
+    if (typeof result === "number" && Number.isNaN(result))
+      return "NaN means math was done with something that isn't a number. A misspelled property name gives undefined, and undefined + a number = NaN.";
+    return null;
+  }
+
+  // Calls the learner's function and compares the result with the expected value.
+  // Result row: the call on one line, then Wanted / Got as plain values.
   function expectCall(fnName, args, argsText, expected) {
     return function () {
       const missing = needFunction(fnName);
       if (missing) return missing;
       const result = QL.getGlobal(fnName)(...args);
-      const wanted = fnName + "(" + argsText + ") returns " + show(expected);
-      const got = fnName + "(" + argsText + ") returned " + show(result);
-      return result === expected ? pass(wanted, got) : fail(wanted, got);
+      return {
+        pass: result === expected,
+        called: fnName + "(" + argsText + ")",
+        wanted: show(expected),
+        got: show(result),
+        note: noteFor(result),
+      };
     };
   }
 
@@ -68,18 +82,7 @@
     { id: "test-5", type: "purchase", amountCents: 8000, description: "Overspend", date: "2026-11-04", envelopeId: "env-b" },
   ];
 
-  const TEST_LIST_TEXT =
-    "the test list below (1 money in of 100000, a move of 30000 from Available to env-a, " +
-    "a purchase of 4500 from env-a, a move of 5000 from env-a to env-b, a purchase of 8000 from env-b)";
 
-  const TEST_LIST_CODE = [
-    "// The test list the checks use:",
-    '{ type: "money in", amountCents: 100000 }',
-    '{ type: "move",     amountCents: 30000, fromEnvelopeId: null,    toEnvelopeId: "env-a" }',
-    '{ type: "purchase", amountCents: 4500,  envelopeId: "env-a" }',
-    '{ type: "move",     amountCents: 5000,  fromEnvelopeId: "env-a", toEnvelopeId: "env-b" }',
-    '{ type: "purchase", amountCents: 8000,  envelopeId: "env-b" }',
-  ].join("\n");
 
   // ---------- Chapter 1 ----------
 
@@ -334,17 +337,48 @@
         title: "Envelope balance",
         zone: "Think",
         ticket:
-          "An envelope's balance isn't saved anywhere. It's calculated from the transactions. getEnvelopeBalance(envelopeId, transactions) goes through the list and returns that envelope's balance in cents.",
+          "An envelope's balance isn't saved anywhere. It's calculated by going through every transaction object in a transactions list. getEnvelopeBalance(targetEnvelopeId, transactions) returns the balance of ONE envelope (the one whose id you pass in), in cents.",
         acceptance: [
-          "A function getEnvelopeBalance(envelopeId, transactions) that returns a number of cents",
-          "A move whose toEnvelopeId is this envelope ADDS its amountCents",
-          "A move whose fromEnvelopeId is this envelope SUBTRACTS its amountCents",
-          "A purchase whose envelopeId is this envelope SUBTRACTS its amountCents",
-          "Everything else (money in, other envelopes) is skipped",
-          "It uses the transactions it's given (the parameter), not your sample list by name",
-          'With the test list: "env-a" → 20500, "env-b" → -3000, "env-c" → 0, and an empty list [] → 0',
+          'A function getEnvelopeBalance(targetEnvelopeId, transactions). targetEnvelopeId = the id of the envelope you want the balance of, e.g. "env-a". transactions = the list of transaction objects to go through. (You can name the parameters anything; the checks only use their order.)',
+          "The balance starts at 0",
+          "For each transaction object in transactions, check these 4 rows:",
+          'Row 1: the transaction\'s type is "move" AND the transaction\'s toEnvelopeId === targetEnvelopeId → ADD the transaction\'s amountCents (money moved INTO this envelope)',
+          'Row 2: the transaction\'s type is "move" AND the transaction\'s fromEnvelopeId === targetEnvelopeId → SUBTRACT the transaction\'s amountCents (money moved OUT OF this envelope)',
+          'Row 3: the transaction\'s type is "purchase" AND the transaction\'s envelopeId === targetEnvelopeId → SUBTRACT the transaction\'s amountCents (money spent FROM this envelope)',
+          'Row 4: anything else ("money in", or a transaction for a different envelope) → the balance doesn\'t change. No code needed: when no if matches, nothing happens and the loop moves on to the next transaction by itself. Don\'t use return here; return ends the whole function',
+          "After the loop, return the balance",
+          "Inside the function, use the transactions parameter, not your sample const transactions by name",
+          'Expected results: ("env-a", test list) → 20500 · ("env-b", test list) → -3000 · ("env-c", test list) → 0 · ("env-a", []) → 0',
         ],
-        example: { label: "Test list", code: TEST_LIST_CODE },
+        example: {
+          label: 'Example: getEnvelopeBalance("env-a", test list), step by step',
+          code: [
+            'getEnvelopeBalance("env-a", testList)',
+            "balance starts at 0",
+            "",
+            '1) type "money in", amountCents 100000',
+            "   money in → Row 4, no change",
+            "   balance: 0",
+            '2) type "move", amountCents 30000',
+            '   fromEnvelopeId null → toEnvelopeId "env-a"',
+            '   toEnvelopeId is "env-a" → Row 1, add',
+            "   balance: 30000",
+            '3) type "purchase", amountCents 4500',
+            '   envelopeId "env-a"',
+            '   envelopeId is "env-a" → Row 3, subtract',
+            "   balance: 25500",
+            '4) type "move", amountCents 5000',
+            '   fromEnvelopeId "env-a" → toEnvelopeId "env-b"',
+            '   fromEnvelopeId is "env-a" → Row 2, subtract',
+            "   balance: 20500",
+            '5) type "purchase", amountCents 8000',
+            '   envelopeId "env-b"',
+            '   different envelope → Row 4, no change',
+            "   balance: 20500",
+            "",
+            "returns 20500",
+          ].join("\n"),
+        },
         concepts: ["parameters", "for...of", "if / else if", "===", "+= and -="],
         mdn: [
           { label: "for...of", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of" },
@@ -353,15 +387,15 @@
         checks: [
           {
             name: "Money moved in, spent, moved out",
-            run: expectCall("getEnvelopeBalance", ["env-a", TEST_TRANSACTIONS], '"env-a", ' + TEST_LIST_TEXT, 20500),
+            run: expectCall("getEnvelopeBalance", ["env-a", TEST_TRANSACTIONS], '"env-a", testList', 20500),
           },
           {
             name: "Overspent envelope goes negative",
-            run: expectCall("getEnvelopeBalance", ["env-b", TEST_TRANSACTIONS], '"env-b", the same test list', -3000),
+            run: expectCall("getEnvelopeBalance", ["env-b", TEST_TRANSACTIONS], '"env-b", testList', -3000),
           },
           {
             name: "Envelope with no transactions",
-            run: expectCall("getEnvelopeBalance", ["env-c", TEST_TRANSACTIONS], '"env-c", the same test list', 0),
+            run: expectCall("getEnvelopeBalance", ["env-c", TEST_TRANSACTIONS], '"env-c", testList', 0),
           },
           {
             name: "Empty list",
@@ -376,15 +410,45 @@
         title: "Available",
         zone: "Think",
         ticket:
-          "Available is money that came in but isn't in an envelope yet. getAvailable(transactions) returns it in cents.",
+          "Available = money that came in but hasn't been moved into an envelope yet. getAvailable(transactions) goes through every transaction object in a transactions list and returns Available, in cents.",
         acceptance: [
-          "A function getAvailable(transactions) that returns a number of cents",
-          "Every \"money in\" ADDS its amountCents",
-          "Every move with fromEnvelopeId: null (from Available) SUBTRACTS its amountCents",
-          "Purchases and envelope-to-envelope moves are skipped (that money is already in envelopes)",
-          "With the test list → 70000; with an empty list [] → 0",
+          "A function getAvailable(transactions). transactions = the list of transaction objects to go through",
+          "Available starts at 0",
+          "For each transaction object in transactions, check these 3 rows:",
+          'Row 1: the transaction\'s type is "money in" → ADD the transaction\'s amountCents',
+          'Row 2: the transaction\'s type is "move" AND the transaction\'s fromEnvelopeId === null → SUBTRACT the transaction\'s amountCents (money moved OUT OF Available into an envelope)',
+          'Row 3: anything else (a "purchase", or a "move" from one envelope to another) → Available doesn\'t change (that money was already in an envelope). No code needed: when no if matches, the loop moves on by itself. Don\'t use return here; return ends the whole function',
+          "After the loop, return Available",
+          "Inside the function, use the transactions parameter, not your sample const transactions by name",
+          "Expected results: (test list) → 70000 · (money in 1000, money in 2550, move 500 from Available) → 3050 · ([]) → 0",
         ],
-        example: { label: "Test list", code: TEST_LIST_CODE },
+        example: {
+          label: "Example: getAvailable(test list), step by step",
+          code: [
+            "getAvailable(testList)",
+            "available starts at 0",
+            "",
+            '1) type "money in", amountCents 100000',
+            "   money in → Row 1, add",
+            "   available: 100000",
+            '2) type "move", amountCents 30000',
+            '   fromEnvelopeId null → toEnvelopeId "env-a"',
+            "   fromEnvelopeId is null → Row 2, subtract",
+            "   available: 70000",
+            '3) type "purchase", amountCents 4500',
+            "   purchase → Row 3, no change",
+            "   available: 70000",
+            '4) type "move", amountCents 5000',
+            '   fromEnvelopeId "env-a" → toEnvelopeId "env-b"',
+            "   fromEnvelopeId isn't null → Row 3, no change",
+            "   available: 70000",
+            '5) type "purchase", amountCents 8000',
+            "   purchase → Row 3, no change",
+            "   available: 70000",
+            "",
+            "returns 70000",
+          ].join("\n"),
+        },
         concepts: ["for...of", "if / else if", "=== null", "&&"],
         mdn: [
           { label: "Logical AND (&&)", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Logical_AND" },
@@ -392,7 +456,7 @@
         checks: [
           {
             name: "Money in minus money moved out of Available",
-            run: expectCall("getAvailable", [TEST_TRANSACTIONS], TEST_LIST_TEXT, 70000),
+            run: expectCall("getAvailable", [TEST_TRANSACTIONS], "testList", 70000),
           },
           {
             name: "Two deposits and one move",
@@ -405,7 +469,7 @@
                   { id: "c", type: "move", amountCents: 500, description: "Fill", date: "2026-11-03", fromEnvelopeId: null, toEnvelopeId: "env-a" },
                 ],
               ],
-              "money in 1000, money in 2550, move 500 from Available",
+              "[money in 1000, money in 2550, move 500 from Available]",
               3050
             ),
           },
@@ -419,16 +483,34 @@
         title: "Show it on the page",
         zone: "Think",
         ticket:
-          "The page shows real numbers: the Available amount, and one row per envelope with its name and balance. renderEnvelopes() builds this from your sample data, using the functions from the last 3 quests.",
+          "The page shows real numbers from your sample data: the Available amount at the top, and one item per envelope with its name and balance. renderEnvelopes() puts them on the page, using formatCents (Quest 1-3), getEnvelopeBalance (Quest 1-4) and getAvailable (Quest 1-5).",
         acceptance: [
-          "A function renderEnvelopes() that fills the page (it doesn't need to return anything)",
-          'Available amount (id "available-amount") shows formatCents(getAvailable(transactions))',
-          'Envelope list (id "envelope-list") gets one item (<li>) per envelope, in the same order as envelopes',
-          "Each item (<li>) shows the envelope's name and its balance as dollar text",
-          "renderEnvelopes() empties the list first, so calling it twice doesn't make duplicate items",
-          "script.js calls renderEnvelopes() once, at the bottom",
-          "The Available amount and Envelope list stay EMPTY in index.html; JavaScript fills them",
+          "A function renderEnvelopes() with no parameters. It changes the page; it doesn't need to return anything",
+          'Step 1, Available amount: set the text of the Available amount (<p id="available-amount">) to getAvailable(transactions), turned into dollar text with formatCents. Here, transactions = your sample const transactions',
+          'Step 2, empty the list: remove every item already inside the Envelope list (<ul id="envelope-list">), so calling renderEnvelopes() twice doesn\'t make duplicate items',
+          "Step 3, one item per envelope: for each envelope object in your sample const envelopes array, in the same order, create one item (<li>) and add it to the Envelope list",
+          "Each item's text includes the envelope's name AND its balance: getEnvelopeBalance(the envelope's id, transactions), turned into dollar text with formatCents. The layout is up to you, e.g. \"Gas $20.00\" or \"Gas: $20.00\"",
+          "At the bottom of script.js, call renderEnvelopes() once",
+          "In index.html, the Available amount and the Envelope list stay empty (nothing typed between their tags). JavaScript fills them",
         ],
+        example: {
+          label: "Example: what the page shows (different data from yours)",
+          code: [
+            "If const envelopes is:",
+            '  [{ id: "env-gas", name: "Gas", ... },',
+            '   { id: "env-gifts", name: "Gifts", ... }]',
+            "and Gas's balance is 2000 cents,",
+            "Gifts's balance is 0 cents,",
+            "and Available is 15000 cents,",
+            "then after renderEnvelopes() runs, the page has:",
+            "",
+            '<p id="available-amount">$150.00</p>',
+            '<ul id="envelope-list">',
+            "  <li>Gas $20.00</li>",
+            "  <li>Gifts $0.00</li>",
+            "</ul>",
+          ].join("\n"),
+        },
         concepts: ["document.getElementById", "textContent", "document.createElement", "append", "replaceChildren"],
         mdn: [
           { label: "textContent", url: "https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent" },
