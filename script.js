@@ -1,58 +1,77 @@
 const envelopes = [
-  { id: "env-rent", name: "rent", targetCents: 1000 },
-  { id: "env-food", name: "food", targetCents: 80 },
-  { id: "env-travel", name: "travel", targetCents: 30 },
+  { id: "env-rent", name: "Rent", targetCents: 1000000 },
+  { id: "env-food", name: "Food", targetCents: 120000 },
+  { id: "env-travel", name: "Travel", targetCents: 40000 },
 ];
 
 const transactions = [
-  { id: "env-moneyIn", type: "money in", amountCents: 1000, description: "contract work", date: "2026-11-29" },
-  { id: "env-move", type: "move", amountCents: 50, description: "cover food", date: "2026-11-30", fromEnvelopeId: null, toEnvelopeId: "env-travel" },
-  { id: "env-purchase", type: "purchase", amountCents: 200, description: "travel pass", date: "2026-12-01", envelopeId: "env-travel" },
+  { id: "t-1", type: "money in", amountCents: 474000, description: "paycheck", date: "2026-12-08" },
+  { id: "t-2", type: "move", amountCents: 55000, description: "transfer", date: "2026-12-06", fromEnvelopeId: null, toEnvelopeId: "env-travel" },
+  { id: "t-3", type: "purchase", amountCents: 64000, description: "groceries", date: "2026-12-06", envelopeId: "env-food" }
 ];
 
 function formatCents(cents) {
-  const dollarText = (cents / 100).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD"
-  });
-  return dollarText;
+  const formattedCents = (cents / 100).toLocaleString("en-US",
+    { style: "currency", currency: "USD" });
+  return formattedCents;
 };
+
+function getTotalCents(transactions) {
+  let total = 0;
+  for (let transaction of transactions) {
+    total += transaction.amountCents;
+  }
+  return total;
+};
+
+function getMoneyIn(transactions) {
+  let total = 0
+  for (let transaction of transactions) {
+    if (transaction.type === "money in") {
+      total += amountCents;
+    }
+  }
+  return total;
+}
+
+function getAvailable(transactions) {
+  let total = 0
+  for (let transaction of transactions) {
+    if (transaction.type === "money in") {
+      total += transaction.amountCents;
+    } else if (transaction.type === "move" && transaction.fromEnvelopeId === null) {
+      total -= transaction.amountCents;
+    }
+  }
+  return total;
+}
 
 function getEnvelopeBalance(targetEnvelopeId, transactions) {
   let balance = 0
   for (let transaction of transactions) {
+    // the transaction's type === "move" AND its toEnvelopeId === targetEnvelopeId → ADD its amountCents
     if (transaction.type === "move" && transaction.toEnvelopeId === targetEnvelopeId) {
       balance += transaction.amountCents;
+      //(else if): the transaction's type === "move" AND its fromEnvelopeId === targetEnvelopeId → SUBTRACT its amountCents (money moved OUT of this envelope)
     } else if (transaction.type === "move" && transaction.fromEnvelopeId === targetEnvelopeId) {
       balance -= transaction.amountCents;
+      //the transaction's type === "purchase" AND its envelopeId === targetEnvelopeId → SUBTRACT its amountCents (money SPENT from this envelope)
     } else if (transaction.type === "purchase" && transaction.envelopeId === targetEnvelopeId) {
       balance -= transaction.amountCents;
     }
   }
   return balance;
-};
-
-function getAvailable(transactions) {
-  let available = 0
-  for (let transaction of transactions) {
-    if (transaction.type === "money in") {
-      available += transaction.amountCents;
-    } else if (transaction.type === "move" && transaction.fromEnvelopeId === null) {
-      available -= transaction.amountCents;
-    }
-  }
-  return available;
 }
 
 function renderEnvelopes() {
   document.getElementById("available-amount").textContent = formatCents(getAvailable(transactions));
-  const list = document.querySelector("#envelope-list");
+  const list = document.getElementById("envelope-list");
   list.replaceChildren();
   for (let envelope of envelopes) {
-    const newItem = document.createElement("li");
-    const envBalance = formatCents(getEnvelopeBalance(envelope.id, transactions));
-    newItem.textContent = envelope.name + " " + envBalance;
-    list.appendChild(newItem);
+    const item = document.createElement("li");
+    const balanceText = formatCents(getEnvelopeBalance(envelope.id, transactions));
+    item.textContent = envelope.name + " " + balanceText;
+    list.append(item);
   }
 }
 

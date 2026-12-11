@@ -15,7 +15,8 @@
   // Where this file lives, so it can find quests.js and quest-log.css next to it
   const thisScript = document.currentScript;
   const BASE = thisScript ? thisScript.src.replace(/[^/]*$/, "") : "quest-log/";
-  const STORAGE_KEY = "ql-progress";
+  // v2: quests were rebuilt on 2026-12-07, so progress starts fresh
+  const STORAGE_KEY = "ql-progress-v2";
 
   const chapters = [];
 
@@ -203,8 +204,26 @@
 
     card.append(el("h4", "ql-label", "Ticket"), el("p", "ql-ticket", quest.ticket));
 
-    card.append(el("h4", "ql-label", "Acceptance criteria"));
-    const list = el("ul", "ql-acceptance");
+    // Concept review: one short idea + a tiny example (different data), before the task
+    (quest.conceptReview || []).forEach((concept) => {
+      const box = el("details", "ql-concept");
+      box.open = true;
+      box.append(el("summary", null, "📘 Concept review: " + concept.name));
+      box.append(el("p", null, concept.text));
+      // Each example: the code on top, its result underneath (readable on a phone)
+      (concept.rows || []).forEach(([code, result]) => {
+        const row = el("div", "ql-ex");
+        const pre = el("pre", "ql-ex-code");
+        pre.textContent = code;
+        row.append(pre);
+        if (result) row.append(el("p", "ql-ex-result", "→ " + result));
+        box.append(row);
+      });
+      card.append(box);
+    });
+
+    card.append(el("h4", "ql-label", "What to do"));
+    const list = el("ol", "ql-acceptance");
     quest.acceptance.forEach((item) => list.append(el("li", null, item)));
     card.append(list);
 
@@ -215,10 +234,31 @@
       card.append(pre);
     }
 
-    card.append(el("h4", "ql-label", "Concepts"));
-    const concepts = el("p", "ql-concepts");
-    quest.concepts.forEach((concept) => concepts.append(el("code", null, concept), " "));
-    card.append(concepts);
+    if (quest.gotchas && quest.gotchas.length) {
+      card.append(el("h4", "ql-label", "⚠️ Gotchas"));
+      const gotchas = el("ul", "ql-acceptance");
+      quest.gotchas.forEach((item) => gotchas.append(el("li", null, item)));
+      card.append(gotchas);
+    }
+
+    if (quest.youShouldSee) {
+      card.append(el("h4", "ql-label", "👀 What you should see"));
+      card.append(el("p", "ql-ticket", quest.youShouldSee));
+    }
+
+    if (quest.testYourself) {
+      card.append(el("h4", "ql-label", "🧪 Test it yourself first"));
+      const pre = el("pre", "ql-example");
+      pre.textContent = quest.testYourself;
+      card.append(pre);
+    }
+
+    if (quest.concepts && quest.concepts.length) {
+      card.append(el("h4", "ql-label", "Concepts"));
+      const concepts = el("p", "ql-concepts");
+      quest.concepts.forEach((concept) => concepts.append(el("code", null, concept), " "));
+      card.append(concepts);
+    }
 
     if (quest.mdn && quest.mdn.length) {
       card.append(el("h4", "ql-label", "MDN"));

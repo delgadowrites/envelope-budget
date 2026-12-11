@@ -22,5 +22,7 @@ Lesson panel for building the Envelope Budget app. Scaffolding only: it never wr
 | `quest-log.css` | The panel's styles (they only affect the panel) |
 | `quests.js` | The quests, one chapter at a time |
 
-- Progress is saved in `localStorage` under `ql-progress`. To start over: Firefox DevTools → Storage → Local Storage → delete `ql-progress`.
+- Progress is saved in `localStorage` under `ql-progress-v2` (the quests were rebuilt on 2026-12-07, so progress started fresh). To start over: Firefox DevTools → Storage → Local Storage → delete `ql-progress-v2`.
+- Quest format: Ticket · 📘 Concept review · What to do · Example · ⚠️ Gotchas · 👀 What you should see · 🧪 Test it yourself first · MDN. One new concept per quest.
+- Chapter 1 (Display): 13 quests. Chapter 2 (Envelopes: add, rename, delete): 13 quests.
 - To ship the app without the panel, delete the `quest-log/quest-log.js` tag. The app keeps working.

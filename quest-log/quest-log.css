@@ -163,7 +163,50 @@
 }
 
 .ql-acceptance li {
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+/* ---------- Concept review ---------- */
+.ql-concept {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #2f4a6b;
+  border-radius: 10px;
+  background: #142030;
+}
+
+.ql-concept summary {
+  min-height: 32px;
+  font-weight: 700;
+  color: #8cb8ff;
+  cursor: pointer;
+}
+
+.ql-concept p {
+  margin: 6px 0;
+}
+
+.ql-ex {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #2f4a6b;
+}
+
+.ql-ex-code {
+  margin: 0;
+  padding: 8px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: #0f1115;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  white-space: pre;
+}
+
+.ql-concept .ql-ex-result {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #b9d3ff;
 }
 
 .ql-example {
