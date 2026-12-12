@@ -28,7 +28,7 @@ function getMoneyIn(transactions) {
   let total = 0
   for (let transaction of transactions) {
     if (transaction.type === "money in") {
-      total += amountCents;
+      total += transaction.amountCents;
     }
   }
   return total;
@@ -71,6 +71,10 @@ function renderEnvelopes() {
     const item = document.createElement("li");
     const balanceText = formatCents(getEnvelopeBalance(envelope.id, transactions));
     item.textContent = envelope.name + " " + balanceText;
+    const renameButton = document.createElement("button");
+    renameButton.textContent = "Rename";
+    renameButton.className = "rename-button";
+    item.append(renameButton);
     list.append(item);
   }
 }
