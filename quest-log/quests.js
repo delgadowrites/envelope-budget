@@ -308,35 +308,40 @@
         id: "1-1",
         title: "Page skeleton",
         zone: "Copy",
-        ticket:
-          "index.html has the empty spots that JavaScript fills in later: one for the Available amount and an empty list for the envelopes. script.js is connected to the page.",
+        ticket: "Set up `index.html` with the empty spots that JavaScript fills in later, and connect `script.js` to the page.",
         conceptReview: [
           {
-            name: "id and <script src>",
-            text: "An id is a name you give ONE element so JavaScript can find it later. <script src=\"...\"> loads a JavaScript file. Script tags at the bottom of <body> run after the elements above them exist.",
-            rows: [
-              ['<p id="greeting"></p>', 'an empty paragraph JavaScript can find by the id "greeting"'],
-              ['<script src="app.js"></script>', "loads and runs app.js"],
-            ],
-          },
+            "name": "elements, attributes, and `<script src>`",
+            "text": "An element is one piece of a page, written with tags: an opening tag like `<p>` and a closing tag like `</p>`. An attribute is an extra setting inside the opening tag, written `name=\"value\"`. The `id` attribute gives an element a unique name, so JavaScript can find it later. The `src` attribute on a `<script>` says which JavaScript file to load.",
+            "rows": [
+              [
+                "<p id=\"greeting\"></p>",
+                "an empty `<p>` element whose `id` is `greeting`"
+              ],
+              [
+                "<script src=\"app.js\"></script>",
+                "loads and runs `app.js`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          'Inside <body>: an Envelopes screen (<section>) with id "envelopes-screen"',
-          'Inside the Envelopes screen: an Available amount (<p>) with id "available-amount". Leave it empty',
-          'Inside the Envelopes screen, below it: an Envelope list (<ul>) with id "envelope-list". Leave it empty',
-          "At the very bottom of <body>, these 2 tags, in this order (see the example)",
+          "In `index.html`, inside `<body>`: add a `<section>` element with the attribute `id=\"envelopes-screen\"`. This is the Envelopes screen.",
+          "Inside the `<section>`: add a `<p>` element with the attribute `id=\"available-amount\"`. Leave it empty: type nothing between `<p id=\"available-amount\">` and `</p>`. This is the Available amount.",
+          "Inside the `<section>`, below the `<p>`: add a `<ul>` element with the attribute `id=\"envelope-list\"`. Leave it empty. This is the Envelope list.",
+          "At the very bottom of `<body>`, just above `</body>`: add the 2 `<script>` tags from the example below, in that order."
         ],
         example: {
           label: "Bottom of <body>",
           code: '<script src="script.js"></script>\n<script src="quest-log/quest-log.js"></script>',
         },
         gotchas: [
-          'ids use hyphens, never spaces: "available-amount", not "available amount"',
-          "Don't add type=\"module\" to the script.js tag",
-          "Open the page with Live Server (right-click index.html → Open with Live Server), not by double-clicking the file",
+          "Write `id` values with hyphens, never spaces: `available-amount`. With a space, the Available amount result shows ❌ after Check quest.",
+          "Keep the `script.js` tag above the Quest Log tag. The Quest Log checks your code, so your code has to load first.",
+          "Open the page with Live Server (right-click `index.html` → Open with Live Server). A double-clicked file breaks a check in Quest 1-13."
         ],
         youShouldSee: "A blank page (the spots are empty) with the Quest Log on top.",
-        testYourself: "Firefox DevTools → Inspector:\nyou can find the <section>, <p> and <ul>\nwith their ids.",
+        testYourself: "Firefox DevTools → Inspector:\nfind the <section>, <p> and <ul>\nand check their id values.",
         mdn: [MDN.section, MDN.script],
         checks: [
           { name: "Envelopes screen", run: elementCheck("an Envelopes screen", "envelopes-screen", "section") },
@@ -356,7 +361,7 @@
               const appScript = scripts.find((tag) => tag.getAttribute("src").replace(/^\.\//, "") === "script.js");
               const questScript = scripts.find((tag) => tag.getAttribute("src").includes("quest-log.js"));
               if (!appScript) return fail(wanted, 'no <script src="script.js"> tag on the page');
-              if (appScript.type === "module") return fail(wanted, 'the tag has type="module"; remove it');
+              if (appScript.type === "module") return fail(wanted, 'the tag has type="module"', "Remove the `type` attribute from the `script.js` tag. With `type=\"module\"`, the Quest Log can't see your variables and functions.");
               if (questScript && scripts.indexOf(appScript) > scripts.indexOf(questScript))
                 return fail(wanted, "script.js comes AFTER the Quest Log tag; move it above");
               return pass(wanted, "script.js is connected");
@@ -370,35 +375,45 @@
         id: "1-2",
         title: "Envelope sample data",
         zone: "Think",
-        ticket:
-          "script.js holds a list of envelopes as sample data. It's not your real money yet; it gives the next quests something to work with.",
+        ticket: "Create the sample envelopes in `script.js`. It's not your real money yet; it gives the next quests something to work with.",
         conceptReview: [
           {
-            name: "an array of objects",
-            text: "An array holds a list of values in order, inside [ ]. An object holds named values, called properties, inside { }. An array of objects is a list where every item has the same properties.",
-            rows: [
-              ['const books = [\n  { title: "Dune", pages: 412 },\n  { title: "Emma", pages: 474 }\n];', "an array of 2 book objects"],
-              ["books.length", "2"],
-              ["books[0].title", '"Dune" (index 0 = the first item)'],
-            ],
-          },
+            "name": "arrays, objects, and properties",
+            "text": "An array is a list of values in order, written inside `[ ]`. An object is a group of named values, written inside `{ }`. Each named value is a property, written `name: value`. An array of objects is a list where every item has the same properties.",
+            "rows": [
+              [
+                "const books = [\n  { title: \"Dune\", pages: 412 },\n  { title: \"Emma\", pages: 474 }\n];",
+                "an array of 2 book objects; each has a `title` property and a `pages` property"
+              ],
+              [
+                "books.length",
+                "`2` (the number of items)"
+              ],
+              [
+                "books[0].title",
+                "`\"Dune\"` (`[0]` means the first item in the array; `.title` gets the value of that item's `title` property)"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "In script.js, create const envelopes = an array ([ ])",
-          "Put at least 3 envelope objects in it",
-          'Each envelope object has exactly these 3 properties: id (text that starts with "env-", e.g. "env-rent"), name (text, e.g. "Rent"), targetCents (a whole number of cents, e.g. 150000 for $1,500.00, OR null for no target)',
-          "Every id is different",
+          "In `script.js`, create a variable: `const envelopes = [ ];`",
+          "Between the `[ ]`, add at least 3 envelope objects, separated by commas (see the example).",
+          "Give each envelope object these 3 properties: `id`, `name`, `targetCents`.",
+          "`id`: text that starts with `env-`, e.g. `\"env-rent\"`. Each envelope's `id` must be different.",
+          "`name`: text, e.g. `\"Rent\"`.",
+          "`targetCents`: the monthly target in cents, as a whole number (e.g. `150000` for $1,500.00). Or `null` if the envelope has no target."
         ],
         example: {
           label: "One envelope object (use your own values)",
           code: '{ id: "env-gas", name: "Gas", targetCents: 20000 }',
         },
         gotchas: [
-          "Put a comma between objects, and between properties",
-          "Text goes in quotes; numbers and null don't",
-          "targetCents is in cents: $1,500.00 → 150000, $80.00 → 8000",
+          "Put a comma between objects, and between properties. A missing comma stops the whole script, and the Console shows a `SyntaxError`.",
+          "Text goes in quotes (`\"Rent\"`). Numbers and `null` don't.",
+          "`targetCents` is in cents: $1,500.00 → `150000`, $80.00 → `8000`."
         ],
-        youShouldSee: "Nothing new on the page yet. The data only lives in script.js for now.",
+        youShouldSee: "Nothing new on the page yet. The data only lives in `script.js` for now.",
         testYourself: "console.log(envelopes);\nconsole.log(envelopes.length);\nconsole.log(envelopes[0].name);",
         mdn: [MDN.arrays, MDN.objects],
         checks: [
@@ -452,26 +467,34 @@
         id: "1-3",
         title: "Transaction sample data",
         zone: "Think",
-        ticket:
-          "script.js holds a list of transactions: money coming in, money moved between places, and money spent. Every balance in the app is calculated from this list.",
+        ticket: "Create the sample transactions in `script.js`: money coming in, money moved between places, and money spent. Every balance in the app is calculated from this list.",
         conceptReview: [
           {
-            name: "extra properties, and null",
-            text: "Objects in the same array share most properties, and some objects have extra properties only they need. null is a value that means \"nothing here, on purpose\". It's written without quotes.",
-            rows: [
-              ['{ type: "walk", minutes: 20 }', "a walk: no extra property"],
-              ['{ type: "bus", minutes: 30, route: "R4" }', "a bus trip has an extra property: route"],
-              ['{ type: "bus", minutes: 10, route: null }', "route is empty on purpose"],
-            ],
-          },
+            "name": "extra properties, and `null`",
+            "text": "Objects in the same array share most properties, and some objects have extra properties only they need. `null` is a value that means \"nothing here, on purpose\". It's written without quotes.",
+            "rows": [
+              [
+                "{ type: \"walk\", minutes: 20 }",
+                "a walk: no extra property"
+              ],
+              [
+                "{ type: \"bus\", minutes: 30, route: \"R4\" }",
+                "a bus trip has an extra property: `route`"
+              ],
+              [
+                "{ type: \"bus\", minutes: 10, route: null }",
+                "`route` is empty on purpose"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "In script.js, below envelopes, create const transactions = an array",
-          'Every transaction object has: id (text starting "t-", e.g. "t-1", all different), type (exactly "money in", "move" or "purchase"), amountCents (whole number above 0), description (text), date (text like "2026-12-07")',
-          'Include at least one transaction of each type: "money in", "move", "purchase"',
-          'A "purchase" also has envelopeId: the id of the envelope the money was spent from. It must match an id in envelopes',
-          'A "move" also has fromEnvelopeId (where the money leaves) and toEnvelopeId (where it arrives). Each one is an envelope id from envelopes, OR null, which means Available',
-          'At least one "move" has fromEnvelopeId: null (money moved out of Available into an envelope)',
+          "In `script.js`, below `envelopes`, create a variable: `const transactions = [ ];`",
+          "Between the `[ ]`, add transaction objects separated by commas: at least one of each type, `\"money in\"`, `\"move\"` and `\"purchase\"` (see the example).",
+          "Give every transaction these 5 properties: `id` (text starting with `t-`, e.g. `\"t-1\"`; each one different), `type` (`\"money in\"`, `\"move\"` or `\"purchase\"`), `amountCents` (a whole number above 0), `description` (text), `date` (text like `\"2026-12-07\"`).",
+          "Give every `\"purchase\"` one more property, `envelopeId`: the `id` of the envelope the money was spent from. It must match an `id` in `envelopes`.",
+          "Give every `\"move\"` two more properties: `fromEnvelopeId` (where the money leaves) and `toEnvelopeId` (where it arrives). Each one is an envelope `id` from `envelopes`, or `null`, which means Available.",
+          "Make at least one `\"move\"` with `fromEnvelopeId: null` (money moved out of Available into an envelope)."
         ],
         example: {
           label: "One of each type (use your own envelope ids)",
@@ -489,9 +512,9 @@
           ].join("\n"),
         },
         gotchas: [
-          'type must match exactly: "money in" is lowercase with a space',
-          'null has no quotes. "null" in quotes is text, not null',
-          "Envelope ids must match envelopes exactly (same spelling and hyphens)",
+          "`type` must match exactly: `\"money in\"` is lowercase with a space. A different spelling makes the Transaction properties result show ❌ after Check quest.",
+          "`null` has no quotes. `\"null\"` in quotes is text, not `null`.",
+          "Envelope ids must match `envelopes` letter for letter. A mismatch makes the Envelope links result show ❌ after Check quest."
         ],
         youShouldSee: "Nothing new on the page yet.",
         testYourself: "console.log(transactions.length);\nconsole.log(transactions[1].type);",
@@ -573,32 +596,40 @@
         id: "1-4",
         title: "Cents to dollars",
         zone: "Think",
-        ticket:
-          "Amounts are saved in cents, but people read dollars. formatCents(cents) turns a number of cents into dollar text for the screen.",
+        ticket: "Amounts are saved in cents, but people read dollars. Write `formatCents(cents)`: it turns a number of cents into dollar text for the screen.",
         conceptReview: [
           {
-            name: "return, and currency text",
-            text: "return sends a value back to whoever called the function. console.log only prints; it doesn't send anything back. toLocaleString turns a number into money text with $ and commas.",
-            rows: [
-              ["function double(number) {\n  return number * 2;\n}\ndouble(4)", "8"],
-              ['(1234.5).toLocaleString("en-US",\n  { style: "currency", currency: "USD" })', '"$1,234.50"'],
-              ['(-3).toLocaleString("en-US",\n  { style: "currency", currency: "USD" })', '"-$3.00"'],
-            ],
-          },
+            "name": "`return`, and money text",
+            "text": "`return` sends a value back to the code that called the function. `console.log` only prints to the Console; it doesn't send anything back. `toLocaleString` turns a number into text; with the currency settings below, it adds the `$` and the commas.",
+            "rows": [
+              [
+                "function double(number) {\n  return number * 2;\n}\ndouble(4)",
+                "`8`"
+              ],
+              [
+                "(1234.5).toLocaleString(\"en-US\",\n  { style: \"currency\", currency: \"USD\" })",
+                "`\"$1,234.50\"`"
+              ],
+              [
+                "(-3).toLocaleString(\"en-US\",\n  { style: \"currency\", currency: \"USD\" })",
+                "`\"-$3.00\"`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Create function formatCents(cents). cents = a number of cents, e.g. 1250",
-          "Divide cents by 100 to get dollars (1250 → 12.5)",
-          'Turn the dollars into currency text with toLocaleString("en-US", { style: "currency", currency: "USD" })',
-          "return that text",
-          'Results: formatCents(1250) → "$12.50" · formatCents(0) → "$0.00" · formatCents(5) → "$0.05" · formatCents(123456) → "$1,234.56" · formatCents(-500) → "-$5.00"',
+          "In `script.js`, create a function: `function formatCents(cents) { }`. `cents` is the parameter: a name for the value that goes inside the `( )` when the function is used. In `formatCents(1250)`, `cents` holds `1250`.",
+          "Inside the function: divide `cents` by `100` to get dollars (`1250` → `12.5`).",
+          "Turn the dollars into money text with `.toLocaleString(\"en-US\", { style: \"currency\", currency: \"USD\" })` (see the concept review).",
+          "`return` that text.",
+          "Results to aim for: `formatCents(1250)` → `\"$12.50\"` · `formatCents(0)` → `\"$0.00\"` · `formatCents(5)` → `\"$0.05\"` · `formatCents(123456)` → `\"$1,234.56\"` · `formatCents(-500)` → `\"-$5.00\"`"
         ],
         gotchas: [
-          "return the text. Check quest reads what the function returns, not what it prints",
-          "Divide by 100 BEFORE formatting, or 1250 becomes \"$1,250.00\"",
+          "Use `return`, not `console.log`. Check quest uses the value your function sends back with `return`. With no `return`, the function sends back `undefined` (JavaScript's word for \"no value\").",
+          "Wrap the division in parentheses: `(cents / 100).toLocaleString(...)`. Without them, only `100` gets formatted, and the result isn't money text."
         ],
         youShouldSee: "Nothing new on the page yet.",
-        testYourself: 'console.log(formatCents(1250));   // "$12.50"\nconsole.log(formatCents(-500));   // "-$5.00"',
+        testYourself: "console.log(formatCents(1250));   // \"$12.50\"\nconsole.log(formatCents(-500));   // \"-$5.00\"",
         mdn: [MDN.functions, MDN.toLocaleString],
         checks: [
           { name: "Regular amount", run: expectCall("formatCents", [1250], "1250", "$12.50") },
@@ -614,28 +645,37 @@
         id: "1-5",
         title: "Loop with a running total",
         zone: "Think",
-        ticket:
-          "Practice step: getTotalCents(transactions) adds up the amountCents of EVERY transaction in a list. The app won't use this function; it's the loop-and-total pattern the next 4 quests build on.",
+        ticket: "Practice step: write `getTotalCents(transactions)`. It adds up the `amountCents` of every transaction in a list. The app won't use this function; it's the loop-and-total pattern the next 4 quests build on.",
         conceptReview: [
           {
-            name: "for...of with a running total",
-            text: "A for...of loop runs its code once for each item in an array. The loop variable holds the current item on each pass. To add things up: create a total with let BEFORE the loop, add to it INSIDE the loop, return it AFTER the loop.",
-            rows: [
+            "name": "`for...of` with a running total",
+            "text": "A `for...of` loop runs the code inside its `{ }` once for each item in an array. Each of those runs is called a pass: an array with 2 items means 2 passes. The variable named in the loop (below, `score`) holds the item for the current pass: the first item on pass 1, the second item on pass 2. To add things up: create a total with `let` before the loop, add to it inside the loop, and `return` it after the loop.",
+            "rows": [
               [
                 "const scores = [\n  { points: 3 },\n  { points: 5 }\n];\nlet total = 0;\nfor (let score of scores) {\n  total += score.points;\n}",
-                "total is 8 (0 + 3 + 5)",
+                "`total` is `8` (0 + 3 + 5)"
               ],
-              ["scores", "the whole array (plural)"],
-              ["score", "ONE object, a new one on each pass (singular)"],
-            ],
-          },
+              [
+                "scores",
+                "the whole array (plural name)"
+              ],
+              [
+                "score",
+                "one object: the first item on pass 1, the second on pass 2 (singular name)"
+              ],
+              [
+                "total += 3;",
+                "same as `total = total + 3;`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Create function getTotalCents(transactions). transactions = the list of transaction objects to add up",
-          "Before the loop: let total = 0 (you can choose the variable's name)",
-          "Loop through the transactions parameter with for...of",
-          "Inside the loop: add the current transaction's amountCents to the total",
-          "After the loop: return the total",
+          "In `script.js`, create a function: `function getTotalCents(transactions) { }`. The parameter `transactions` is the list of transaction objects to add up.",
+          "Inside the function, first line: create a variable with `let total = 0;` (you can choose the name).",
+          "Below it: add a `for...of` loop through the `transactions` parameter, e.g. `for (let transaction of transactions) { }`.",
+          "Inside the loop: add the current transaction's `amountCents` to the total with `+=`.",
+          "Below the loop's closing `}`: `return` the total."
         ],
         example: {
           label: "Example: getTotalCents(testList), step by step",
@@ -652,9 +692,9 @@
           ].join("\n"),
         },
         gotchas: [
-          "const can't be reassigned, and += reassigns. Use let for the total",
-          "transaction.amountCents (one object), not transactions.amountCents (the array has no amountCents, so you'd get undefined)",
-          "return goes AFTER the loop's closing }. A return inside the loop ends the whole function on the first pass",
+          "Use `let` for the total, not `const`. `+=` changes the variable, and a `const` can't change: the Console shows `TypeError: Assignment to constant variable`.",
+          "Use `transaction.amountCents` (the current object), not `transactions.amountCents`. The whole array has no `amountCents` property, so you'd get `undefined` and the total becomes `NaN`.",
+          "Put `return` after the loop's closing `}`. A `return` inside the loop ends the whole function during the first pass, before the other items are added."
         ],
         youShouldSee: "Nothing new on the page yet.",
         testYourself: "console.log(getTotalCents(transactions));\n// = all your amountCents added together",
@@ -674,30 +714,30 @@
         id: "1-6",
         title: "Add up only money in",
         zone: "Think",
-        ticket:
-          'Practice step: getMoneyIn(transactions) adds up the amountCents of only the transactions whose type is "money in". Same loop as Quest 1-5, plus one if.',
+        ticket: "Practice step: write `getMoneyIn(transactions)`. It adds up the `amountCents` of only the transactions whose `type` is `\"money in\"`. Same loop as Quest 1-5, plus one `if`.",
         conceptReview: [
           {
-            name: "if inside a loop",
-            text: "An if inside the loop decides, for each item, whether to run some code. When the condition is false, nothing happens for that item, and the loop moves on to the next one by itself.",
-            rows: [
+            "name": "`if` inside a loop",
+            "text": "An `if` inside the loop decides, for each item, whether to run some code. The condition is the check inside the `( )` after `if`, e.g. `score.team === \"red\"`; it's either true or false. When the condition is false, nothing happens for that item, and the loop moves on to the next one by itself.",
+            "rows": [
               [
-                'const scores = [\n  { team: "red", points: 3 },\n  { team: "blue", points: 5 },\n  { team: "red", points: 2 }\n];\nlet total = 0;\nfor (let score of scores) {\n  if (score.team === "red") {\n    total += score.points;\n  }\n}',
-                "total is 5 (only red: 3 + 2)",
-              ],
-            ],
-          },
+                "const scores = [\n  { team: \"red\", points: 3 },\n  { team: \"blue\", points: 5 },\n  { team: \"red\", points: 2 }\n];\nlet total = 0;\nfor (let score of scores) {\n  if (score.team === \"red\") {\n    total += score.points;\n  }\n}",
+                "`total` is `5` (only red: 3 + 2)"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Create function getMoneyIn(transactions)",
-          "Same start as Quest 1-5: let total = 0, then a for...of loop through transactions",
-          'Inside the loop: if the current transaction\'s type === "money in", add its amountCents to the total',
-          "Every other type: no code needed. The loop moves on by itself",
-          "After the loop: return the total",
+          "Create a function: `function getMoneyIn(transactions) { }`.",
+          "Inside it, start like Quest 1-5: `let total = 0;`, then a `for...of` loop through `transactions`.",
+          "Inside the loop: add an `if` that checks the current transaction's `type`: `if (transaction.type === \"money in\") { }`.",
+          "Inside the `if`: add the transaction's `amountCents` to the total.",
+          "Write no code for the other types. When the `if` is false, the loop moves on by itself.",
+          "Below the loop: `return` the total."
         ],
         gotchas: [
-          '=== compares; = assigns. Use === in the if',
-          '"money in" must match exactly: lowercase, with a space',
+          "`===` compares two values (is this the same as that?). `=` puts a value into a variable or property, which changes it. Using `=` in the `if` changes `type` instead of checking it.",
+          "`\"money in\"` must match exactly: lowercase, with a space."
         ],
         youShouldSee: "Nothing new on the page yet.",
         testYourself: "console.log(getMoneyIn(transactions));\n// = only your money in amounts added",
@@ -714,28 +754,33 @@
         id: "1-7",
         title: "Available",
         zone: "Think",
-        ticket:
-          "Available = money that came in but hasn't been moved into an envelope yet. getAvailable(transactions) is getMoneyIn plus one more row: subtract money moved out of Available.",
+        ticket: "Available = money that came in but hasn't been moved into an envelope yet. Write `getAvailable(transactions)`: it's `getMoneyIn` plus one more row that subtracts money moved out of Available.",
         conceptReview: [
           {
-            name: "else if, and &&",
-            text: "else if adds a second row that's checked only when the first row didn't match. && means AND: the condition is true only when BOTH sides are true.",
-            rows: [
+            "name": "`else if`, and `&&`",
+            "text": "`else if` adds a second condition that's checked only when the first one was false. In these quests, each `if` or `else if` part (its condition plus the code in its `{ }`) is called a row. `&&` means AND: the whole condition is true only when both sides are true.",
+            "rows": [
               [
-                'if (score.team === "red") {\n  total += score.points;\n} else if (score.team === "blue" && score.penalty === true) {\n  total -= score.points;\n}',
-                "red → add · blue with a penalty → subtract · anything else → no change",
+                "if (score.team === \"red\") {\n  total += score.points;\n} else if (score.team === \"blue\" && score.penalty === true) {\n  total -= score.points;\n}",
+                "red → add · blue with a penalty → subtract · anything else → no change"
               ],
-              ["true && true", "true"],
-              ["true && false", "false"],
-            ],
-          },
+              [
+                "true && true",
+                "`true`"
+              ],
+              [
+                "true && false",
+                "`false`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Create function getAvailable(transactions). Start it like getMoneyIn: let, then for...of",
-          'Row 1 (if): the transaction\'s type === "money in" → ADD its amountCents',
-          'Row 2 (else if): the transaction\'s type === "move" AND its fromEnvelopeId === null → SUBTRACT its amountCents (money moved out of Available into an envelope)',
-          'Anything else ("purchase", or a move between two envelopes): no code needed',
-          "After the loop: return the total",
+          "Create a function: `function getAvailable(transactions) { }`. Start it like `getMoneyIn`: `let total = 0;`, then a `for...of` loop.",
+          "Inside the loop, Row 1: `if` the transaction's `type` is `\"money in\"` → add its `amountCents`.",
+          "Directly after Row 1's closing `}`, Row 2: `else if` the transaction's `type` is `\"move\"` `&&` its `fromEnvelopeId` is `null` → subtract its `amountCents` with `-=`. (That's money moved out of Available into an envelope.)",
+          "Write no code for anything else (a `\"purchase\"`, or a move between two envelopes). That money was already in an envelope.",
+          "Below the loop: `return` the total."
         ],
         example: {
           label: "Example: getAvailable(testList), step by step",
@@ -752,8 +797,8 @@
           ].join("\n"),
         },
         gotchas: [
-          "null has no quotes: fromEnvelopeId === null",
-          "Don't write a row with return for \"no change\". return ends the whole function right away",
+          "`null` has no quotes: `transaction.fromEnvelopeId === null`.",
+          "Don't write a row with `return` for \"no change\". `return` ends the whole function right away, and Check quest gets `undefined`."
         ],
         youShouldSee: "Nothing new on the page yet.",
         testYourself: "console.log(getAvailable(transactions));\n// = your money in − what you moved out of Available",
@@ -770,27 +815,33 @@
         id: "1-8",
         title: "Envelope balance, part 1: money moved in",
         zone: "Think",
-        ticket:
-          "getEnvelopeBalance(targetEnvelopeId, transactions) will return ONE envelope's balance. Part 1 handles only money moved INTO that envelope. Part 2 (next quest) handles money going out.",
+        ticket: "Start `getEnvelopeBalance(targetEnvelopeId, transactions)`: it will return one envelope's balance. Part 1 handles only money moved into that envelope. Part 2 (Quest 1-9) handles money going out.",
         conceptReview: [
           {
-            name: "comparing with a parameter",
-            text: "A parameter is a name for a value the caller passes in. Comparing with a parameter (instead of fixed text like \"red\") lets the same function work for any team, or any envelope.",
-            rows: [
+            "name": "comparing with a parameter",
+            "text": "A parameter is a name for a value that goes inside the `( )` when the function is used: in `getTeamPoints(\"red\", scores)`, `teamName` holds `\"red\"`. Comparing with a parameter, instead of fixed text like `\"red\"`, lets one function work for any team, or any envelope.",
+            "rows": [
               [
                 "function getTeamPoints(teamName, scores) {\n  let total = 0;\n  for (let score of scores) {\n    if (score.team === teamName) {\n      total += score.points;\n    }\n  }\n  return total;\n}",
-                "",
+                ""
               ],
-              ['getTeamPoints("red", scores)', "5 (only red)"],
-              ['getTeamPoints("blue", scores)', "5 (only blue)"],
-            ],
-          },
+              [
+                "getTeamPoints(\"red\", scores)",
+                "`5` (`teamName` is `\"red\"` this time)"
+              ],
+              [
+                "getTeamPoints(\"blue\", scores)",
+                "`5` (`teamName` is `\"blue\"` this time)"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          'Create function getEnvelopeBalance(targetEnvelopeId, transactions). targetEnvelopeId = the id of the envelope you want the balance of, e.g. "env-rent"',
-          "let balance = 0, then for...of through transactions",
-          'Row 1 (if): the transaction\'s type === "move" AND its toEnvelopeId === targetEnvelopeId → ADD its amountCents',
-          "After the loop: return the balance",
+          "Create a function: `function getEnvelopeBalance(targetEnvelopeId, transactions) { }`. `targetEnvelopeId` is the `id` of the envelope you want the balance of, e.g. `\"env-rent\"`.",
+          "Inside it: `let balance = 0;`, then a `for...of` loop through `transactions`.",
+          "Inside the loop, Row 1: `if` the transaction's `type` is `\"move\"` `&&` its `toEnvelopeId === targetEnvelopeId` → add its `amountCents` to `balance`.",
+          "Below the loop: `return balance;`",
+          "That's all for now. Quest 1-9 adds the rows for money going out."
         ],
         example: {
           label: 'Example: getEnvelopeBalance("env-a", movesInList)',
@@ -806,10 +857,10 @@
           ].join("\n"),
         },
         gotchas: [
-          "A purchase object also has a property called envelopeId. That's why the parameter is called targetEnvelopeId: to keep the two apart",
+          "A purchase object also has a property called `envelopeId`. That's why the parameter has a different name, `targetEnvelopeId`: so the two never get mixed up."
         ],
         youShouldSee: "Nothing new on the page yet.",
-        testYourself: 'console.log(getEnvelopeBalance("env-rent", transactions));\n// use one of YOUR envelope ids\n// = money moved into that envelope',
+        testYourself: "console.log(getEnvelopeBalance(\"env-rent\", transactions));\n// use one of YOUR envelope ids\n// = money moved into that envelope",
         mdn: [MDN.functions],
         checks: [
           {
@@ -833,25 +884,36 @@
         id: "1-9",
         title: "Envelope balance, part 2: money out",
         zone: "Think",
-        ticket:
-          "Add 2 more rows to getEnvelopeBalance: money moved OUT of the envelope, and money SPENT from it. Then it returns the full balance.",
+        ticket: "Finish `getEnvelopeBalance`: add 2 more rows, for money moved out of the envelope and money spent from it. Then it returns the full balance.",
         conceptReview: [
           {
-            name: "a chain of else if rows",
-            text: "JavaScript checks the rows from top to bottom and runs ONLY the first one that matches. If no row matches, nothing runs, and the loop moves on to the next item.",
-            rows: [
-              ['if (n > 10) {\n  label = "big";\n} else if (n > 5) {\n  label = "medium";\n}', ""],
-              ["n is 12", 'label = "big" (stops at the first match)'],
-              ["n is 7", 'label = "medium"'],
-              ["n is 2", "no row matches: label doesn't change"],
-            ],
-          },
+            "name": "a chain of `else if` rows",
+            "text": "JavaScript checks the rows (each `if` / `else if` part) from top to bottom and runs only the first one whose condition is true. If no condition is true, nothing runs, and the loop moves on to the next item.",
+            "rows": [
+              [
+                "if (n > 10) {\n  label = \"big\";\n} else if (n > 5) {\n  label = \"medium\";\n}",
+                ""
+              ],
+              [
+                "n is 12",
+                "`label = \"big\"` (stops at the first match)"
+              ],
+              [
+                "n is 7",
+                "`label = \"medium\"`"
+              ],
+              [
+                "n is 2",
+                "no condition is true: `label` doesn't change"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Keep Row 1 from part 1",
-          'Row 2 (else if): the transaction\'s type === "move" AND its fromEnvelopeId === targetEnvelopeId → SUBTRACT its amountCents (money moved OUT of this envelope)',
-          'Row 3 (else if): the transaction\'s type === "purchase" AND its envelopeId === targetEnvelopeId → SUBTRACT its amountCents (money SPENT from this envelope)',
-          "Anything else: no code needed",
+          "Keep Row 1 from Quest 1-8.",
+          "Directly after Row 1's closing `}`, add Row 2: `else if` the transaction's `type` is `\"move\"` `&&` its `fromEnvelopeId === targetEnvelopeId` → subtract its `amountCents` (money moved out of this envelope).",
+          "After Row 2, add Row 3: `else if` the transaction's `type` is `\"purchase\"` `&&` its `envelopeId === targetEnvelopeId` → subtract its `amountCents` (money spent from this envelope).",
+          "Write no code for anything else."
         ],
         example: {
           label: 'Example: getEnvelopeBalance("env-a", testList)',
@@ -868,11 +930,11 @@
           ].join("\n"),
         },
         gotchas: [
-          "transaction.envelopeId is the purchase's property; targetEnvelopeId is your parameter. Row 3 compares the two",
-          "No return inside the loop: you need to look at EVERY transaction before you know the balance",
+          "Row 3 compares two different things: `transaction.envelopeId` (the purchase's property) and `targetEnvelopeId` (your parameter).",
+          "No `return` inside the loop. You need to look at every transaction before you know the balance; an early `return` makes Check quest get `undefined`."
         ],
         youShouldSee: "Nothing new on the page yet.",
-        testYourself: 'console.log(getEnvelopeBalance("env-rent", transactions));\n// moved in − moved out − spent',
+        testYourself: "console.log(getEnvelopeBalance(\"env-rent\", transactions));\n// moved in − moved out − spent",
         mdn: [MDN.ifElse],
         checks: [
           {
@@ -896,30 +958,40 @@
         id: "1-10",
         title: "Show Available on the page",
         zone: "Think",
-        ticket:
-          "First time JavaScript changes the page. renderEnvelopes() puts your Available amount, in dollars, into the Available amount spot.",
+        ticket: "The first time JavaScript changes the page: write `renderEnvelopes()` and make it put your Available amount, in dollars, into the Available amount spot.",
         conceptReview: [
           {
-            name: "getElementById and textContent",
-            text: "document.getElementById finds the element with that id. Setting its textContent puts text inside that element on the page.",
-            rows: [
-              ['document.getElementById("greeting")', 'the element with id "greeting"'],
-              ['document.getElementById("greeting").textContent = "Hi!";', "the page now shows Hi! in that element"],
-              ["function sayHi() { ... }", "defines the function (nothing runs yet)"],
-              ["sayHi();", "calls it: now the code inside runs"],
-            ],
-          },
+            "name": "finding an element, and `textContent`",
+            "text": "`document` is the whole page. `document.getElementById(\"...\")` finds the element with that `id`. Setting its `textContent` property puts text inside that element. Defining a function doesn't run it; calling it, with `()`, does.",
+            "rows": [
+              [
+                "document.getElementById(\"greeting\")",
+                "the element whose `id` is `greeting`"
+              ],
+              [
+                "document.getElementById(\"greeting\").textContent = \"Hi!\";",
+                "the page now shows Hi! in that element"
+              ],
+              [
+                "function sayHi() { ... }",
+                "defines the function (nothing runs yet)"
+              ],
+              [
+                "sayHi();",
+                "calls it: now the code inside runs"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Create function renderEnvelopes() (no parameters)",
-          'Inside it: set the textContent of the element with id "available-amount" to formatCents(getAvailable(transactions))',
-          "That line runs getAvailable first (cents), then formatCents turns the cents into dollar text",
-          "At the very bottom of script.js, OUTSIDE the function: renderEnvelopes();",
+          "In `script.js`, create a function: `function renderEnvelopes() { }` (no parameters). \"Render\" means draw on the page.",
+          "Inside it: find the Available amount with `document.getElementById(\"available-amount\")` and set its `textContent` to `formatCents(getAvailable(transactions))`. That runs `getAvailable` first (cents), then `formatCents` turns those cents into dollar text.",
+          "At the very bottom of `script.js`, outside every function: call it with `renderEnvelopes();`"
         ],
         gotchas: [
-          "No const in front of document.getElementById(...).textContent = ... (you're changing an element, not creating a variable)",
-          '"available-amount" with a hyphen, exactly like the id in index.html',
-          "Defining a function doesn't run it. The renderEnvelopes(); call at the bottom does",
+          "Don't put `const` in front of `document.getElementById(...).textContent = ...`. You're changing an element that already exists, not creating a variable; with `const`, the Console shows a `SyntaxError`.",
+          "Spell the id with a hyphen, `\"available-amount\"`, exactly like in `index.html`. A different spelling makes `getElementById` return `null`, and the Console shows a `TypeError`.",
+          "Without the `renderEnvelopes();` call at the bottom, nothing appears."
         ],
         youShouldSee: "Your Available amount in dollars at the top of the page, e.g. $3,800.00.",
         testYourself: "console.log(formatCents(getAvailable(transactions)));\n// should match what the page shows",
@@ -948,32 +1020,41 @@
         id: "1-11",
         title: "One item per envelope (names)",
         zone: "Think",
-        ticket:
-          "renderEnvelopes() also fills the Envelope list: one item (<li>) per envelope, showing its name. Balances come in the next quest.",
+        ticket: "Make `renderEnvelopes()` also fill the Envelope list: one item (`<li>`) per envelope, showing its name. Balances come in Quest 1-12.",
         conceptReview: [
           {
-            name: "createElement and append",
-            text: "document.createElement makes a new element (not on the page yet). append puts it inside another element, at the end. Inside a for...of loop, this makes one element per item.",
-            rows: [
-              ['const item = document.createElement("li");', "a new, empty <li> (not on the page yet)"],
-              ['item.textContent = "Milk";', "<li>Milk</li>"],
-              ["list.append(item);", "the <li> appears at the end of list"],
-            ],
-          },
+            "name": "`createElement` and `append`",
+            "text": "`document.createElement(\"li\")` makes a new `<li>` element that isn't on the page yet. `append` puts it inside another element, at the end. Inside a `for...of` loop, this makes one element per item.",
+            "rows": [
+              [
+                "const item = document.createElement(\"li\");",
+                "a new, empty `<li>` (not on the page yet)"
+              ],
+              [
+                "item.textContent = \"Milk\";",
+                "`<li>Milk</li>`"
+              ],
+              [
+                "list.append(item);",
+                "the `<li>` appears at the end of `list`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Inside renderEnvelopes, below the Available line:",
-          'Find the Envelope list (id "envelope-list") and store it in a const (e.g. list)',
-          "for...of through envelopes (e.g. for (let envelope of envelopes))",
-          "Inside the loop: create an <li>, set its textContent to the current envelope's name, append it to the list",
+          "In `renderEnvelopes`, below the Available line: find the Envelope list with `document.getElementById(\"envelope-list\")` and store it in a `const`. The quests call this variable `list`: `const list = document.getElementById(\"envelope-list\");`. \"Store it in a variable\" means save it under a name, so the next lines can use that name instead of finding the element again. You can choose another name; the later quests then mean your name wherever they say `list`.",
+          "Below that: add a `for...of` loop through `envelopes`: `for (let envelope of envelopes) { }`. The quests call the loop variable `envelope`: it holds the current envelope object on each pass.",
+          "Inside the loop: create a new `<li>` with `document.createElement(\"li\")` and store it in a `const`. The quests call this variable `item`: `const item = document.createElement(\"li\");`",
+          "Next line: set `item.textContent` to the current envelope's name, `envelope.name`.",
+          "Next line: put the `<li>` into the list with `list.append(item);`. `list` is the Envelope list from step 1, and `item` is the `<li>` from step 3. If you named them something else, use your names instead."
         ],
         gotchas: [
-          'getElementById("envelope-list") takes the id alone. querySelector needs a # in front: querySelector("#envelope-list")',
-          "Create the <li> INSIDE the loop, so each pass makes a new one",
-          "envelope.name (one object), not envelopes (the whole array shows as [object Object],[object Object]...)",
+          "`getElementById` takes the `id` alone: `\"envelope-list\"`. (`querySelector` is a different function of `document` that needs a `#` in front: `\"#envelope-list\"`. A function that belongs to an object, like these two belong to `document`, is called a method.)",
+          "Create the `<li>` inside the loop, so each pass (each run for one envelope) makes a new one. Created outside the loop, you get only one item.",
+          "Use `envelope.name` (one object). `envelopes` (the whole array) shows up as `[object Object],[object Object]...`."
         ],
         youShouldSee: "One item per envelope with its name, e.g.\n• rent\n• food\n• travel",
-        testYourself: 'Firefox DevTools → Inspector:\n<ul id="envelope-list"> has one <li> per envelope.',
+        testYourself: "Firefox DevTools → Inspector:\n<ul id=\"envelope-list\"> has one <li> per envelope.",
         mdn: [MDN.createElement, MDN.append],
         checks: [
           {
@@ -1016,29 +1097,37 @@
         id: "1-12",
         title: "Add each envelope's balance",
         zone: "Think",
-        ticket: "Each item shows the envelope's name AND its balance in dollars, e.g. \"Gas $20.00\".",
+        ticket: "Make each item show the envelope's name and its balance in dollars, e.g. \"Gas $20.00\".",
         conceptReview: [
           {
-            name: "joining text, and a call inside a call",
-            text: "+ joins pieces of text into one. When a function call is inside another call's ( ), the inner one runs first and its result goes into the outer one.",
-            rows: [
-              ['"Gas" + " " + "$20.00"', '"Gas $20.00"'],
-              ['getEnvelopeBalance("env-gas", transactions)', "2000 (cents)"],
-              ['formatCents(getEnvelopeBalance("env-gas", transactions))', '"$20.00" (inner first, then outer)'],
-            ],
-          },
+            "name": "joining text, and a call inside a call",
+            "text": "`+` between pieces of text joins them into one. When a function call sits inside another call's `( )`, the inner one runs first, and its result goes into the outer one.",
+            "rows": [
+              [
+                "\"Gas\" + \" \" + \"$20.00\"",
+                "`\"Gas $20.00\"`"
+              ],
+              [
+                "getEnvelopeBalance(\"env-gas\", transactions)",
+                "`2000` (cents)"
+              ],
+              [
+                "formatCents(getEnvelopeBalance(\"env-gas\", transactions))",
+                "`\"$20.00\"` (inner call first, then outer)"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Inside the loop, ABOVE the textContent line: create a const for the balance text (you choose the name)",
-          "Its value: formatCents(getEnvelopeBalance(the current envelope's id, transactions))",
-          'Change the textContent to: the envelope\'s name + " " + your balance-text const',
+          "Inside the loop, above the `item.textContent` line: create a `const` for the balance text. The quests call it `balanceText`; you can choose another name.",
+          "Set it to `formatCents(getEnvelopeBalance(envelope.id, transactions))`: the current envelope's balance in cents, turned into dollar text. `envelope` is the loop variable from Quest 1-11 (`for (let envelope of envelopes)`). If you named it something else, use your name instead.",
+          "Change the `item.textContent` line to join three pieces with `+`: `envelope.name + \" \" + balanceText` (the name, a space, and the balance text from step 1)."
         ],
         gotchas: [
-          "The current envelope's id is envelope.id (dot notation on the loop variable)",
-          "Check the spelling of transactions: a typo gives a ReferenceError in the Console",
+          "Check the spelling of `transactions`. A typo makes the Console show `ReferenceError: ... is not defined`."
         ],
         youShouldSee: "Each item shows name and balance, e.g.\n• rent $0.00\n• food $0.00\n• travel -$1.50",
-        testYourself: 'console.log(formatCents(getEnvelopeBalance("env-rent", transactions)));\n// should match the rent item on the page',
+        testYourself: "console.log(formatCents(getEnvelopeBalance(\"env-rent\", transactions)));\n// should match the rent item on the page",
         mdn: [MDN.textContent],
         checks: [
           {
@@ -1071,24 +1160,31 @@
         id: "1-13",
         title: "No duplicates",
         zone: "Think",
-        ticket:
-          "Later, renderEnvelopes() runs again every time something changes. Each run adds new items, so the list has to be emptied first, or items pile up.",
+        ticket: "Later, `renderEnvelopes()` runs again every time something changes. Each run adds items, so the list has to be emptied first, or the items pile up.",
         conceptReview: [
           {
-            name: "replaceChildren()",
-            text: "Calling replaceChildren() with nothing inside the ( ) removes everything inside an element. Empty the list once, BEFORE the loop adds the new items.",
-            rows: [
-              ["list.replaceChildren();", "list is now empty"],
-              ["renderEnvelopes(); renderEnvelopes();", "without emptying: every item shows twice"],
-            ],
-          },
+            "name": "`replaceChildren()`",
+            "text": "Calling `replaceChildren()` with nothing inside the `( )` removes everything inside an element. Empty the list once, before the loop adds the new items.",
+            "rows": [
+              [
+                "list.replaceChildren();",
+                "`list` is now empty"
+              ],
+              [
+                "renderEnvelopes();\nrenderEnvelopes();",
+                "without emptying: every item shows twice"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "In renderEnvelopes: right after you find the list, and BEFORE the loop, call replaceChildren() on it",
-          "In index.html, keep the Available amount and Envelope list empty (nothing typed between their tags). JavaScript fills them",
+          "In `renderEnvelopes`, right after the line that finds the list, and above the loop: add `list.replaceChildren();`. `list` is the Envelope list variable from Quest 1-11. If you named it something else, use your name instead.",
+          "In `index.html`, keep the Available amount (`<p>`) and the Envelope list (`<ul>`) empty: nothing typed between their tags. JavaScript fills them."
         ],
-        gotchas: ["Put replaceChildren() ABOVE the loop. Inside the loop, it would delete each item right after adding it"],
-        youShouldSee: "The page looks the same as before. The difference shows when renderEnvelopes() runs twice.",
+        gotchas: [
+          "Put `replaceChildren()` above the loop. Inside the loop, it deletes each item right after adding it, leaving only the last one."
+        ],
+        youShouldSee: "The page looks the same as before. The difference shows when `renderEnvelopes()` runs twice.",
         testYourself: "In the Console, type renderEnvelopes() and press Enter, twice.\nThe list should still show one item per envelope.",
         mdn: [MDN.replaceChildren],
         checks: [
@@ -1148,36 +1244,43 @@
         id: "2-1",
         title: "Add-envelope form",
         zone: "Copy",
-        ticket:
-          "The Envelopes screen gets a small form: a text box for an envelope name and an Add envelope button, plus an empty spot for messages.",
+        ticket: "Add a small form to the Envelopes screen: a text box for an envelope name, an Add envelope button, and an empty spot for messages.",
         conceptReview: [
           {
-            name: "form, label, input, submit button",
-            text: "A <form> groups a text box and a button. A <label> names the box; its for attribute must match the box's id. A <button type=\"submit\"> inside the form submits it, and so does pressing Enter in the box.",
-            rows: [
-              ['<label for="city-input">City</label>\n<input id="city-input" type="text">', "a text box with a label; clicking the label puts the cursor in the box"],
-              ['<button type="submit">Save</button>', "inside a <form>: clicking it submits the form"],
-            ],
-          },
+            "name": "form elements, and `for` vs `id`",
+            "text": "An attribute is an extra setting in an opening tag, written `name=\"value\"`. `id` gives this element a name. `for` is only used on a `<label>`: its value is the `id` of another element, the one the label describes. So the label points to the input; it doesn't name itself. A `<form>` groups a text box and a button, and a `<button type=\"submit\">` inside it submits the form.",
+            "rows": [
+              [
+                "<input id=\"city-input\" type=\"text\">",
+                "a one-line text box whose `id` is `city-input` (`<input>` has no closing tag)"
+              ],
+              [
+                "<label for=\"city-input\">City</label>",
+                "a label pointing to `city-input`; clicking City puts the cursor in that box"
+              ],
+              [
+                "<button type=\"submit\">Save</button>",
+                "inside a `<form>`: clicking it submits the form"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          'Inside the Envelopes screen, ABOVE the Envelope list: a <form> with id "add-envelope-form"',
-          'Inside the form: a <label> with for="envelope-name-input" and the text Envelope name',
-          'Inside the form: an <input> with id "envelope-name-input" and type="text"',
-          'Inside the form: a <button> with type="submit" and the text Add envelope',
-          'Below the form, still inside the Envelopes screen: an empty <p> with id "envelope-message"',
+          "In `index.html`, inside `<section id=\"envelopes-screen\">`, above `<ul id=\"envelope-list\">`: add a `<form>` element with the attribute `id=\"add-envelope-form\"`.",
+          "Inside the `<form>`: add a `<label>` element with the attribute `for=\"envelope-name-input\"`. Between its tags, type: `Envelope name`",
+          "Inside the `<form>`, below the label: add an `<input>` element with 2 attributes: `id=\"envelope-name-input\"` and `type=\"text\"`.",
+          "Inside the `<form>`, below the input: add a `<button>` element with the attribute `type=\"submit\"`. Between its tags, type: `Add envelope`",
+          "Below `</form>`, still inside the `<section>`: add an empty `<p>` element with the attribute `id=\"envelope-message\"`."
         ],
         example: {
           label: "Shape (different names from yours)",
           code: '<form id="city-form">\n  <label for="city-input">City</label>\n  <input id="city-input" type="text">\n  <button type="submit">Save</button>\n</form>\n<p id="city-message"></p>',
         },
         gotchas: [
-          "Don't add the required attribute to the input. JavaScript checks for an empty name in Quest 2-6",
-          'The label\'s for must match the input\'s id exactly: "envelope-name-input"',
+          "The label's `for` value and the input's `id` value must be exactly the same text: `envelope-name-input`. If they differ, clicking the label won't move the cursor, and the Label result shows ❌ after Check quest."
         ],
-        youShouldSee:
-          "A text box and an Add envelope button above the list. Clicking the button reloads the page for now. The next quest stops that.",
-        testYourself: "Click the label text: the cursor should jump into the box.",
+        youShouldSee: "A text box and an Add envelope button above the list. Clicking the button reloads the page for now; Quest 2-2 stops that.",
+        testYourself: "Click the words Envelope name:\nthe cursor should jump into the box.",
         mdn: [MDN.form, MDN.label, MDN.input],
         checks: [
           { name: "Form", run: elementCheck("an Add-envelope form", "add-envelope-form", "form", "envelopes-screen", "Envelopes screen") },
@@ -1188,7 +1291,7 @@
               if (!result.pass) return result;
               const input = document.getElementById("envelope-name-input");
               if (input.type !== "text") return fail('type="text"', "type=" + show(input.type));
-              if (input.required) return fail("no required attribute", "the input has required; remove it");
+              if (input.required) return fail("no `required` attribute on the input", "the input has `required`", "Remove the `required` attribute. It makes the browser block empty names itself; this app checks for empty names in JavaScript instead (Quest 2-6).");
               return result;
             },
           },
@@ -1220,33 +1323,32 @@
         id: "2-2",
         title: "Listen for the submit",
         zone: "Think",
-        ticket:
-          "When the form is submitted, JavaScript takes over: the page doesn't reload, and a message appears. This is your first event.",
+        ticket: "Your first event: when the form is submitted, JavaScript takes over. The page doesn't reload, and a message appears.",
         conceptReview: [
           {
-            name: "addEventListener and preventDefault",
-            text: "addEventListener tells an element: when this event happens, run this function. A form's \"submit\" event happens when its submit button is clicked or Enter is pressed. By default the browser then reloads the page; event.preventDefault() stops that.",
-            rows: [
+            "name": "events, listeners, and `preventDefault`",
+            "text": "An event is something that happens on the page: a click, a key press, a form being submitted. A listener is a function that runs when that event happens. `addEventListener` connects a listener to an element, so the browser runs it each time that event happens on that element. A form's `\"submit\"` event happens when its submit button is clicked or Enter is pressed in the box. After that, the browser reloads the page unless your code stops it. `event.preventDefault()` stops the reload.",
+            "rows": [
               [
-                'const form = document.getElementById("city-form");\nform.addEventListener("submit", function (event) {\n  event.preventDefault();\n  console.log("Saved!");\n});',
-                "submitting prints Saved! and the page doesn't reload",
-              ],
-            ],
-          },
+                "const form = document.getElementById(\"city-form\");\nform.addEventListener(\"submit\", function (event) {\n  event.preventDefault();\n  console.log(\"Saved!\");\n});",
+                "submitting prints Saved! and the page doesn't reload"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "In script.js, OUTSIDE renderEnvelopes (above the renderEnvelopes(); call at the bottom): find the form with id \"add-envelope-form\" and store it in a const",
-          'Add a listener: form.addEventListener("submit", function (event) { ... })',
-          "First line inside the function: event.preventDefault();",
-          'Then set the textContent of the element with id "envelope-message" to "Submitted" (the next quest changes this text)',
+          "In `script.js`, above the `renderEnvelopes();` call at the bottom, outside every function: find the form with `document.getElementById(\"add-envelope-form\")` and store it in a `const`. The quests call this variable `form`: `const form = document.getElementById(\"add-envelope-form\");`",
+          "Below that: connect a listener for the `\"submit\"` event to the form: `form.addEventListener(\"submit\", function (event) { });`. `form` is the variable from step 1. If you named it something else, use your name instead.",
+          "Inside the listener function, first line: `event.preventDefault();`",
+          "Next line: find the Envelope message with `document.getElementById(\"envelope-message\")` and set its `textContent` to `\"Submitted\"`. (Quest 2-3 changes this text.)"
         ],
         gotchas: [
-          'The event is "submit", on the form. Not "click" on the button',
-          "The function needs the event parameter, so it can call event.preventDefault()",
-          "Keep the listener OUTSIDE renderEnvelopes. renderEnvelopes runs many times, and each run would add another listener",
+          "Listen for `\"submit\"` on the form, not `\"click\"` on the button. `\"submit\"` also catches pressing Enter in the box.",
+          "Write `event` between the function's `( )`. Without it, `event.preventDefault()` makes the Console show `ReferenceError: event is not defined`.",
+          "Keep the listener outside `renderEnvelopes`. That function runs many times, and each run would connect one more listener, so one submit would run your code several times."
         ],
-        youShouldSee: "Type anything, click Add envelope: \"Submitted\" appears under the form, and the text stays in the box (no reload).",
-        testYourself: "Press Enter inside the box: same result as clicking the button.",
+        youShouldSee: "Type anything and click Add envelope: \"Submitted\" appears under the form, and your text stays in the box (no reload).",
+        testYourself: "Press Enter inside the box:\nsame result as clicking the button.",
         mdn: [MDN.addEventListener, MDN.preventDefault],
         checks: [
           {
@@ -1282,28 +1384,39 @@
       // ----- 2-3 -----
       {
         id: "2-3",
-        title: "Read what was typed",
+        title: "Get what was typed",
         zone: "Think",
-        ticket: "When the form is submitted, the message shows what's in the box, e.g. \"You typed: Pets\".",
+        ticket: "When the form is submitted, show what's in the box, e.g. \"You typed: Pets\".",
         conceptReview: [
           {
-            name: "an input's value",
-            text: "An <input>'s value property is the text currently in the box. Read it INSIDE the submit function, so you get what's in the box at the moment of submitting.",
-            rows: [
-              ['document.getElementById("city-input").value', 'the text in the box, e.g. "Rochester"'],
-              ['"You typed: " + city', '"You typed: Rochester"'],
-            ],
-          },
+            "name": "`value` vs `textContent`",
+            "text": "An `<input>`'s `value` property is the text currently typed in the box. Use `value` for an `<input>`, not `textContent`. `textContent` is the text between an opening tag and its closing tag, like `Hi` in `<p>Hi</p>`. An `<input>` has no closing tag, so its `textContent` is always `\"\"` (empty), even when the box has text in it. Put the line that gets the box's `value` inside the listener function (between its `{ }`), so it runs each time the form is submitted.",
+            "rows": [
+              [
+                "document.getElementById(\"city-input\").value",
+                "the text in the box, e.g. `\"Rochester\"`"
+              ],
+              [
+                "\"You typed: \" + city",
+                "`\"You typed: Rochester\"`"
+              ],
+              [
+                "document.getElementById(\"city-input\").textContent",
+                "`\"\"`, always empty for an `<input>`, so use `value`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          'Inside the submit function, after preventDefault: read the value of the element with id "envelope-name-input" into a const (you choose the name, e.g. newName)',
-          'Set the Envelope message\'s textContent to "You typed: " + that const (replacing "Submitted")',
+          "Inside the submit listener, below `event.preventDefault();`: create a `const` that holds the text typed in the box. The quests call it `newName`: `const newName = document.getElementById(\"envelope-name-input\").value;` You can choose another name; Quests 2-5 and 2-6 then mean your name wherever they say `newName`.",
+          "Change the message line: set the Envelope message's `textContent` to `\"You typed: \" + newName` instead of `\"Submitted\"`. `newName` is the variable from step 1. If you named it something else, use your name instead."
         ],
         gotchas: [
-          "Read .value inside the submit function. Outside it, the code runs once when the page loads, when the box is still empty",
+          "Put the line that gets the box's `value` inside the listener function (between its `{ }`). Code inside the listener runs each time the form is submitted, so it gets the text that's in the box at that moment. Code outside runs only once, when the page loads and the box is still empty, so it gets `\"\"`.",
+          "Keep the space after the colon in `\"You typed: \"`, or the message shows `You typed:Pets`."
         ],
-        youShouldSee: "Type Pets, click Add envelope: the message says You typed: Pets.",
-        testYourself: "Try a few different names; the message changes each time.",
+        youShouldSee: "Type Pets and click Add envelope: the message says You typed: Pets.",
+        testYourself: "Try a few different names;\nthe message changes each time.",
         mdn: [MDN.value],
         checks: [
           {
@@ -1329,30 +1442,38 @@
         id: "2-4",
         title: "Make an envelope object",
         zone: "Think",
-        ticket:
-          "createEnvelope(name) builds a new envelope object with a unique id, ready to be added to the list in the next quest.",
+        ticket: "Write `createEnvelope(name)`: it builds a new envelope object with a unique `id`, ready to be added to the list in Quest 2-5.",
         conceptReview: [
           {
-            name: "a function that returns an object, and unique ids",
-            text: "A function can build an object and return it. crypto.randomUUID() returns random id text that's different every time, so two envelopes never share an id.",
-            rows: [
-              ['function makeBook(title) {\n  return { title: title, pages: 0 };\n}\nmakeBook("Emma")', '{ title: "Emma", pages: 0 }'],
-              ["crypto.randomUUID()", '"3b1f9c2e-…" (different every call)'],
-              ['"book-" + crypto.randomUUID()', '"book-3b1f9c2e-…"'],
-            ],
-          },
+            "name": "a function that returns an object, and unique ids",
+            "text": "A function can build an object and `return` it. `crypto.randomUUID()` returns random id text that's different every time it's called, so two envelopes never share an `id`.",
+            "rows": [
+              [
+                "function makeBook(title) {\n  return { title: title, pages: 0 };\n}\nmakeBook(\"Emma\")",
+                "`{ title: \"Emma\", pages: 0 }`"
+              ],
+              [
+                "crypto.randomUUID()",
+                "`\"3b1f9c2e-…\"` (different every call)"
+              ],
+              [
+                "\"book-\" + crypto.randomUUID()",
+                "`\"book-3b1f9c2e-…\"`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Create function createEnvelope(name) at the top level of script.js (not inside the submit function)",
-          'Return a new object with 3 properties: id: "env-" + crypto.randomUUID(), name: the name parameter, targetCents: null',
-          "Only build and return the object. Adding it to envelopes is the next quest",
+          "In `script.js`, outside every function and listener: create a function: `function createEnvelope(name) { }`.",
+          "Inside it: `return` a new object with 3 properties: `id` set to `\"env-\" + crypto.randomUUID()`, `name` set to the `name` parameter, and `targetCents` set to `null`.",
+          "Only build and return the object. Adding it to `envelopes` is Quest 2-5."
         ],
         gotchas: [
-          "crypto.randomUUID() only works on Live Server or https, not when the file is double-clicked",
-          "return the object; don't push it into envelopes here",
+          "`name: name` is correct: the property is called `name`, and its value is the parameter, also called `name`.",
+          "`crypto.randomUUID()` only works on Live Server (or https). With a double-clicked file, the Console shows `TypeError: crypto.randomUUID is not a function`."
         ],
         youShouldSee: "Nothing new on the page yet.",
-        testYourself: 'console.log(createEnvelope("Pets"));\n// { id: "env-…", name: "Pets", targetCents: null }',
+        testYourself: "console.log(createEnvelope(\"Pets\"));\n// { id: \"env-…\", name: \"Pets\", targetCents: null }",
         mdn: [MDN.randomUUID, MDN.functions],
         checks: [
           {
@@ -1406,31 +1527,35 @@
         id: "2-5",
         title: "Add it to the list",
         zone: "Think",
-        ticket:
-          "Submitting the form now really adds the envelope: it goes into envelopes, the page redraws, and the box empties.",
+        ticket: "Make the form really add the envelope: it goes into `envelopes`, the page updates to show it, and the box empties.",
         conceptReview: [
           {
-            name: "push, and redrawing the page",
-            text: "push adds an item to the end of an array. const stops you from replacing the whole array, but you can still change what's inside it. After changing data, call your render function so the page shows the change.",
-            rows: [
-              ["const books = [];\nbooks.push({ title: \"Emma\" });", "books now has 1 item"],
-              ['input.value = "";', "empties the text box"],
-            ],
-          },
+            "name": "`push`, and updating the page",
+            "text": "`push` adds an item to the end of an array. `const` stops you from replacing the whole array, but you can still change what's inside it. Changing `envelopes` doesn't change the page by itself. After changing it, call `renderEnvelopes()`: it builds the list on the page again from `envelopes`, so the page shows the change.",
+            "rows": [
+              [
+                "const books = [];\nbooks.push({ title: \"Emma\" });",
+                "`books` now has 1 item"
+              ],
+              [
+                "input.value = \"\";",
+                "empties the text box"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "In the submit function, after reading the typed name:",
-          "envelopes.push(createEnvelope(the typed name));",
-          "Call renderEnvelopes(); so the page shows the new envelope",
-          'Empty the box: set the name box\'s value to ""',
-          'Change the message to "Added: " + the typed name',
+          "In the submit listener, below the line that gets the box's `value`: add the new envelope with `envelopes.push(createEnvelope(newName));`. `newName` is the `const` you created in Quest 2-3 to hold the text typed in the box. If you named it something else, use your name instead.",
+          "Next line: call `renderEnvelopes();` so the page shows it.",
+          "Next line: empty the box by setting the `value` of `document.getElementById(\"envelope-name-input\")` to `\"\"`.",
+          "Change the message line to set the Envelope message's `textContent` to `\"Added: \" + newName` (`newName` is the same variable from Quest 2-3)."
         ],
         gotchas: [
-          "push first, THEN renderEnvelopes(). Otherwise the page redraws before the new envelope is in the list",
-          CH2_NOTE,
+          "`push` first, then `renderEnvelopes()`. In the other order, `renderEnvelopes()` builds the page before the new envelope is in `envelopes`, so it doesn't appear.",
+          "Changes disappear when you reload the page. That's expected: saving comes in Chapter 3."
         ],
-        youShouldSee: "Type Pets, click Add envelope: \"Pets $0.00\" appears at the bottom of the list, the box empties, and the message says Added: Pets.",
-        testYourself: "After adding, type envelopes in the Console and press Enter: the new envelope is the last item.",
+        youShouldSee: "Type Pets and click Add envelope: \"Pets $0.00\" appears at the bottom of the list, the box empties, and the message says Added: Pets.",
+        testYourself: "After adding, type envelopes in the Console and press Enter:\nthe new envelope is the last item.",
         mdn: [MDN.push],
         checks: [
           {
@@ -1490,29 +1615,39 @@
         id: "2-6",
         title: "Reject an empty name",
         zone: "Think",
-        ticket: "Submitting an empty box (or only spaces) doesn't add anything. A message asks for a name instead.",
+        ticket: "Stop empty names: submitting an empty box (or only spaces) adds nothing, and a message asks for a name instead.",
         conceptReview: [
           {
-            name: "trim, and stopping early with return",
-            text: "trim() removes spaces from the start and end of text. return inside the submit function ends that function early: nothing below it runs. Here that's exactly what you want: stop BEFORE adding.",
-            rows: [
-              ['"  Pets ".trim()', '"Pets"'],
-              ['"   ".trim()', '"" (empty)'],
-              ['if (city === "") {\n  message.textContent = "Type a city.";\n  return;\n}', "when city is empty: show the message and stop"],
-            ],
-          },
+            "name": "`trim()`, and stopping early with `return`",
+            "text": "`trim()` removes spaces from the start and end of text. `return` inside the listener ends the listener early: nothing below it runs. Here that's exactly what you want: stop before adding.",
+            "rows": [
+              [
+                "\"  Pets \".trim()",
+                "`\"Pets\"`"
+              ],
+              [
+                "\"   \".trim()",
+                "`\"\"` (empty text)"
+              ],
+              [
+                "if (city === \"\") {\n  message.textContent = \"Type a city.\";\n  return;\n}",
+                "when `city` is empty: show the message and stop"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Where you read the box's value, add .trim() at the end: .value.trim()",
-          'Right after that: if the trimmed name === "", set the message to "Type a name for the envelope." and return',
-          "The add code below only runs when there's a name",
+          "On the line that gets the box's `value`, add `.trim()` at the end: `....value.trim()`. That removes spaces at the start and end.",
+          "Directly below that line: add `if (newName === \"\") { }`. `newName` is the `const` from Quest 2-3 that holds the text typed in the box. If you named it something else, use your name instead.",
+          "Inside that `if`: set the Envelope message's `textContent` to `\"Type a name for the envelope.\"`, then write `return;`",
+          "Leave the add code below as it is. It only runs when there's a name, because `return` stops the listener first."
         ],
         gotchas: [
-          "Here return is the goal: it ends the submit function. (In Quest 1-9, return inside the loop was a bug, because the loop had to see every item)",
-          'The message must match exactly, with the period: "Type a name for the envelope."',
+          "Here `return` is the goal: it stops the listener, so nothing gets added. (In Quest 1-9, `return` inside the loop was a bug, because the loop had to see every item.)",
+          "The message must match exactly, with the capital T and the period: `Type a name for the envelope.`"
         ],
         youShouldSee: "Click Add envelope with an empty box: nothing is added, and the message says Type a name for the envelope.",
-        testYourself: "Try a name with spaces around it, like \"  Pets  \": it's added as Pets.",
+        testYourself: "Type \"  Pets  \" (spaces around it) and add it:\nit's added as Pets.",
         mdn: [MDN.trim, MDN.returnStatement],
         checks: [
           {
@@ -1565,30 +1700,31 @@
         id: "2-7",
         title: "Rename button on each item",
         zone: "Think",
-        ticket: "Each envelope item gets a Rename button. It doesn't do anything yet; that's the next quest.",
+        ticket: "Give each envelope item a Rename button. It doesn't do anything yet; that's Quest 2-8.",
         conceptReview: [
           {
-            name: "an element inside an element",
-            text: "You can append a new element inside another new element, not just inside the list. Set the item's textContent FIRST: setting textContent later would wipe out the button.",
-            rows: [
+            "name": "an element inside an element, and `className`",
+            "text": "You can `append` a new element inside another new element, not just inside the list. The `className` property sets an element's `class` attribute. (JavaScript can't use the word `class` for this, because `class` already means something else in JavaScript.) Set the `<li>`'s `textContent` before adding the button; setting it afterwards erases the button.",
+            "rows": [
               [
-                'const item = document.createElement("li");\nitem.textContent = "Milk";\nconst button = document.createElement("button");\nbutton.textContent = "Edit";\nbutton.className = "edit-button";\nitem.append(button);',
-                '<li>Milk<button class="edit-button">Edit</button></li>',
-              ],
-            ],
-          },
+                "const item = document.createElement(\"li\");\nitem.textContent = \"Milk\";\nconst button = document.createElement(\"button\");\nbutton.textContent = \"Edit\";\nbutton.className = \"edit-button\";\nitem.append(button);",
+                "`<li>Milk<button class=\"edit-button\">Edit</button></li>`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "In renderEnvelopes' loop, AFTER the line that sets the item's textContent:",
-          "Create a <button>, set its textContent to \"Rename\" and its className to \"rename-button\"",
-          "Append the button to the item (<li>), not to the list",
+          "In the loop in `renderEnvelopes`, below the `item.textContent` line: create a `<button>` with `document.createElement(\"button\")` and store it in a `const`. The quests call it `renameButton`: `const renameButton = document.createElement(\"button\");`",
+          "Next line: set its `textContent` to `\"Rename\"`.",
+          "Next line: set its `className` to `\"rename-button\"`.",
+          "Next line: put the button into the `<li>` (not into the list): `item.append(renameButton);`. `item` is the `<li>` variable from Quest 1-11, and `renameButton` is the button from step 1. If you named them something else, use your names instead."
         ],
         gotchas: [
-          "Append the button to the <li>, so each envelope has its own button",
-          "Keep the textContent line ABOVE the button code",
+          "Append the button to the `<li>`, so each envelope gets its own button. Appended to the list, the buttons end up outside the items, and Check quest shows ❌.",
+          "Keep the `<li>`'s `textContent` line above the button code, or the button disappears."
         ],
         youShouldSee: "Each item: name, balance and a Rename button, e.g. rent $0.00 [Rename].",
-        testYourself: "Inspector: each <li> has a <button class=\"rename-button\"> inside it.",
+        testYourself: "Firefox DevTools → Inspector:\neach <li> has a <button class=\"rename-button\"> inside it.",
         mdn: [MDN.createElement, MDN.append],
         checks: [
           {
@@ -1613,31 +1749,40 @@
         id: "2-8",
         title: "Rename on click",
         zone: "Think",
-        ticket: "Clicking Rename asks for a new name and changes that envelope's name.",
+        ticket: "Make the Rename button work: clicking it asks for a new name and changes that envelope's name.",
         conceptReview: [
           {
-            name: "a click listener inside the loop, prompt, and changing a property",
-            text: "A listener added inside the loop belongs to that pass's button, and its function remembers that pass's envelope. prompt shows a box asking for text and returns what the person typed. Assigning to a property changes the object.",
-            rows: [
-              ['button.addEventListener("click", function () {\n  console.log(book.title);\n});', "clicking this button prints this book's title"],
-              ['prompt("New title:", "Emma")', 'a box with "Emma" filled in; returns the typed text'],
-              ['book.title = "Dune";', "this book object's title is now Dune"],
-            ],
-          },
+            "name": "a click listener in the loop, `prompt`, and changing a property",
+            "text": "The loop runs once per envelope, and each run connects a listener to that envelope's Rename button. Inside that listener, `envelope` still means the envelope from that same run, so each button renames its own envelope. `prompt` shows a pop-up box asking for text, and returns what the person typed. Setting a property, like `book.title = \"Dune\"`, changes that object.",
+            "rows": [
+              [
+                "button.addEventListener(\"click\", function () {\n  console.log(book.title);\n});",
+                "clicking this button prints this book's title"
+              ],
+              [
+                "prompt(\"New title:\", \"Emma\")",
+                "a pop-up box with Emma already typed in; returns the text the person typed"
+              ],
+              [
+                "book.title = \"Dune\";",
+                "this book object's `title` is now `\"Dune\"`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          'In the loop, after creating the Rename button: renameButton.addEventListener("click", function () { ... }) (use your button\'s variable name)',
-          'Inside: const newName = prompt("New name for " + envelope.name + ":", envelope.name);',
-          "Then: envelope.name = newName;",
-          "Then: renderEnvelopes(); so the page shows the new name",
+          "In the loop, below the Rename button code: connect a listener for the `\"click\"` event to the Rename button: `renameButton.addEventListener(\"click\", function () { });`. `renameButton` is the button variable from Quest 2-7. If you named it something else, use your name instead.",
+          "Inside the listener: `const typedName = prompt(\"New name for \" + envelope.name + \":\", envelope.name);` This creates a new `const`, `typedName`, that holds what the person types in the pop-up box. The second value inside `prompt( )` fills the box with the current name. `envelope` is the loop variable from Quest 1-11 (`for (let envelope of envelopes)`).",
+          "Next line: set `envelope.name` to `typedName` (the `const` from step 2).",
+          "Next line: call `renderEnvelopes();` so the page shows the new name."
         ],
         gotchas: [
-          "for (let envelope of envelopes): let (not var) gives each pass its own envelope",
-          "Cancel and blank names are handled in the next quest",
-          CH2_NOTE,
+          "Write the loop as `for (let envelope of envelopes)`, with `let`. With `var`, every button would rename the last envelope.",
+          "Cancel and blank names come in Quest 2-9. For now, clicking Cancel sets the name to `null`.",
+          "Changes disappear when you reload the page. That's expected: saving comes in Chapter 3."
         ],
         youShouldSee: "Click Rename on rent, type Housing, click OK: the item now says Housing.",
-        testYourself: "After renaming, type envelopes in the Console: that object's name changed.",
+        testYourself: "After renaming, type envelopes in the Console:\nthat object's name changed.",
         mdn: [MDN.addEventListener, MDN.prompt],
         checks: [
           {
@@ -1676,26 +1821,38 @@
         id: "2-9",
         title: "Cancel and blank names",
         zone: "Think",
-        ticket: "Clicking Cancel, or OK with a blank name, leaves the envelope's name as it was. Spaces around a new name are removed.",
+        ticket: "Clicking Cancel, or OK with a blank name, leaves the name as it was. Spaces around a new name are removed.",
         conceptReview: [
           {
-            name: "prompt returns null on Cancel",
-            text: "When the person clicks Cancel, prompt returns null instead of text. Check for null FIRST: calling .trim() on null causes an error.",
-            rows: [
-              ["click OK after typing Dune", 'prompt returns "Dune"'],
-              ["click Cancel", "prompt returns null"],
-              ["if (answer === null) {\n  return;\n}", "stops the click function: nothing changes"],
-            ],
-          },
+            "name": "`prompt` returns `null` on Cancel",
+            "text": "When the person clicks Cancel, `prompt` returns `null` instead of text. Check for `null` first: `null` has no `trim()`, so calling `.trim()` on it causes an error.",
+            "rows": [
+              [
+                "click OK after typing Dune",
+                "`prompt` returns `\"Dune\"`"
+              ],
+              [
+                "click Cancel",
+                "`prompt` returns `null`"
+              ],
+              [
+                "if (answer === null) {\n  return;\n}",
+                "stops the listener: nothing changes"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "In the click function, right after prompt: if newName === null, return",
-          'Trim it: newName.trim(). If the trimmed name === "", return',
-          "Otherwise, set envelope.name to the TRIMMED name and call renderEnvelopes()",
+          "In the Rename button's click listener, directly below the `prompt` line: add `if (typedName === null) { return; }`. `typedName` is the `const` from Quest 2-8 that holds what the person typed.",
+          "Below that: create a new `const` that holds the typed name without spaces at the start and end. The quests call it `cleanName`: `const cleanName = typedName.trim();`",
+          "Below that: add `if (cleanName === \"\") { return; }`",
+          "Change the rename line to `envelope.name = cleanName;` (it used `typedName` before)."
         ],
-        gotchas: ["Check for null before calling .trim()"],
+        gotchas: [
+          "Check for `null` before calling `.trim()`. Otherwise, clicking Cancel makes the Console show `TypeError: typedName is null`."
+        ],
         youShouldSee: "Click Rename, then Cancel: nothing changes, and there's no error in the Console.",
-        testYourself: "Click Rename, delete all the text, click OK: the name stays the same.",
+        testYourself: "Click Rename, delete all the text, click OK:\nthe name stays the same.",
         mdn: [MDN.prompt, MDN.trim],
         checks: [
           {
@@ -1739,22 +1896,30 @@
         id: "2-10",
         title: "Delete button on each item",
         zone: "Think",
-        ticket: "Each envelope item gets a Delete button next to Rename. It doesn't do anything yet.",
+        ticket: "Give each envelope item a Delete button next to Rename. It doesn't do anything yet.",
         conceptReview: [
           {
-            name: "same pattern as Quest 2-7",
-            text: "This is the Rename button pattern again, with a different text and class. Repeating a pattern you already know is how it sticks.",
-            rows: [['button.textContent = "Delete";\nbutton.className = "delete-button";', "a Delete button with its own class"]],
-          },
+            "name": "same pattern as Quest 2-7",
+            "text": "This is the Rename button pattern again, with different text and a different `className`. Repeating a pattern you already know is how it sticks.",
+            "rows": [
+              [
+                "deleteButton.textContent = \"Delete\";\ndeleteButton.className = \"delete-button\";",
+                "a Delete button with its own class"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "In the loop, after the Rename button code: create a second <button>",
-          'Its textContent is "Delete" and its className is "delete-button"',
-          "Append it to the item (<li>)",
+          "In the loop, below the Rename button code: create a second `<button>` and store it in a `const`. The quests call it `deleteButton`: `const deleteButton = document.createElement(\"button\");`",
+          "Next line: set its `textContent` to `\"Delete\"`.",
+          "Next line: set its `className` to `\"delete-button\"`.",
+          "Next line: put the button into the `<li>`: `item.append(deleteButton);` (`item` is the `<li>` variable from Quest 1-11)."
         ],
-        gotchas: ["Give the Delete button its own variable name (e.g. deleteButton), different from the Rename button's"],
+        gotchas: [
+          "Give it a different variable name from the Rename button's. Reusing `renameButton` makes the Console show `SyntaxError: redeclaration of const renameButton`."
+        ],
         youShouldSee: "Each item: name, balance, [Rename] [Delete].",
-        testYourself: "Inspector: each <li> has both buttons.",
+        testYourself: "Firefox DevTools → Inspector:\neach <li> has both buttons.",
         mdn: [MDN.createElement],
         checks: [
           {
@@ -1777,29 +1942,35 @@
         id: "2-11",
         title: "Delete on click",
         zone: "Think",
-        ticket: "Clicking Delete removes that envelope from envelopes and from the page. (The rule protecting envelopes with transactions comes in Quest 2-13.)",
+        ticket: "Make the Delete button work: clicking it removes that envelope from `envelopes` and from the page. (The rule that protects envelopes with transactions comes in Quest 2-13.)",
         conceptReview: [
           {
-            name: "indexOf and splice",
-            text: "indexOf finds an item's position (index) in an array. splice(index, 1) removes 1 item at that position.",
-            rows: [
-              ['const fruits = ["apple", "pear", "fig"];\nfruits.indexOf("pear")', "1"],
-              ["fruits.splice(1, 1);", 'fruits is now ["apple", "fig"]'],
-            ],
-          },
+            "name": "`indexOf` and `splice`",
+            "text": "`indexOf` finds an item's position (its index) in an array. `splice(index, 1)` removes 1 item at that position.",
+            "rows": [
+              [
+                "const fruits = [\"apple\", \"pear\", \"fig\"];\nfruits.indexOf(\"pear\")",
+                "`1` (positions start at 0)"
+              ],
+              [
+                "fruits.splice(1, 1);",
+                "`fruits` is now `[\"apple\", \"fig\"]`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          'Add a click listener to the Delete button (same way as Rename)',
-          "Inside: const index = envelopes.indexOf(envelope);",
-          "envelopes.splice(index, 1);",
-          'Set the Envelope message to "Deleted: " + envelope.name',
-          "renderEnvelopes();",
+          "In the loop, below the Delete button code: connect a `\"click\"` listener to the Delete button, the same way as the Rename button's: `deleteButton.addEventListener(\"click\", function () { });`. `deleteButton` is the button variable from Quest 2-10. If you named it something else, use your name instead.",
+          "Inside the listener: find the envelope's position with `const index = envelopes.indexOf(envelope);`. This creates a new `const`, `index`, that holds the position. `envelope` is the loop variable from Quest 1-11.",
+          "Next line: remove it with `envelopes.splice(index, 1);`",
+          "Next line: set the Envelope message's `textContent` to `\"Deleted: \" + envelope.name`.",
+          "Next line: call `renderEnvelopes();`"
         ],
         gotchas: [
-          "splice(index, 1): the 1 means remove ONE item. Without it, splice removes everything from that index to the end",
-          CH2_NOTE,
+          "`splice(index, 1)`: the `1` means remove one item. Without it, `splice` removes everything from that position to the end.",
+          "Changes disappear when you reload the page. That's expected: saving comes in Chapter 3."
         ],
-        youShouldSee: "Click Delete on an envelope: it disappears and the message says Deleted: <its name>.",
+        youShouldSee: "Click Delete on an envelope: it disappears, and the message says Deleted: plus its name.",
         testYourself: "Add an envelope with the form, then delete it.",
         mdn: [MDN.indexOf, MDN.splice],
         checks: [
@@ -1845,27 +2016,26 @@
         id: "2-12",
         title: "Does an envelope have transactions?",
         zone: "Think",
-        ticket:
-          "hasTransactions(targetEnvelopeId, transactions) returns true if ANY transaction uses that envelope, and false if none do. The next quest uses it to protect envelopes from being deleted.",
+        ticket: "Write `hasTransactions(targetEnvelopeId, transactions)`: it returns `true` if any transaction uses that envelope, and `false` if none do. Quest 2-13 uses it to protect envelopes from being deleted.",
         conceptReview: [
           {
-            name: "returning early from a loop, on purpose",
-            text: "To answer a yes/no question about a list, return true as soon as one match is found: the answer is already yes, so there's no need to look further. If the loop finishes without a match, return false after it.",
-            rows: [
+            "name": "returning early from a loop, on purpose",
+            "text": "To answer a yes/no question about a list, `return true` as soon as one match is found: the answer is already yes, so there's no need to look further. If the loop finishes without a match, `return false` after it.",
+            "rows": [
               [
-                'function hasRed(scores) {\n  for (let score of scores) {\n    if (score.team === "red") {\n      return true;\n    }\n  }\n  return false;\n}',
-                "stops at the first red and returns true; if there's no red, returns false",
-              ],
-            ],
-          },
+                "function hasRed(scores) {\n  for (let score of scores) {\n    if (score.team === \"red\") {\n      return true;\n    }\n  }\n  return false;\n}",
+                "stops at the first red and returns `true`; with no red, returns `false`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "Create function hasTransactions(targetEnvelopeId, transactions)",
-          "for...of through transactions",
-          'Row 1: type === "purchase" AND envelopeId === targetEnvelopeId → return true',
-          'Row 2: type === "move" AND fromEnvelopeId === targetEnvelopeId → return true',
-          'Row 3: type === "move" AND toEnvelopeId === targetEnvelopeId → return true',
-          "AFTER the loop: return false",
+          "In `script.js`, outside every function: create a function: `function hasTransactions(targetEnvelopeId, transactions) { }`.",
+          "Inside it: add a `for...of` loop through `transactions`.",
+          "Inside the loop, Row 1: `if` the transaction's `type` is `\"purchase\"` `&&` its `envelopeId === targetEnvelopeId` → `return true;`",
+          "Row 2: `else if` the `type` is `\"move\"` `&&` its `fromEnvelopeId === targetEnvelopeId` → `return true;`",
+          "Row 3: `else if` the `type` is `\"move\"` `&&` its `toEnvelopeId === targetEnvelopeId` → `return true;`",
+          "Below the loop's closing `}`: `return false;`"
         ],
         example: {
           label: "Example with testList",
@@ -1878,11 +2048,11 @@
           ].join("\n"),
         },
         gotchas: [
-          "Here return true inside the loop is the goal (unlike Quest 1-9, where every item had to be counted)",
-          "return false goes AFTER the loop's closing }, not in an else inside the loop. Inside, it would stop at the first non-matching item",
+          "Here `return true` inside the loop is the goal (unlike Quest 1-9, where every item had to be counted).",
+          "Put `return false;` after the loop's closing `}`, not in an `else` inside the loop. Inside, it would stop at the first transaction that doesn't match."
         ],
         youShouldSee: "Nothing new on the page.",
-        testYourself: 'console.log(hasTransactions("env-rent", transactions));\n// true or false, for one of YOUR envelope ids',
+        testYourself: "console.log(hasTransactions(\"env-rent\", transactions));\n// true or false, for one of YOUR envelope ids",
         mdn: [MDN.returnStatement],
         checks: [
           { name: "Envelope with a move in", run: expectCall("hasTransactions", ["env-a", TEST_TRANSACTIONS], '"env-a", testList', true) },
@@ -1915,26 +2085,30 @@
         id: "2-13",
         title: "Protect envelopes with transactions",
         zone: "Think",
-        ticket:
-          "An envelope that has any transactions can't be deleted (deleting it would break the history). Clicking Delete on it shows a message instead.",
+        ticket: "Protect envelopes that have transactions: deleting one would break the history, so clicking Delete on it shows a message instead.",
         conceptReview: [
           {
-            name: "your own true/false function in an if",
-            text: "A function that returns true or false can go straight into an if. The code inside runs only when the function returns true.",
-            rows: [['if (hasRed(scores)) {\n  console.log("Red team played");\n}', "prints only when hasRed returns true"]],
-          },
+            "name": "your own true/false function in an `if`",
+            "text": "A function that returns `true` or `false` can go straight into an `if`. The code inside runs only when the function returns `true`.",
+            "rows": [
+              [
+                "if (hasRed(scores)) {\n  console.log(\"Red team played\");\n}",
+                "prints only when `hasRed` returns `true`"
+              ]
+            ]
+          }
         ],
         acceptance: [
-          "At the START of the Delete click function, before indexOf:",
-          "if (hasTransactions(envelope.id, transactions)) → set the Envelope message to \"Can't delete \" + envelope.name + \": it has transactions.\" and return",
-          "Envelopes with no transactions still delete like before",
+          "In the Delete button's click listener, as the first lines (above `indexOf`): add `if (hasTransactions(envelope.id, transactions)) { }`.",
+          "Inside that `if`: set the Envelope message's `textContent` to `\"Can't delete \" + envelope.name + \": it has transactions.\"`, then write `return;`",
+          "Leave the rest as it is: envelopes without transactions still get deleted."
         ],
         gotchas: [
-          "Put the check BEFORE splice, so nothing is removed",
-          'The message must match exactly, e.g. "Can\'t delete Rent: it has transactions."',
+          "The message contains an apostrophe (`Can't`), so wrap that text in double quotes `\" \"`. Single quotes `' '` would end the text at the apostrophe, and the Console shows a `SyntaxError`.",
+          "Keep the check above `splice`, so nothing gets removed."
         ],
         youShouldSee: "Click Delete on an envelope with transactions: it stays, and the message explains why. A new envelope from the form can still be deleted.",
-        testYourself: "Add an envelope with the form and delete it (works). Then try Delete on one of your sample envelopes that has a transaction.",
+        testYourself: "Add an envelope with the form and delete it (works).\nThen click Delete on a sample envelope that has a transaction.",
         mdn: [MDN.ifElse],
         checks: [
           {

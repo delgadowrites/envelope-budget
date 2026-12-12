@@ -200,7 +200,8 @@
   background: #0f1115;
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12.5px;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .ql-concept .ql-ex-result {
@@ -374,4 +375,15 @@ button:focus-visible,
 a:focus-visible {
   outline: 3px solid #8cb8ff;
   outline-offset: 2px;
+}
+
+/* Inline code (text written in `backticks` in the quest data) */
+code.ql-code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #0f1115;
+  color: #f3d98b;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.88em;
+  word-break: break-word;
 }

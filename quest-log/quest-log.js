@@ -132,6 +132,18 @@
     return node;
   }
 
+  // Like el(), but text inside `backticks` is shown as code
+  function rich(tag, className, text) {
+    const node = el(tag, className);
+    String(text)
+      .split(/(`[^`]+`)/)
+      .forEach((part) => {
+        if (part.length > 1 && part.startsWith("`") && part.endsWith("`")) node.append(el("code", "ql-code", part.slice(1, -1)));
+        else if (part) node.append(part);
+      });
+    return node;
+  }
+
   function render() {
     const quest = currentQuest();
     root.replaceChildren();
@@ -202,21 +214,21 @@
     );
     card.append(titleRow);
 
-    card.append(el("h4", "ql-label", "Ticket"), el("p", "ql-ticket", quest.ticket));
+    card.append(el("h4", "ql-label", "Ticket"), rich("p", "ql-ticket", quest.ticket));
 
     // Concept review: one short idea + a tiny example (different data), before the task
     (quest.conceptReview || []).forEach((concept) => {
       const box = el("details", "ql-concept");
       box.open = true;
-      box.append(el("summary", null, "📘 Concept review: " + concept.name));
-      box.append(el("p", null, concept.text));
+      box.append(rich("summary", null, "📘 Concept review: " + concept.name));
+      box.append(rich("p", null, concept.text));
       // Each example: the code on top, its result underneath (readable on a phone)
       (concept.rows || []).forEach(([code, result]) => {
         const row = el("div", "ql-ex");
         const pre = el("pre", "ql-ex-code");
         pre.textContent = code;
         row.append(pre);
-        if (result) row.append(el("p", "ql-ex-result", "→ " + result));
+        if (result) row.append(rich("p", "ql-ex-result", "→ " + result));
         box.append(row);
       });
       card.append(box);
@@ -224,7 +236,7 @@
 
     card.append(el("h4", "ql-label", "What to do"));
     const list = el("ol", "ql-acceptance");
-    quest.acceptance.forEach((item) => list.append(el("li", null, item)));
+    quest.acceptance.forEach((item) => list.append(rich("li", null, item)));
     card.append(list);
 
     if (quest.example) {
@@ -237,13 +249,13 @@
     if (quest.gotchas && quest.gotchas.length) {
       card.append(el("h4", "ql-label", "⚠️ Gotchas"));
       const gotchas = el("ul", "ql-acceptance");
-      quest.gotchas.forEach((item) => gotchas.append(el("li", null, item)));
+      quest.gotchas.forEach((item) => gotchas.append(rich("li", null, item)));
       card.append(gotchas);
     }
 
     if (quest.youShouldSee) {
       card.append(el("h4", "ql-label", "👀 What you should see"));
-      card.append(el("p", "ql-ticket", quest.youShouldSee));
+      card.append(rich("p", "ql-ticket", quest.youShouldSee));
     }
 
     if (quest.testYourself) {
@@ -299,10 +311,10 @@
         item.append(called);
       }
       const values = el("dl", "ql-row-values");
-      values.append(el("dt", null, "Wanted"), el("dd", null, row.wanted));
-      values.append(el("dt", null, "Got"), el("dd", null, row.got));
+      values.append(el("dt", null, "Wanted"), rich("dd", null, row.wanted));
+      values.append(el("dt", null, "Got"), rich("dd", null, row.got));
       item.append(values);
-      if (!row.pass && row.note) item.append(el("p", "ql-row-note", "💡 " + row.note));
+      if (!row.pass && row.note) item.append(rich("p", "ql-row-note", "💡 " + row.note));
       area.append(item);
     });
 
