@@ -78,7 +78,11 @@ function renderEnvelopes() {
 const envForm = document.getElementById("add-envelope-form")
 envForm.addEventListener("submit", function (event) {
   event.preventDefault();
-  const inputValue = document.getElementById("envelope-name-input").value;
+  const inputValue = document.getElementById("envelope-name-input").value.trim();
+  if (inputValue === "") {
+    document.getElementById("envelope-message").textContent = "Type a name for the envelope.";
+    return;
+  }
   envelopes.push(createEnvelope(inputValue));
   renderEnvelopes();
   document.getElementById("envelope-name-input").value = "";

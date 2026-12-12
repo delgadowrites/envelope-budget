@@ -1545,9 +1545,9 @@
           }
         ],
         acceptance: [
-          "In the submit listener, below the line that gets the box's `value`: add the new envelope with `envelopes.push(createEnvelope(newName));`. `newName` is the `const` you created in Quest 2-3 to hold the text typed in the box. If you named it something else, use your name instead.",
+          "In the submit listener, directly below the line from Quest 2-3 that creates `newName`, `const newName = document.getElementById(\"envelope-name-input\").value;`: add the new envelope with `envelopes.push(createEnvelope(newName));`. `newName` is the `const` you created in Quest 2-3 to hold the text typed in the box. If you named it something else, use your name instead.",
           "Next line: call `renderEnvelopes();` so the page shows it.",
-          "Next line: empty the box by setting the `value` of `document.getElementById(\"envelope-name-input\")` to `\"\"`.",
+          "Next line: empty the box with `document.getElementById(\"envelope-name-input\").value = \"\";`. Here `.value` is on the left side of `=`, so this line sets (changes) the text in the box. In the `newName` line, `.value` is on the right side of `=`, so that line gets the text.",
           "Change the message line to set the Envelope message's `textContent` to `\"Added: \" + newName` (`newName` is the same variable from Quest 2-3)."
         ],
         gotchas: [
@@ -1637,12 +1637,13 @@
           }
         ],
         acceptance: [
-          "On the line that gets the box's `value`, add `.trim()` at the end: `....value.trim()`. That removes spaces at the start and end.",
-          "Directly below that line: add `if (newName === \"\") { }`. `newName` is the `const` from Quest 2-3 that holds the text typed in the box. If you named it something else, use your name instead.",
+          "Find the line you wrote in Quest 2-3 that creates `newName`: `const newName = document.getElementById(\"envelope-name-input\").value;` Add `.trim()` right after `.value`, before the `;`. The line becomes: `const newName = document.getElementById(\"envelope-name-input\").value.trim();`. `.trim()` removes spaces at the start and end of the typed text. If you named `newName` something else, it's the line that creates your variable.",
+          "Directly below that `newName` line: add `if (newName === \"\") { }`. `newName` is the `const` from Quest 2-3 that holds the text typed in the box. If you named it something else, use your name instead.",
           "Inside that `if`: set the Envelope message's `textContent` to `\"Type a name for the envelope.\"`, then write `return;`",
           "Leave the add code below as it is. It only runs when there's a name, because `return` stops the listener first."
         ],
         gotchas: [
+          "Your listener has two lines with `.value` in them. Add `.trim()` only to the line that creates `newName`, where `.value` is on the right side of `=` (it gets the text). Not to the line that empties the box, `... .value = \"\";`, where `.value` is on the left side of `=` (it sets the text).",
           "Here `return` is the goal: it stops the listener, so nothing gets added. (In Quest 1-9, `return` inside the loop was a bug, because the loop had to see every item.)",
           "The message must match exactly, with the capital T and the period: `Type a name for the envelope.`"
         ],
