@@ -75,6 +75,28 @@ function renderEnvelopes() {
     renameButton.textContent = "Rename";
     renameButton.className = "rename-button";
     item.append(renameButton);
+    renameButton.addEventListener("click", () => {
+      const typedName = prompt("New name for " + envelope.name + ":", envelope.name);
+      if (typedName === null) {
+        return;
+      }
+      const cleanName = typedName.trim();
+      if (cleanName === "") {
+        return;
+      }
+      envelope.name = cleanName;
+      renderEnvelopes();
+    });
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "delete-button";
+    item.append(deleteButton);
+    deleteButton.addEventListener("click", () => {
+      const index = envelopes.indexOf(envelope);
+      envelopes.splice(index, 1);
+      document.getElementById("envelope-message").textContent = "Deleted: " + envelope.name;
+      renderEnvelopes();
+    });
     list.append(item);
   }
 }

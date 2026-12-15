@@ -2,19 +2,19 @@
 
 Open this file first when you come back. It says what works, what each part of your code is, and exactly what to do next.
 
-_Last updated: Sat Dec 12, 2026 (evening)_
+_Last updated: Sun Dec 13, 2026 (evening)_
 
 ---
 
 ## Where you are
 
-- **Done:** Chapter 1 (envelopes and balances show on the page) and Chapter 2 up to the **Rename button** (it shows; clicking it doesn't do anything yet).
-- **Next:** make **Rename work on click** (details at the bottom).
+- **Done:** Chapter 1 (envelopes and balances show on the page) and Chapter 2 through renaming and the **Delete button** (it shows; clicking it doesn't do anything yet).
+- **Next:** make **Delete work on click** (details at the bottom).
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
 
-Checked by running your code on Dec 12:
+Checked by running your code on Dec 13:
 
 | You do | The page does |
 |---|---|
@@ -22,7 +22,11 @@ Checked by running your code on Dec 12:
 | Type `Pets`, click Add envelope | Adds `Pets $0.00 [Rename]`, empties the box, message: `Added: Pets` |
 | Type `  Pets  ` (spaces around it) | Adds it as `Pets`, without the spaces |
 | Click Add envelope with an empty box, or only spaces | Adds nothing, message: `Type a name for the envelope.` |
-| Click a Rename button | Nothing yet (that's the next step) |
+| Click Rename on Rent, type `Housing`, OK | The list shows `Housing $0.00 [Rename]` |
+| Click Rename, then Cancel | Nothing changes |
+| Click Rename, delete the text (or type only spaces), OK | Nothing changes |
+| Click Rename, type `  Housing  `, OK | Renamed to `Housing`, without the spaces |
+| Look at any envelope | `Rent $0.00 [Rename] [Delete]`. Clicking Delete does nothing yet |
 
 New envelopes disappear when you reload the page. That's expected: saving comes in Chapter 3.
 
@@ -37,17 +41,21 @@ New envelopes disappear when you reload the page. That's expected: saving comes 
 | 27–35 | `getMoneyIn(transactions)` | function (practice) | Adds up only `"money in"`. The app doesn't use it |
 | 37–47 | `getAvailable(transactions)` | function | Money in − money moved out of Available |
 | 49–64 | `getEnvelopeBalance(targetEnvelopeId, transactions)` | function | One envelope's balance: moved in − moved out − spent |
-| 66–80 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with a Rename button) per envelope |
+| 66–96 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with a working Rename button) per envelope |
 | 68 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
 | 70 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
 | 71 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
 | 72 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text, e.g. `"$550.00"` |
 | 74 | `renameButton` | variable (inside the loop) | The current envelope's Rename button, `<button class="rename-button">` |
-| 82 | `envForm` | variable | The form, `<form id="add-envelope-form">` |
-| 83–94 | the submit listener | function connected to `envForm` | Runs each time the form is submitted (button click or Enter) |
-| 85 | `inputValue` | variable (inside the listener) | The text typed in the box, with spaces at the start and end removed |
-| 95 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 97–99 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 78–89 | the click listener | arrow function connected to `renameButton` | Runs when that envelope's Rename button is clicked: asks for a name, stops on Cancel or a blank name, otherwise changes `envelope.name` and rebuilds the page |
+| 79 | `typedName` | variable (inside the click listener) | What `prompt` returned: the typed text, or `null` if Cancel was clicked |
+| 83 | `cleanName` | variable (inside the click listener) | `typedName` without spaces at the start and end |
+| 90 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button, `<button class="delete-button">` |
+| 98 | `envForm` | variable | The form, `<form id="add-envelope-form">` |
+| 99–110 | the submit listener | function connected to `envForm` | Runs each time the form is submitted (button click or Enter) |
+| 101 | `inputValue` | variable (inside the submit listener) | The text typed in the box, with spaces at the start and end removed |
+| 111 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 113–115 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
 
 ### Page elements (`index.html`)
 
@@ -60,6 +68,7 @@ New envelopes disappear when you reload the page. That's expected: saving comes 
 | `envelope-message` | `<p>` | Messages like `Added: Pets` |
 | `envelope-list` | `<ul>` | The envelope list. JavaScript fills it |
 | class `rename-button` | `<button>` | One Rename button inside each envelope's `<li>`. JavaScript creates them |
+| class `delete-button` | `<button>` | One Delete button inside each envelope's `<li>`. JavaScript creates them |
 
 ## Small fixes
 
@@ -67,64 +76,67 @@ Both fixed on Dec 12: `getMoneyIn` now uses `transaction.amountCents`, and the `
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your listener (line 90) uses `createEnvelope`, which is written below it (line 97). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your submit listener (line 106) uses `createEnvelope`, which is written below it (line 113). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ---
 
-## Next step: Rename on click
+### Worth knowing: `() => { }` vs `function () { }`
 
-Clicking an envelope's Rename button asks for a new name in a pop-up box, then changes that envelope's name on the page.
+Your click listener (line 78) is written as an arrow function, `() => { }`. Your submit listener (line 99) uses `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
 
-### New concept: `prompt`
+---
 
-`prompt` shows a pop-up box with a message, a text box, and OK / Cancel buttons. It returns the text the person typed when they click OK. The second value inside `prompt( )` is text that's already filled in when the box opens.
+## Next step: Delete on click
+
+Clicking an envelope's Delete button removes that envelope from `envelopes` and from the page, and shows a message.
+
+### New concepts: `indexOf` and `splice`
+
+- `indexOf` finds an item's position in an array. Positions start at `0`: the first item is position `0`.
+- `splice(position, 1)` removes `1` item at that position. It changes the array itself.
 
 | Code | Result |
 |---|---|
-| `prompt("Your city?", "Rochester")` | Pop-up says `Your city?`, with `Rochester` already typed in the box |
-| Person changes it to `Buffalo`, clicks OK | `prompt` returns `"Buffalo"` |
-| Person clicks Cancel | `prompt` returns `null` (the step after this one handles that) |
+| `const fruits = ["apple", "pear", "fig"];` | an array of 3 items |
+| `fruits.indexOf("pear")` | `1` (`"apple"` is position `0`, `"pear"` is `1`) |
+| `fruits.splice(1, 1);` | `fruits` is now `["apple", "fig"]` |
+
+`indexOf` works with objects too: `envelopes.indexOf(envelope)` finds the position of that exact envelope object in your `envelopes` array.
 
 **Where:** in `renderEnvelopes`, inside the `for` loop, between these two lines:
 
 ```js
-    item.append(renameButton);   // line 77
-    list.append(item);           // line 78
+    item.append(deleteButton);   // line 93
+    list.append(item);           // line 94
 ```
 
 **What to write:**
 
-1. Connect a `"click"` listener to `renameButton`, the same way your submit listener is connected to `envForm` on line 83, but with the event `"click"`. This one doesn't need `event` between its `( )`, because there's no default behavior to stop.
-2. Inside the listener, first line: create a `const` called `typedName` and set it to:
-   `prompt("New name for " + envelope.name + ":", envelope.name)`
-   That opens a pop-up like `New name for Rent:` with `Rent` already typed in the box.
-3. Next line: set `envelope.name` to `typedName`. That changes the `name` property of this envelope object inside your `envelopes` array.
-4. Next line: call `renderEnvelopes();`. Changing `envelope.name` doesn't change the page by itself; `renderEnvelopes()` builds the list again from `envelopes`, so the new name shows.
+1. Connect a `"click"` listener to `deleteButton`, the same way as your Rename listener on line 78.
+2. Inside the listener: create a `const` called `index`, set to `envelopes.indexOf(envelope)`. That's this envelope's position in the array.
+3. Next line: `envelopes.splice(index, 1);` removes it from the array.
+4. Next line: set the text of the Envelope message, `document.getElementById("envelope-message")`, to `"Deleted: " + envelope.name`.
+5. Next line: call `renderEnvelopes();`. Removing it from the array doesn't change the page by itself; this builds the list again without it.
 
-**Why each button renames its own envelope:** the loop runs once per envelope. On each pass, `envelope` holds that pass's envelope, and the listener created during that pass keeps using that same `envelope` when it's clicked later. So Rent's button changes Rent, Food's button changes Food. This works because the loop is written with `let` (line 70).
+**Why the `1` in `splice(index, 1)`:** it means remove one item. Without it, `splice` removes everything from that position to the end of the array.
 
 **Checks:**
 
 | Do this | Expected |
 |---|---|
-| Click Rename on Rent | Pop-up: `New name for Rent:` with `Rent` already in the box |
-| Type `Housing`, click OK | The list shows `Housing $0.00 [Rename]` |
-| Console: `envelopes[0].name` | `"Housing"` |
-| Click Rename on Housing again | The pop-up now says `New name for Housing:` |
-| Add `Pets`, then rename it to `Dog` | `Dog $0.00 [Rename]` |
-| Click Rename, then Cancel | The name shows as `null`. That's expected for now; the next step fixes it |
-| Reload the page | Names go back to Rent, Food, Travel. Expected: saving comes in Chapter 3 |
+| Add `Pets`, then click Delete on Pets | Pets disappears, and the message says `Deleted: Pets` |
+| Console: `envelopes.length` | `3` (back to your 3 envelopes) |
+| Click Delete on Rent | Rent disappears, and the message says `Deleted: Rent` |
+| Click Delete on Travel | Travel disappears, but Available stays **$4,190.00**: the $550 moved into Travel is gone from view. Deleting an envelope that has transactions breaks the numbers, and that's what the last two steps of Chapter 2 prevent |
+| Reload the page | All 3 envelopes are back. Expected: saving comes in Chapter 3 |
 
-**Commit message suggestion:** `Rename an envelope when its Rename button is clicked`
+**Commit message suggestion:** `Delete an envelope when its Delete button is clicked`
 
 ---
 
 ## Coming up (Chapter 2, rest)
 
-1. **Cancel and blank names:** Cancel (`null`) or an empty name leaves the name as it was
-2. **Delete button** on each envelope
-3. **Delete on click:** removes that envelope
-4. **`hasTransactions(targetEnvelopeId, transactions)`:** `true` if any transaction uses that envelope
-5. **Protect envelopes with transactions:** Delete shows `Can't delete <name>: it has transactions.` instead of deleting
+1. **`hasTransactions(targetEnvelopeId, transactions)`:** `true` if any transaction uses that envelope
+2. **Protect envelopes with transactions:** Delete shows `Can't delete <name>: it has transactions.` instead of deleting
 
 Then **Chapter 3:** logging money in from the page, and **saving to `localStorage`**, so changes survive a reload.
