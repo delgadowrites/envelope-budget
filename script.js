@@ -62,7 +62,14 @@ function getEnvelopeBalance(targetEnvelopeId, transactions) {
   }
   return balance;
 }
-
+function hasTransactions(targetEnvelopeId, transactions) {
+  for (let transaction of transactions) {
+    if (transaction.envelopeId === targetEnvelopeId || transaction.toEnvelopeId === targetEnvelopeId || transaction.fromEnvelopeId === targetEnvelopeId) {
+      return true;
+    }
+  }
+  return false;
+}
 function renderEnvelopes() {
   document.getElementById("available-amount").textContent = formatCents(getAvailable(transactions));
   const list = document.getElementById("envelope-list");
