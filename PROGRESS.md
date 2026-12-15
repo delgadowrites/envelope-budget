@@ -8,8 +8,8 @@ _Last updated: Mon Dec 14, 2026 (evening)_
 
 ## Where you are
 
-- **Done:** Chapter 1 (envelopes and balances show on the page) and Chapter 2 through **Delete on click** (Add, empty-name check, Rename, Delete all work).
-- **Next:** write **`hasTransactions(targetEnvelopeId, transactions)`** (details at the bottom).
+- **Done:** Chapter 1 (envelopes and balances show on the page) and Chapter 2 through **`hasTransactions`** (Add, empty-name check, Rename, Delete, and the yes/no check for transactions all work).
+- **Next:** the last step of Chapter 2, **protect envelopes with transactions** (details at the bottom).
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
@@ -26,10 +26,13 @@ Checked by running your code on Dec 14:
 | Click Rename, then Cancel, or leave it blank | Nothing changes |
 | Click Rename, type `  Housing  `, OK | Renamed to `Housing`, without the spaces |
 | Add Pets, click Delete on Pets | Pets disappears, message: `Deleted: Pets`. Console `envelopes.length` → `3` |
-| Click Delete on Rent | Rent disappears, message: `Deleted: Rent`. `envelopes.length` → `2` |
+| Click Delete on Rent | Rent disappears, message: `Deleted: Rent` |
 | Click Delete on Food (the middle one) | Only Food disappears; Rent and Travel stay |
-| Click Delete on Travel | Travel disappears, but Available stays **$4,190.00**. Deleting an envelope that has transactions breaks the numbers; the next two steps prevent that |
-| Rename after a delete | Still works |
+| Click Delete on Travel | Travel disappears, but Available stays **$4,190.00**. Deleting an envelope that has transactions breaks the numbers; the next step prevents that |
+| Console: `hasTransactions("env-food", transactions)` | `true` |
+| Console: `hasTransactions("env-travel", transactions)` | `true` |
+| Console: `hasTransactions("env-rent", transactions)` | `false` |
+| Add Pets, Console: `hasTransactions(envelopes[3].id, transactions)` | `false` |
 
 New envelopes and deletes are undone when you reload the page. That's expected: saving comes in Chapter 3.
 
@@ -44,23 +47,24 @@ New envelopes and deletes are undone when you reload the page. That's expected: 
 | 27–35 | `getMoneyIn(transactions)` | function (practice) | Adds up only `"money in"`. The app doesn't use it |
 | 37–47 | `getAvailable(transactions)` | function | Money in − money moved out of Available |
 | 49–64 | `getEnvelopeBalance(targetEnvelopeId, transactions)` | function | One envelope's balance: moved in − moved out − spent |
-| 66–102 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with working Rename and Delete buttons) per envelope |
-| 68 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
-| 70 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
-| 71 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
-| 72 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text, e.g. `"$550.00"` |
-| 74 | `renameButton` | variable (inside the loop) | The current envelope's Rename button, `<button class="rename-button">` |
-| 78–89 | the Rename click listener | arrow function connected to `renameButton` | Asks for a name, stops on Cancel or a blank name, otherwise changes `envelope.name` and rebuilds the page |
-| 79 | `typedName` | variable (inside the Rename listener) | What `prompt` returned: the typed text, or `null` if Cancel was clicked |
-| 83 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
-| 90 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button, `<button class="delete-button">` |
-| 94–99 | the Delete click listener | arrow function connected to `deleteButton` | Finds this envelope's position, removes it from `envelopes`, shows `Deleted: <name>`, rebuilds the page |
-| 95 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes`, from `indexOf` |
-| 104 | `envForm` | variable | The form, `<form id="add-envelope-form">` |
-| 105–116 | the submit listener | function connected to `envForm` | Runs each time the form is submitted (button click or Enter) |
-| 107 | `inputValue` | variable (inside the submit listener) | The text typed in the box, with spaces at the start and end removed |
-| 117 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 119–121 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 65–72 | `hasTransactions(targetEnvelopeId, transactions)` | function | `true` as soon as one transaction's `envelopeId`, `toEnvelopeId` or `fromEnvelopeId` matches; `false` if none do |
+| 73–109 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with working Rename and Delete buttons) per envelope |
+| 75 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
+| 77 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
+| 78 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
+| 79 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text, e.g. `"$550.00"` |
+| 81 | `renameButton` | variable (inside the loop) | The current envelope's Rename button, `<button class="rename-button">` |
+| 85–96 | the Rename click listener | arrow function connected to `renameButton` | Asks for a name, stops on Cancel or a blank name, otherwise changes `envelope.name` and rebuilds the page |
+| 86 | `typedName` | variable (inside the Rename listener) | What `prompt` returned: the typed text, or `null` if Cancel was clicked |
+| 90 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
+| 97 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button, `<button class="delete-button">` |
+| 101–106 | the Delete click listener | arrow function connected to `deleteButton` | Finds this envelope's position, removes it from `envelopes`, shows `Deleted: <name>`, rebuilds the page |
+| 102 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes`, from `indexOf` |
+| 111 | `envForm` | variable | The form, `<form id="add-envelope-form">` |
+| 112–123 | the submit listener | function connected to `envForm` | Runs each time the form is submitted (button click or Enter) |
+| 114 | `inputValue` | variable (inside the submit listener) | The text typed in the box, with spaces at the start and end removed |
+| 124 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 126–128 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
 
 ### Page elements (`index.html`)
 
@@ -77,95 +81,82 @@ New envelopes and deletes are undone when you reload the page. That's expected: 
 
 ## Small fixes
 
-None open. (Dec 12: `getMoneyIn` now uses `transaction.amountCents`, and the `<script>` tag is inside `<body>`.)
+- **Optional, looks only:** `hasTransactions` (lines 65–72) has no empty line above or below it, so it runs straight into `getEnvelopeBalance` and `renderEnvelopes`. Adding an empty line on each side makes the functions easier to tell apart. If you add them, every line number below 64 in this map moves down by 1 or 2; the steps quote the code, so you can still find your place.
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your submit listener (line 112) uses `createEnvelope`, which is written below it (line 119). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your submit listener (line 119) uses `createEnvelope`, which is written below it (line 126). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
-Your click listeners (lines 78 and 94) are arrow functions, `() => { }`. Your submit listener (line 105) uses `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
+Your click listeners (lines 85 and 101) are arrow functions, `() => { }`. Your submit listener (line 112) uses `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
 
-### Worth knowing: why `envelope.name` still works after `splice` (line 97)
+### Worth knowing: why `envelope.name` still works after `splice` (line 104)
 
-`splice` on line 96 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 97 can still read its name.
+`splice` on line 103 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 104 can still read its name.
 
 ---
 
-## Next step: `hasTransactions(targetEnvelopeId, transactions)`
+## Next step: Protect envelopes with transactions
 
-A function that answers one yes/no question: **does any transaction use this envelope?** It gives back `true` or `false`. The step after this one uses it to block deleting envelopes that have transactions.
+Clicking Delete on an envelope that has transactions doesn't delete it. Instead the message says `Can't delete Food: it has transactions.` (with that envelope's name). Envelopes with no transactions still delete as before. This keeps Available and the balances correct.
 
-### New concept: `return` inside a loop stops the whole function
+### New concept: a function that gives back `true` / `false` can be the `if` condition by itself
 
-You already use `return` at the end of a function to give back a result. A `return` **inside** a `for` loop does the same thing, but earlier: the moment it runs, the loop stops and the function ends. No more transactions get checked. That's what you want here: as soon as you find one transaction that uses the envelope, the answer is `true` and there's nothing left to check. If the loop goes through every transaction without finding one, the code after the loop runs, and that's where the answer is `false`.
+An `if` runs its code when its condition is `true`. Your conditions so far compare things, like `typedName === null`. But `hasTransactions(...)` already gives back `true` or `false`, so you can put the call itself between the parentheses, with no `=== true` needed. The function runs first, and its answer decides whether the `if` code runs.
 
-| Code | Called with | Result |
+| Code | `hasTransactions` gives back | The `if` code |
 |---|---|---|
-| `function hasPear(fruits) {`<br>`  for (let fruit of fruits) {`<br>`    if (fruit === "pear") {`<br>`      return true;`<br>`    }`<br>`  }`<br>`  return false;`<br>`}` | `hasPear(["apple", "pear", "fig"])` | `true`: stops at `"pear"` and never looks at `"fig"` |
-| (same) | `hasPear(["apple", "fig"])` | `false`: the loop finishes, then `return false;` runs |
-
-### Which fields point to an envelope
-
-Your transactions (lines 8–10) store envelope ids in **three** different fields, depending on the type:
-
-```js
-8   { id: "t-1", type: "money in", amountCents: 474000, ... },                                   // no envelope
-9   { id: "t-2", type: "move", ..., fromEnvelopeId: null, toEnvelopeId: "env-travel" },           // toEnvelopeId, fromEnvelopeId
-10  { id: "t-3", type: "purchase", ..., envelopeId: "env-food" }                                 // envelopeId
-```
-
-So a transaction uses the envelope if **any one** of these is true: its `envelopeId`, its `toEnvelopeId` or its `fromEnvelopeId` equals `targetEnvelopeId`. "Any one of these" is `||` (OR). It's the partner of the `&&` (AND) you used in `getEnvelopeBalance`: `&&` needs **both** sides true, `||` needs **at least one**.
+| `if (hasTransactions("env-food", transactions)) { … }` | `true` | runs |
+| `if (hasTransactions("env-rent", transactions)) { … }` | `false` | is skipped |
 
 ### Where
 
-File `script.js`, between the end of `getEnvelopeBalance` and the start of `renderEnvelopes`:
+File `script.js`, the Delete click listener, at its very top: between these two lines.
 
 ```js
-63    return balance;
-64  }
-65
-66  function renderEnvelopes() {
+101    deleteButton.addEventListener("click", () => {
+102      const index = envelopes.indexOf(envelope);
 ```
-
-Put it on the empty line 65, with an empty line above and below it.
 
 ### What to write
 
-1. **Create** a function called `hasTransactions` with two parameters, `targetEnvelopeId` and `transactions`, the same as `getEnvelopeBalance` on line 49.
-2. Inside it, **write** a `for...of` loop over `transactions`, with `transaction` as the loop variable, the same as line 51.
-3. Inside the loop, **write** an `if` whose condition checks the three fields with `||`: `transaction.envelopeId === targetEnvelopeId`, `transaction.toEnvelopeId === targetEnvelopeId`, `transaction.fromEnvelopeId === targetEnvelopeId`.
-4. Inside the `if`, **write** `return true;`.
-5. **After** the loop's closing `}`, still inside the function, **write** `return false;`.
+1. **Write** an `if` whose condition is a call to `hasTransactions`. Pass it `envelope.id` (this envelope's id) and `transactions`.
+2. Inside the `if`, **set** the text of `document.getElementById("envelope-message")` to `"Can't delete " + envelope.name + ": it has transactions."`
+3. On the next line, still inside the `if`, **write** `return;`. It stops the listener there, so lines 102–105 (find, remove, `Deleted:` message, rebuild) never run for this click.
 
-No `else` is needed. If a transaction doesn't match, no code is needed: the loop moves on to the next one by itself.
+No `else` is needed: if the envelope has no transactions, the `if` is skipped and your existing lines 102–105 delete it as before. No `renderEnvelopes();` is needed inside the `if` either: nothing in `envelopes` changed, so the list is already right.
 
 ### Why there
 
-- **Next to `getEnvelopeBalance`:** it's the same kind of function (an envelope id plus the transactions list in, an answer out), so it goes with the other calculation functions, above `renderEnvelopes`.
-- **When it runs:** right now, never by itself. Nothing calls it yet, so the page doesn't change. You test it from the Console. The next step calls it from the Delete listener.
-- **`return false;` must be after the loop, not inside it:** if it's inside the loop, the function stops on the very first transaction, before checking the rest.
+- **Before line 102, not after:** the check has to happen before `splice` on line 103. If it comes after, the envelope is already gone from the array by the time you check.
+- **`envelope.id`, not `envelope.name`:** transactions point to envelopes by id (`"env-food"`), and an id never changes when you rename. So a renamed Food is still protected.
+- **When it runs:** only when that envelope's Delete button is clicked, every time it's clicked.
 
 ### Checks
 
-Open the page fresh (reload), then type these in the Console:
+Reload the page first.
 
 | Do this | Expected |
 |---|---|
-| `hasTransactions("env-food", transactions)` | `true` (the groceries purchase, line 10) |
-| `hasTransactions("env-travel", transactions)` | `true` (the move into Travel, line 9) |
-| `hasTransactions("env-rent", transactions)` | `false` |
-| Add `Pets` on the page, then `hasTransactions(envelopes[3].id, transactions)` | `false` |
-| Look at the page | Nothing changed. Delete still deletes anything; that's the next step |
+| Click Delete on Food | Food stays. Message: `Can't delete Food: it has transactions.` |
+| Console: `envelopes.length` | `3` |
+| Click Delete on Travel | Travel stays. Message: `Can't delete Travel: it has transactions.` |
+| Click Delete on Rent | Rent disappears. Message: `Deleted: Rent` |
+| Add `Pets`, click Delete on Pets | Pets disappears. Message: `Deleted: Pets` |
+| Reload, Rename Food to `Groceries`, click Delete on it | It stays. Message: `Can't delete Groceries: it has transactions.` |
+| Look at Available after all of this | Still **$4,190.00** |
 
-**Gotcha:** if `hasTransactions("env-food", transactions)` gives `false`, `return false;` is probably inside the loop: the function stops after the first transaction (the paycheck, which has no envelope). Move it below the loop's closing `}`.
+**Gotcha:** if the page goes blank, or nothing works, and the Console shows `SyntaxError`, check the message text. `Can't` has an apostrophe. Inside double quotes `"Can't delete "` it's fine; inside single quotes `'Can't delete '` the apostrophe ends the text early.
 
-**Commit message suggestion:** `Add hasTransactions to check whether an envelope is used`
+**Gotcha:** if Food still disappears but the message says `Can't delete Food…`, the `return;` is missing or sits outside the `if`'s `}`.
+
+**Commit message suggestion:** `Block deleting envelopes that have transactions`
+
+This finishes **Chapter 2**.
 
 ---
 
-## Coming up
+## Coming up: Chapter 3
 
-1. **Protect envelopes with transactions (last step of Chapter 2):** Delete shows `Can't delete <name>: it has transactions.` instead of deleting
-2. **Chapter 3:** logging money in from the page, and **saving to `localStorage`**, so changes survive a reload
+Logging money in from the page, calculating Available from it, and **saving to `localStorage`**, so changes survive a reload.

@@ -62,6 +62,7 @@ function getEnvelopeBalance(targetEnvelopeId, transactions) {
   }
   return balance;
 }
+
 function hasTransactions(targetEnvelopeId, transactions) {
   for (let transaction of transactions) {
     if (transaction.envelopeId === targetEnvelopeId || transaction.toEnvelopeId === targetEnvelopeId || transaction.fromEnvelopeId === targetEnvelopeId) {
@@ -70,6 +71,7 @@ function hasTransactions(targetEnvelopeId, transactions) {
   }
   return false;
 }
+
 function renderEnvelopes() {
   document.getElementById("available-amount").textContent = formatCents(getAvailable(transactions));
   const list = document.getElementById("envelope-list");
@@ -99,6 +101,10 @@ function renderEnvelopes() {
     deleteButton.className = "delete-button";
     item.append(deleteButton);
     deleteButton.addEventListener("click", () => {
+      if (hasTransactions(envelope.id, transactions)) {
+        document.getElementById("envelope-message").textContent = "Can't delete " + envelope.name + ": it has transactions.";
+        return;
+      }
       const index = envelopes.indexOf(envelope);
       envelopes.splice(index, 1);
       document.getElementById("envelope-message").textContent = "Deleted: " + envelope.name;
