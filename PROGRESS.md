@@ -2,19 +2,20 @@
 
 Open this file first when you come back. It says what works, what each part of your code is, and exactly what to do next.
 
-_Last updated: Mon Dec 14, 2026 (evening)_
+_Last updated: Tue Dec 15, 2026 (evening)_
 
 ---
 
 ## Where you are
 
 - **Done:** Chapter 1 (envelopes and balances show on the page) and **all of Chapter 2** (add, rename, delete envelopes; envelopes with transactions can't be deleted).
-- **Next:** Chapter 3, step 1: **the Money in form** in `index.html` (details at the bottom).
+- **Chapter 3 so far:** step 1 done, the **Money in form** shows on the page (its button doesn't log anything yet).
+- **Next:** Chapter 3, step 2: **read the Money in form** (details at the bottom).
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
 
-Checked by running your code on Dec 14:
+Checked by running your code on Dec 15:
 
 | You do | The page does |
 |---|---|
@@ -31,6 +32,10 @@ Checked by running your code on Dec 14:
 | Add Pets, click Delete on Pets | Pets disappears. Message: `Deleted: Pets` |
 | Rename Food to `Groceries`, click Delete on it | It stays. Message: `Can't delete Groceries: it has transactions.` |
 | After any of these | Available stays **$4,190.00** |
+| Look below the envelope list | `Amount` box, `Description` box, `Add money` button |
+| Click the word `Amount` / `Description` | The cursor jumps into that box |
+| Console: `document.getElementById("money-in-amount").inputMode` | `"decimal"` (number pad on a phone) |
+| Click `Add money` | The page reloads and the address gets a `?`. Expected until step 2 adds a submit listener |
 
 New envelopes, renames and deletes are undone when you reload the page. That's expected: saving comes later in Chapter 3.
 
@@ -77,7 +82,13 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 20–21 | `envelope-list` | `<ul>` | The envelope list. JavaScript fills it |
 | — | class `rename-button` | `<button>` | One Rename button inside each envelope's `<li>`. JavaScript creates them |
 | — | class `delete-button` | `<button>` | One Delete button inside each envelope's `<li>`. JavaScript creates them |
-| 23 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
+| 23–32 | `activity-screen` | `<section>` | Holds the Money in form. Later: the whole Activity screen |
+| 24–30 | `money-in-form` | `<form>` | The Money in form |
+| 26 | `money-in-amount` | `<input inputmode="decimal">` | The Amount box. Phones show a number pad |
+| 28 | `money-in-description` | `<input>` | The Description box |
+| 29 | — | `<button type="submit">` | `Add money` |
+| 31 | `money-in-message` | `<p>` | Messages for the Money in form. Empty for now |
+| 33 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
 
 ## Small fixes
 
@@ -97,84 +108,73 @@ Your click listeners (lines 87 and 103) are arrow functions, `() => { }`. Your s
 
 ---
 
-## Next step (Chapter 3, step 1): The Money in form
 
-Add a form where you type an amount of money coming in (a paycheck, a gift) and a short description. This step is **HTML only**: the form shows up, but clicking its button doesn't log anything yet. The next steps connect it.
+## Next step (Chapter 3, step 2): Read the Money in form
 
-It goes in its own `<section>`, because in the finished app money in lives on the **Activity** screen, not the Envelopes screen. For now both sections simply show one under the other; the tab bar that switches between them comes in Chapter 6.
+Connect a submit listener to the Money in form. It stops the page from reloading and gets the text typed in both boxes. For now it only shows that text in the Console, so you can see that it reads the boxes correctly. The next step turns the amount text into cents.
 
-### New concept: `inputmode="decimal"`
+### No new concept in this step
 
-`inputmode` is an attribute (a setting written inside an element's opening tag) that tells a phone **which keyboard to show** when you tap the box. `inputmode="decimal"` shows a number pad with a decimal point. It changes only the keyboard: the box still accepts any text, and `.value` still gives back text.
+Everything here is something you've already written in your add-envelope submit listener (lines 117–129). This step uses those same pieces on a second form.
 
-| Box | Phone keyboard | Can a desktop user type letters? |
-|---|---|---|
-| `<input type="text">` | letters | yes |
-| `<input type="text" inputmode="decimal">` | numbers and `.` | yes |
-| `<input type="number">` | numbers (varies by phone) | it allows `e`, `-`, `+`, and an invalid entry gives back `""` |
-
-Why not `type="number"`: browsers handle it differently, and it hides bad input from you by turning it into `""`. Your app's spec wants **your own** checks with plain messages (`$0`, negative, text, more than 2 decimals), so you need the exact text that was typed. `type="text"` with `inputmode="decimal"` gives you the right phone keyboard **and** the exact text.
+```js
+117  const envForm = document.getElementById("add-envelope-form")
+118  envForm.addEventListener("submit", function (event) {
+119    event.preventDefault();
+120    const inputValue = document.getElementById("envelope-name-input").value.trim();
+```
 
 ### Where
 
-File `index.html`, between the end of the Envelopes section and the `<script>` tag:
+File `script.js`, between the end of your add-envelope submit listener and the first `renderEnvelopes();` call:
 
-```html
-22    </section>
-23    <script src="script.js"></script>
+```js
+129  });
+130  renderEnvelopes();
 ```
-
-The `<script>` tag must stay the last thing inside `<body>`, so the new section goes **above** it.
 
 ### What to write
 
-1. **Create** a `<section>` with the id `activity-screen`.
-2. Inside it, **create** a `<form>` with the id `money-in-form`.
-3. Inside the form, **create** a `<label>` with the text `Amount`, whose `for` is `money-in-amount`.
-4. Next, **create** an `<input>` with the id `money-in-amount`, `type="text"` and `inputmode="decimal"`.
-5. Next, **create** a `<label>` with the text `Description`, whose `for` is `money-in-description`.
-6. Next, **create** an `<input>` with the id `money-in-description` and `type="text"`.
-7. Next, **create** a `<button>` with `type="submit"` and the text `Add money`.
-8. After the form's closing `</form>`, still inside the section, **create** a `<p>` with the id `money-in-message`. Leave it empty: JavaScript will fill it, like `envelope-message`.
+1. **Create** a `const` called `moneyInForm`, set to `document.getElementById("money-in-form")`. Same as `envForm` on line 117.
+2. **Connect** a `"submit"` listener to `moneyInForm` with `function (event) { }`, the same as line 118.
+3. Inside it, first line: **call** `event.preventDefault();`. It stops the browser's built-in behavior, which reloads the page when a form is submitted.
+4. Next: **create** a `const` called `amountText`, set to the text in the Amount box with the spaces at the start and end removed: `document.getElementById("money-in-amount").value.trim()`.
+5. Next: **create** a `const` called `descriptionText`, set the same way from the `money-in-description` box.
+6. Next: **write** `console.log("Amount:", amountText, "Description:", descriptionText);`. This line is temporary. A later step replaces it.
 
-Your add-envelope form (lines 14–19) has the same shape, so you can look at it:
+**Look-alike reminder:** `.value` is the text **typed in a box** (`<input>`). `.textContent` is the text **inside an element** like `<p>`. For reading what someone typed, it's always `.value`.
 
-```html
-14    <form id="add-envelope-form">
-15      <label for="envelope-name-input">Envelope name</label>
-16      <input id="envelope-name-input" type="text">
-17      <button type="submit">Add envelope</button>
-18    </form>
-19    <p id="envelope-message"></p>
-```
+### Why there
 
-**Look-alike reminder:** a label's `for` must be exactly the same as its input's `id`. That's what connects them.
+- **When it runs:** line 118's listener and your new one are connected once, when the page loads. The code **inside** your new listener runs later, each time someone clicks `Add money` or presses Enter in one of its boxes.
+- **Next to the other form listener:** it keeps both forms' code together. It also works anywhere after the form exists, and the form exists because `<script>` is the last thing in `<body>`.
+- **`preventDefault()` first:** if a later line has an error, the reload is already stopped, so you can still read the error in the Console instead of watching it vanish.
 
 ### Checks
 
-Save, then reload the page.
+Reload the page and open the Console.
 
 | Do this | Expected |
 |---|---|
-| Look below the envelope list | `Amount` with a box, `Description` with a box, and an `Add money` button |
-| Click the word `Amount` | The cursor jumps into the Amount box (proves `for` matches `id`) |
-| Click the word `Description` | The cursor jumps into the Description box |
-| Console: `document.getElementById("money-in-amount").inputMode` | `"decimal"` |
-| Optional, on your phone or in DevTools' phone view: tap the Amount box | A number pad with a `.` |
-| Click `Add money` | The page reloads by itself (the address may get a `?` at the end). **Expected:** there's no submit listener yet; the next step adds one with `event.preventDefault()`, like your envelope form on line 119 |
-| Everything above the new form | Works the same as before |
+| Type `12.50` in Amount, `paycheck` in Description, click `Add money` | The page does **not** reload. Console: `Amount: 12.50 Description: paycheck` |
+| Press Enter while the cursor is in the Description box | The same Console line again |
+| Type `  12.50  ` (spaces around it), click `Add money` | Console: `Amount: 12.50 Description: paycheck` (no spaces) |
+| Empty both boxes, click `Add money` | Console: `Amount:  Description: ` (nothing after either label). Expected: the input checks come in step 4 |
+| Look at Available | Still **$4,190.00**. Expected: logging the money comes in step 5 |
+| Add envelope, Rename, Delete | Work the same as before |
 
-**Gotcha:** if clicking `Amount` doesn't put the cursor in the box, the `for` and the `id` don't match exactly (check for a typo or a missing `-`).
+**Gotcha:** if the Console shows `Uncaught TypeError: Cannot read properties of null (reading 'addEventListener')` when the page loads, the id in step 1 doesn't match `money-in-form` exactly. That error also stops the rest of your script, so the envelope list may be empty too.
 
-**Commit message suggestion:** `Add the Money in form`
+**Gotcha:** if the page still reloads and the Console line flashes and disappears, `event.preventDefault();` is missing. Check that it's the first line inside the listener and spelled exactly, with the `()` and `;`.
+
+**Commit message suggestion:** `Read the Money in form on submit`
 
 ---
 
 ## Coming up (rest of Chapter 3)
 
-1. **Read the form:** a submit listener on `money-in-form` that stops the reload and reads the amount text
-2. **Dollars → cents:** turn text like `"12.50"` into `1250`
-3. **Input checks:** reject an empty amount, `0`, a negative number, text, or more than 2 decimal places, with a plain message in `money-in-message`
-4. **Log it:** create a `"money in"` transaction (with today's date), add it to `transactions`, rebuild the page so Available goes up
-5. **Save** everything to `localStorage` under the key `envelope-budget`
-6. **Load** it back when the page opens, so changes survive a reload
+- **Step 3, dollars → cents:** turn text like `"12.50"` into `1250`
+- **Step 4, input checks:** reject an empty amount, `0`, a negative number, text, or more than 2 decimal places, with a plain message in `money-in-message`
+- **Step 5, log it:** create a `"money in"` transaction (with today's date), add it to `transactions`, rebuild the page so Available goes up
+- **Step 6, save** everything to `localStorage` under the key `envelope-budget`
+- **Step 7, load** it back when the page opens, so changes survive a reload

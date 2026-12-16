@@ -114,7 +114,7 @@ function renderEnvelopes() {
   }
 }
 
-const envForm = document.getElementById("add-envelope-form")
+const envForm = document.getElementById("add-envelope-form");
 envForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const inputValue = document.getElementById("envelope-name-input").value.trim();
@@ -126,6 +126,13 @@ envForm.addEventListener("submit", function (event) {
   renderEnvelopes();
   document.getElementById("envelope-name-input").value = "";
   document.getElementById("envelope-message").textContent = "Added: " + inputValue;
+});
+const moneyInForm = document.getElementById("money-in-form");
+moneyInForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const amountText = document.getElementById("money-in-amount").value.trim();
+  const descriptionText = document.getElementById("money-in-description").value.trim();
+  console.log("Amount:", amountText, "Description:", descriptionText); //temp line to be replaced
 });
 renderEnvelopes();
 
