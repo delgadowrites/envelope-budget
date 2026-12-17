@@ -9,13 +9,13 @@ _Last updated: Wed Dec 16, 2026 (evening)_
 ## Where you are
 
 - **Done:** Chapter 1 (envelopes and balances show on the page) and **all of Chapter 2** (add, rename, delete envelopes; envelopes with transactions can't be deleted).
-- **Chapter 3 so far:** steps 1–2 done. The **Money in form** shows, and submitting it reads both boxes (shown in the Console only; nothing is logged yet).
-- **Now:** Chapter 3, step 3: **dollars → cents**, half done. `dollarsToCents` is written (lines 19–21) but has two fixes to make first (see **Small fixes**).
+- **Chapter 3 so far:** steps 1–3 done. The **Money in form** shows, submitting it reads both boxes, and the amount is turned into cents (shown in the Console only; nothing is logged yet).
+- **Next:** Chapter 3, step 4: **reject an empty amount, text, `0` and negative numbers** (details at the bottom).
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
 
-Checked by running your code on Dec 15:
+Checked by running your code on Dec 16:
 
 | You do | The page does |
 |---|---|
@@ -35,9 +35,11 @@ Checked by running your code on Dec 15:
 | Look below the envelope list | `Amount` box, `Description` box, `Add money` button |
 | Click the word `Amount` / `Description` | The cursor jumps into that box |
 | Console: `document.getElementById("money-in-amount").inputMode` | `"decimal"` (number pad on a phone) |
-| Type `12.50` and `paycheck`, click `Add money` (or press Enter) | No reload. Console: `Amount: 12.50 Description: paycheck` |
-| Type `  12.50  ` with spaces around it, submit | Console shows `12.50` without the spaces |
-| Submit with both boxes empty | Console: `Amount:  Description: `. Available stays **$4,190.00** |
+| Console: `dollarsToCents("12.50")` / `("19.99")` / `("0.29")` / `("100")` | `1250` / `1999` / `29` / `10000` |
+| Console: `formatCents(dollarsToCents("19.99"))` | `"$19.99"` |
+| Type `12.50` and `paycheck`, click `Add money` (or press Enter) | No reload. Console: `Amount: 1250 Description: paycheck` |
+| Type `abc` in Amount, submit | Console: `Amount: NaN …` (step 4 rejects this) |
+| Leave Amount empty, submit | Console: `Amount: 0 …` (step 4 rejects this) |
 
 New envelopes, renames and deletes are undone when you reload the page. That's expected: saving comes later in Chapter 3.
 
@@ -48,33 +50,35 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 1–5 | `envelopes` | array of envelope objects | Your sample envelopes. Each has `id`, `name`, `targetCents` |
 | 7–11 | `transactions` | array of transaction objects | Your sample money in, moves and purchases |
 | 13–17 | `formatCents(cents)` | function | Turns cents into dollar text: `1250` → `"$12.50"` |
-| 19–25 | `getTotalCents(transactions)` | function (practice) | Adds up every `amountCents`. The app doesn't use it |
-| 27–35 | `getMoneyIn(transactions)` | function (practice) | Adds up only `"money in"`. The app doesn't use it |
-| 37–47 | `getAvailable(transactions)` | function | Money in − money moved out of Available |
-| 49–64 | `getEnvelopeBalance(targetEnvelopeId, transactions)` | function | One envelope's balance: moved in − moved out − spent |
-| 66–73 | `hasTransactions(targetEnvelopeId, transactions)` | function | `true` as soon as one transaction's `envelopeId`, `toEnvelopeId` or `fromEnvelopeId` matches; `false` if none do |
-| 75–115 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with working Rename and Delete buttons) per envelope |
-| 77 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
-| 79 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
-| 80 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
-| 81 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text, e.g. `"$550.00"` |
-| 83 | `renameButton` | variable (inside the loop) | The current envelope's Rename button, `<button class="rename-button">` |
-| 87–98 | the Rename click listener | arrow function connected to `renameButton` | Asks for a name, stops on Cancel or a blank name, otherwise changes `envelope.name` and rebuilds the page |
-| 88 | `typedName` | variable (inside the Rename listener) | What `prompt` returned: the typed text, or `null` if Cancel was clicked |
-| 92 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
-| 99 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button, `<button class="delete-button">` |
-| 103–112 | the Delete click listener | arrow function connected to `deleteButton` | Stops with `Can't delete <name>: it has transactions.` if the envelope is used; otherwise removes it, shows `Deleted: <name>`, rebuilds the page |
-| 104–107 | the protection `if` | inside the Delete listener | Calls `hasTransactions(envelope.id, transactions)`; if `true`, shows the message and `return`s |
-| 108 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes`, from `indexOf` |
-| 117 | `envForm` | variable | The form, `<form id="add-envelope-form">` |
-| 118–129 | the submit listener | function connected to `envForm` | Runs each time the form is submitted (button click or Enter) |
-| 120 | `inputValue` | variable (inside the submit listener) | The text typed in the box, with spaces at the start and end removed |
-| 130 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
-| 131–136 | the Money in submit listener | function connected to `moneyInForm` | Runs each time the Money in form is submitted: stops the reload, reads both boxes, logs them to the Console (temporary, line 135) |
-| 133 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces at the start and end removed, e.g. `"12.50"` |
-| 134 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
-| 137 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 139–141 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 19–21 | `dollarsToCents(dollarsText)` | function | The opposite: dollar text into whole cents, `"12.50"` → `1250`. Text that isn't a number gives `NaN`; empty text gives `0` |
+| 23–29 | `getTotalCents(transactions)` | function (practice) | Adds up every `amountCents`. The app doesn't use it |
+| 31–39 | `getMoneyIn(transactions)` | function (practice) | Adds up only `"money in"`. The app doesn't use it |
+| 41–51 | `getAvailable(transactions)` | function | Money in − money moved out of Available |
+| 53–68 | `getEnvelopeBalance(targetEnvelopeId, transactions)` | function | One envelope's balance: moved in − moved out − spent |
+| 70–77 | `hasTransactions(targetEnvelopeId, transactions)` | function | `true` as soon as one transaction's `envelopeId`, `toEnvelopeId` or `fromEnvelopeId` matches; `false` if none do |
+| 79–119 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with working Rename and Delete buttons) per envelope |
+| 81 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
+| 83 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
+| 84 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
+| 85 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text, e.g. `"$550.00"` |
+| 87 | `renameButton` | variable (inside the loop) | The current envelope's Rename button, `<button class="rename-button">` |
+| 91–102 | the Rename click listener | arrow function connected to `renameButton` | Asks for a name, stops on Cancel or a blank name, otherwise changes `envelope.name` and rebuilds the page |
+| 92 | `typedName` | variable (inside the Rename listener) | What `prompt` returned: the typed text, or `null` if Cancel was clicked |
+| 96 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
+| 103 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button, `<button class="delete-button">` |
+| 107–116 | the Delete click listener | arrow function connected to `deleteButton` | Stops with `Can't delete <name>: it has transactions.` if the envelope is used; otherwise removes it, shows `Deleted: <name>`, rebuilds the page |
+| 108–111 | the protection `if` | inside the Delete listener | Calls `hasTransactions(envelope.id, transactions)`; if `true`, shows the message and `return`s |
+| 112 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes`, from `indexOf` |
+| 121 | `envForm` | variable | The add-envelope form, `<form id="add-envelope-form">` |
+| 122–133 | the add-envelope submit listener | function connected to `envForm` | Runs each time the add-envelope form is submitted (button click or Enter) |
+| 124 | `inputValue` | variable (inside the add-envelope listener) | The text typed in the box, with spaces at the start and end removed |
+| 135 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
+| 136–142 | the Money in submit listener | function connected to `moneyInForm` | Runs each time the Money in form is submitted: stops the reload, reads both boxes, turns the amount into cents, logs them to the Console (temporary, line 141) |
+| 138 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces removed, e.g. `"12.50"` |
+| 139 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
+| 140 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`: the amount in cents, e.g. `1250` |
+| 144 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 146–148 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
 
 ### Page elements (`index.html`)
 
@@ -93,114 +97,112 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 26 | `money-in-amount` | `<input inputmode="decimal">` | The Amount box. Phones show a number pad |
 | 28 | `money-in-description` | `<input>` | The Description box |
 | 29 | — | `<button type="submit">` | `Add money` |
-| 31 | `money-in-message` | `<p>` | Messages for the Money in form. Empty for now |
+| 31 | `money-in-message` | `<p>` | Messages for the Money in form. Empty for now; step 4 fills it |
 | 33 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
 
 ## Small fixes
 
-**Two fixes open (Dec 16), both in step 3.** Right now the page shows no envelopes, because the script stops at the first error.
+- **Optional:** line 140, `const amountCents = dollarsToCents(amountText)`, has no `;` at the end. It works without it, but every other line has one.
 
-| # | Line | What's wrong | Symptom | Fix |
-|---|---|---|---|---|
-| 1 | 20 | `Math.round(` is never closed. `Math.round(Number(dollarsText) * 100;` has 2 `(` but 1 `)` | Console on page load: `Uncaught SyntaxError: missing ) after argument list`. Nothing runs, the envelope list is empty | Add `)` right after `100`, before the `;` |
-| 2 | 135 | `const amountCents = dollarsToCents(amountText)` is **outside** the listener, above line 136. It runs once when the page loads, before anyone typed anything, and `amountText` doesn't exist there: it's only created inside the listener (line 139) | After fix 1: `Uncaught ReferenceError: amountText is not defined` on page load. The envelope list is still empty | Move the line **inside** the listener, between line 140 (`const descriptionText …`) and line 141 (`console.log(…)`) |
+(Dec 16: fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
 
-(Dec 14: empty lines added around `hasTransactions`.)
+### Worth knowing: code inside a listener vs. outside it
+
+Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 140) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your submit listener (line 125) uses `createEnvelope`, which is written below it (line 139). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 129) uses `createEnvelope`, which is written below it (line 146). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
-Your click listeners (lines 87 and 103) are arrow functions, `() => { }`. Your submit listeners (lines 118 and 131) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
+Your click listeners (lines 91 and 107) are arrow functions, `() => { }`. Your submit listeners (lines 122 and 136) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
 
-### Worth knowing: why `envelope.name` still works after `splice` (line 110)
+### Worth knowing: why `envelope.name` still works after `splice` (line 114)
 
-`splice` on line 109 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 110 can still read its name.
+`splice` on line 113 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 114 can still read its name.
 
 ---
 
+## Next step (Chapter 3, step 4): Reject an empty amount, text, `0` and negative numbers
 
-## Next step (Chapter 3, step 3): Dollars → cents
+When the Amount is empty, isn't a number, or isn't more than $0, the Money in form stops and shows a plain message under the form, in `money-in-message`. This keeps bad amounts out of your transactions before step 5 starts adding them. More than 2 decimal places gets its own step after this one.
 
-Write a function that turns the dollar text from the Amount box into whole cents: `"12.50"` → `1250`. Your app stores every amount as cents (whole numbers), because adding dollar decimals in JavaScript gives answers like `0.30000000000000004`. This new function is the opposite of your `formatCents` (cents → dollar text).
+### New concept: `Number.isNaN()`
 
-### New concept: text → number → cents, with `Number()` and `Math.round()`
+`NaN` ("Not a Number") is what you get when text can't be read as a number: `dollarsToCents("abc")` gives `NaN`. You'd expect to check it with `amountCents === NaN`, but **that's always `false`**: `NaN` is the one value in JavaScript that isn't equal to anything, not even itself. So JavaScript has a method made for this question, `Number.isNaN(value)`. It gives back `true` if the value is `NaN`, `false` otherwise.
 
-`.value` always gives back **text**, even when it looks like a number. `"12.50"` is text. Some math signs turn text into a number by themselves, but `+` doesn't: `"12.50" + 1` gives `"12.501"` (it glues the text together). So you convert first, on purpose. `Number(text)` turns text into a real number. Then `* 100` turns dollars into cents. But multiplying decimals has the same tiny-error problem your spec mentions, so the last piece, `Math.round()`, rounds to the nearest whole number and removes the error.
+| Code | Result |
+|---|---|
+| `NaN === NaN` | `false` (the surprise) |
+| `Number.isNaN(dollarsToCents("abc"))` | `true` |
+| `Number.isNaN(dollarsToCents("12abc"))` | `true` |
+| `Number.isNaN(dollarsToCents("12.50"))` | `false` |
 
-| Code | Result | Why |
-|---|---|---|
-| `Number("12.50")` | `12.5` | text → number |
-| `Number("19.99") * 100` | `1998.9999999999998` | the tiny decimal error |
-| `Math.round(Number("19.99") * 100)` | `1999` | rounded to whole cents |
-| `Math.round(Number("0.29") * 100)` | `29` | without `Math.round` it's `28.999999999999996` |
-| `Number("abc")` | `NaN` | "Not a Number": the text can't be read as a number |
-| `Number("")` | `0` | surprising: empty text becomes `0` |
-
-`NaN` and the empty-text `0` are why step 4 adds input checks. This step only converts.
+Like `hasTransactions`, it gives back `true` or `false`, so the call can be the whole `if` condition.
 
 ### Where
 
-File `script.js`, right below your `formatCents` function, between these lines:
+File `script.js`, in the Money in submit listener, between these two lines:
 
 ```js
-17  };
-18
-19  function getTotalCents(transactions) {
-```
-
-Put the new function after line 18, with an empty line above and below it.
-
-Then, a second change in your Money in submit listener. **Line numbers after change 1** (the new function adds 4 lines, so the listener moves down from 131–136 to 137–142):
-
-```js
-139    const amountText = document.getElementById("money-in-amount").value.trim();
-140    const descriptionText = document.getElementById("money-in-description").value.trim();
-141    console.log("Amount:", amountText, "Description:", descriptionText); //temp line to be replaced
+140    const amountCents = dollarsToCents(amountText)
+141    console.log("Amount:", amountCents, "Description:", descriptionText); //temp line to be replaced
 ```
 
 ### What to write
 
-1. **Create** a function called `dollarsToCents` with one parameter, `dollarsText`.
-2. Inside it, **return** `Math.round(Number(dollarsText) * 100)`. That one line is the whole function, like `createEnvelope` is one `return` line.
-3. In the Money in listener, between lines 140 and 141, **inside** the listener's `{ }`, **create** a `const` called `amountCents`, set to `dollarsToCents(amountText)`. You pass it the text from line 139, and get back cents. It must be inside the listener, because `amountText` only exists in there, and only after someone submits.
-4. **Change** line 141 so it logs `amountCents` instead of `amountText`: `console.log("Amount:", amountCents, "Description:", descriptionText);`
+Three `if` blocks, one after the other, in this order. Each has the same shape as your empty-name check in the add-envelope listener:
 
-### Why there
+```js
+125    if (inputValue === "") {
+126      document.getElementById("envelope-message").textContent = "Type a name for the envelope.";
+127      return;
+128    }
+```
 
-- **Next to `formatCents`:** they're a pair (dollars → cents, cents → dollars), so they sit together near the top.
-- **When `dollarsToCents` runs:** never by itself. It runs each time your Money in listener (line 131) calls it on the new line, which is each time you submit the Money in form. Writing the function only teaches JavaScript what it does.
-- **Inside `Math.round(...)`, the order is inside-out:** `Number(dollarsText)` runs first, then `* 100`, then `Math.round` rounds the result.
+1. **Empty:** an `if` whose condition is `amountText === ""`. Inside: set the text of `document.getElementById("money-in-message")` to `"Type an amount."`, then `return;`.
+2. **Not a number:** an `if` whose condition is `Number.isNaN(amountCents)`. Inside: set the text of `money-in-message` to `"Type the amount as a number, like 12.50."`, then `return;`.
+3. **Zero or negative:** an `if` whose condition is `amountCents <= 0`. Inside: set the text of `money-in-message` to `"The amount must be more than $0."`, then `return;`.
+
+`<=` means "less than or equal to", so `0` and every negative number both match.
+
+Anything that passes all three: no code needed; the listener simply goes on to the `console.log` line.
+
+### Why this order
+
+- **Empty first:** `dollarsToCents("")` gives `0`, not `NaN`. If the zero check came first, an empty box would get the wrong message, `The amount must be more than $0.`
+- **Not-a-number before zero-or-negative:** `NaN <= 0` is `false`, so `NaN` would slip past check 3. Check 2 has to catch it first.
+- **All three before the `console.log`:** each `return;` stops the listener, so a bad amount never reaches it. From step 5 on, that also means it never gets logged as a transaction.
 
 ### Checks
 
 Reload the page and open the Console.
 
-| Do this | Expected |
-|---|---|
-| Console: `dollarsToCents("12.50")` | `1250` |
-| Console: `dollarsToCents("19.99")` | `1999` |
-| Console: `dollarsToCents("0.29")` | `29` |
-| Console: `dollarsToCents("100")` | `10000` |
-| Console: `formatCents(dollarsToCents("19.99"))` | `"$19.99"` (there and back) |
-| Type `12.50` and `paycheck` in the form, click `Add money` | Console: `Amount: 1250 Description: paycheck` |
-| Type `abc` in Amount, submit | Console: `Amount: NaN Description: …`. Expected: step 4 rejects this |
-| Leave Amount empty, submit | Console: `Amount: 0 Description: …`. Expected: step 4 rejects this too |
-| Look at Available | Still **$4,190.00** |
+| Type in Amount, then click `Add money` | Message under the form | Console |
+|---|---|---|
+| nothing (empty) | `Type an amount.` | nothing new |
+| `   ` (only spaces) | `Type an amount.` | nothing new |
+| `abc` | `Type the amount as a number, like 12.50.` | nothing new |
+| `12abc` | `Type the amount as a number, like 12.50.` | nothing new |
+| `0` | `The amount must be more than $0.` | nothing new |
+| `-5` | `The amount must be more than $0.` | nothing new |
+| `12.50` (Description `paycheck`) | the **old** message stays on the page. Expected: step 5 replaces it with an `Added:` message | `Amount: 1250 Description: paycheck` |
+| Look at Available | Still **$4,190.00** | |
 
-**Gotcha:** if `dollarsToCents("19.99")` gives `1998.9999999999998`, `Math.round` is missing or only wraps `Number(dollarsText)` instead of the whole `Number(dollarsText) * 100`.
+**Gotcha:** if an empty box shows `The amount must be more than $0.`, the empty check isn't first, or it compares `amountCents` instead of `amountText`.
 
-**Gotcha:** if the Console shows `Uncaught ReferenceError: amountCents is not defined` when you submit, step 3's line is missing or placed below the `console.log` line. A `const` has to be created before a line uses it.
+**Gotcha:** if `abc` gets no message and the Console shows `Amount: NaN`, the condition is probably written `amountCents === NaN`. Use `Number.isNaN(amountCents)`.
 
-**Commit message suggestion:** `Convert the Money in amount to cents`
+**Gotcha:** if no message shows and the Console shows `Uncaught TypeError: Cannot set properties of null (setting 'textContent')`, the id is misspelled. It must be exactly `money-in-message`.
+
+**Commit message suggestion:** `Reject empty, non-number, zero and negative Money in amounts`
 
 ---
 
 ## Coming up (rest of Chapter 3)
 
-- **Step 4, input checks:** reject an empty amount, `0`, a negative number, text, or more than 2 decimal places, with a plain message in `money-in-message`
+- **Step 4b, decimals:** reject more than 2 decimal places (`12.505`), message: `Use at most 2 decimal places, like 12.50.`
 - **Step 5, log it:** create a `"money in"` transaction (with today's date), add it to `transactions`, rebuild the page so Available goes up
 - **Step 6, save** everything to `localStorage` under the key `envelope-budget`
 - **Step 7, load** it back when the page opens, so changes survive a reload
