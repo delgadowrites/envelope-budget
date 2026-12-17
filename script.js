@@ -16,6 +16,10 @@ function formatCents(cents) {
   return formattedCents;
 };
 
+function dollarsToCents(dollarsText) {
+  return Math.round(Number(dollarsText) * 100);
+};
+
 function getTotalCents(transactions) {
   let total = 0;
   for (let transaction of transactions) {
@@ -32,7 +36,7 @@ function getMoneyIn(transactions) {
     }
   }
   return total;
-}
+};
 
 function getAvailable(transactions) {
   let total = 0
@@ -44,7 +48,7 @@ function getAvailable(transactions) {
     }
   }
   return total;
-}
+};
 
 function getEnvelopeBalance(targetEnvelopeId, transactions) {
   let balance = 0
@@ -61,7 +65,7 @@ function getEnvelopeBalance(targetEnvelopeId, transactions) {
     }
   }
   return balance;
-}
+};
 
 function hasTransactions(targetEnvelopeId, transactions) {
   for (let transaction of transactions) {
@@ -70,7 +74,7 @@ function hasTransactions(targetEnvelopeId, transactions) {
     }
   }
   return false;
-}
+};
 
 function renderEnvelopes() {
   document.getElementById("available-amount").textContent = formatCents(getAvailable(transactions));
@@ -112,7 +116,7 @@ function renderEnvelopes() {
     });
     list.append(item);
   }
-}
+};
 
 const envForm = document.getElementById("add-envelope-form");
 envForm.addEventListener("submit", function (event) {
@@ -127,15 +131,18 @@ envForm.addEventListener("submit", function (event) {
   document.getElementById("envelope-name-input").value = "";
   document.getElementById("envelope-message").textContent = "Added: " + inputValue;
 });
+
 const moneyInForm = document.getElementById("money-in-form");
 moneyInForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const amountText = document.getElementById("money-in-amount").value.trim();
   const descriptionText = document.getElementById("money-in-description").value.trim();
-  console.log("Amount:", amountText, "Description:", descriptionText); //temp line to be replaced
+  const amountCents = dollarsToCents(amountText)
+  console.log("Amount:", amountCents, "Description:", descriptionText); //temp line to be replaced
 });
-renderEnvelopes();
+
+renderEnvelopes(); //renders all the things!
 
 function createEnvelope(name) {
   return { id: "env-" + crypto.randomUUID(), name: name, targetCents: null };
-}
+};

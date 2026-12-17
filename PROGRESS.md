@@ -2,15 +2,15 @@
 
 Open this file first when you come back. It says what works, what each part of your code is, and exactly what to do next.
 
-_Last updated: Tue Dec 15, 2026 (evening)_
+_Last updated: Wed Dec 16, 2026 (evening)_
 
 ---
 
 ## Where you are
 
 - **Done:** Chapter 1 (envelopes and balances show on the page) and **all of Chapter 2** (add, rename, delete envelopes; envelopes with transactions can't be deleted).
-- **Chapter 3 so far:** step 1 done, the **Money in form** shows on the page (its button doesn't log anything yet).
-- **Next:** Chapter 3, step 2: **read the Money in form** (details at the bottom).
+- **Chapter 3 so far:** steps 1–2 done. The **Money in form** shows, and submitting it reads both boxes (shown in the Console only; nothing is logged yet).
+- **Now:** Chapter 3, step 3: **dollars → cents**, half done. `dollarsToCents` is written (lines 19–21) but has two fixes to make first (see **Small fixes**).
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
@@ -35,7 +35,9 @@ Checked by running your code on Dec 15:
 | Look below the envelope list | `Amount` box, `Description` box, `Add money` button |
 | Click the word `Amount` / `Description` | The cursor jumps into that box |
 | Console: `document.getElementById("money-in-amount").inputMode` | `"decimal"` (number pad on a phone) |
-| Click `Add money` | The page reloads and the address gets a `?`. Expected until step 2 adds a submit listener |
+| Type `12.50` and `paycheck`, click `Add money` (or press Enter) | No reload. Console: `Amount: 12.50 Description: paycheck` |
+| Type `  12.50  ` with spaces around it, submit | Console shows `12.50` without the spaces |
+| Submit with both boxes empty | Console: `Amount:  Description: `. Available stays **$4,190.00** |
 
 New envelopes, renames and deletes are undone when you reload the page. That's expected: saving comes later in Chapter 3.
 
@@ -67,8 +69,12 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 117 | `envForm` | variable | The form, `<form id="add-envelope-form">` |
 | 118–129 | the submit listener | function connected to `envForm` | Runs each time the form is submitted (button click or Enter) |
 | 120 | `inputValue` | variable (inside the submit listener) | The text typed in the box, with spaces at the start and end removed |
-| 130 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 132–134 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 130 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
+| 131–136 | the Money in submit listener | function connected to `moneyInForm` | Runs each time the Money in form is submitted: stops the reload, reads both boxes, logs them to the Console (temporary, line 135) |
+| 133 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces at the start and end removed, e.g. `"12.50"` |
+| 134 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
+| 137 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 139–141 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
 
 ### Page elements (`index.html`)
 
@@ -92,15 +98,22 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 
 ## Small fixes
 
-None open. (Dec 14: empty lines added around `hasTransactions`.)
+**Two fixes open (Dec 16), both in step 3.** Right now the page shows no envelopes, because the script stops at the first error.
+
+| # | Line | What's wrong | Symptom | Fix |
+|---|---|---|---|---|
+| 1 | 20 | `Math.round(` is never closed. `Math.round(Number(dollarsText) * 100;` has 2 `(` but 1 `)` | Console on page load: `Uncaught SyntaxError: missing ) after argument list`. Nothing runs, the envelope list is empty | Add `)` right after `100`, before the `;` |
+| 2 | 135 | `const amountCents = dollarsToCents(amountText)` is **outside** the listener, above line 136. It runs once when the page loads, before anyone typed anything, and `amountText` doesn't exist there: it's only created inside the listener (line 139) | After fix 1: `Uncaught ReferenceError: amountText is not defined` on page load. The envelope list is still empty | Move the line **inside** the listener, between line 140 (`const descriptionText …`) and line 141 (`console.log(…)`) |
+
+(Dec 14: empty lines added around `hasTransactions`.)
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your submit listener (line 125) uses `createEnvelope`, which is written below it (line 132). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your submit listener (line 125) uses `createEnvelope`, which is written below it (line 139). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
-Your click listeners (lines 87 and 103) are arrow functions, `() => { }`. Your submit listener (line 118) uses `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
+Your click listeners (lines 87 and 103) are arrow functions, `() => { }`. Your submit listeners (lines 118 and 131) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
 
 ### Worth knowing: why `envelope.name` still works after `splice` (line 110)
 
@@ -109,46 +122,57 @@ Your click listeners (lines 87 and 103) are arrow functions, `() => { }`. Your s
 ---
 
 
-## Next step (Chapter 3, step 2): Read the Money in form
+## Next step (Chapter 3, step 3): Dollars → cents
 
-Connect a submit listener to the Money in form. It stops the page from reloading and gets the text typed in both boxes. For now it only shows that text in the Console, so you can see that it reads the boxes correctly. The next step turns the amount text into cents.
+Write a function that turns the dollar text from the Amount box into whole cents: `"12.50"` → `1250`. Your app stores every amount as cents (whole numbers), because adding dollar decimals in JavaScript gives answers like `0.30000000000000004`. This new function is the opposite of your `formatCents` (cents → dollar text).
 
-### No new concept in this step
+### New concept: text → number → cents, with `Number()` and `Math.round()`
 
-Everything here is something you've already written in your add-envelope submit listener (lines 117–129). This step uses those same pieces on a second form.
+`.value` always gives back **text**, even when it looks like a number. `"12.50"` is text. Some math signs turn text into a number by themselves, but `+` doesn't: `"12.50" + 1` gives `"12.501"` (it glues the text together). So you convert first, on purpose. `Number(text)` turns text into a real number. Then `* 100` turns dollars into cents. But multiplying decimals has the same tiny-error problem your spec mentions, so the last piece, `Math.round()`, rounds to the nearest whole number and removes the error.
 
-```js
-117  const envForm = document.getElementById("add-envelope-form")
-118  envForm.addEventListener("submit", function (event) {
-119    event.preventDefault();
-120    const inputValue = document.getElementById("envelope-name-input").value.trim();
-```
+| Code | Result | Why |
+|---|---|---|
+| `Number("12.50")` | `12.5` | text → number |
+| `Number("19.99") * 100` | `1998.9999999999998` | the tiny decimal error |
+| `Math.round(Number("19.99") * 100)` | `1999` | rounded to whole cents |
+| `Math.round(Number("0.29") * 100)` | `29` | without `Math.round` it's `28.999999999999996` |
+| `Number("abc")` | `NaN` | "Not a Number": the text can't be read as a number |
+| `Number("")` | `0` | surprising: empty text becomes `0` |
+
+`NaN` and the empty-text `0` are why step 4 adds input checks. This step only converts.
 
 ### Where
 
-File `script.js`, between the end of your add-envelope submit listener and the first `renderEnvelopes();` call:
+File `script.js`, right below your `formatCents` function, between these lines:
 
 ```js
-129  });
-130  renderEnvelopes();
+17  };
+18
+19  function getTotalCents(transactions) {
+```
+
+Put the new function after line 18, with an empty line above and below it.
+
+Then, a second change in your Money in submit listener. **Line numbers after change 1** (the new function adds 4 lines, so the listener moves down from 131–136 to 137–142):
+
+```js
+139    const amountText = document.getElementById("money-in-amount").value.trim();
+140    const descriptionText = document.getElementById("money-in-description").value.trim();
+141    console.log("Amount:", amountText, "Description:", descriptionText); //temp line to be replaced
 ```
 
 ### What to write
 
-1. **Create** a `const` called `moneyInForm`, set to `document.getElementById("money-in-form")`. Same as `envForm` on line 117.
-2. **Connect** a `"submit"` listener to `moneyInForm` with `function (event) { }`, the same as line 118.
-3. Inside it, first line: **call** `event.preventDefault();`. It stops the browser's built-in behavior, which reloads the page when a form is submitted.
-4. Next: **create** a `const` called `amountText`, set to the text in the Amount box with the spaces at the start and end removed: `document.getElementById("money-in-amount").value.trim()`.
-5. Next: **create** a `const` called `descriptionText`, set the same way from the `money-in-description` box.
-6. Next: **write** `console.log("Amount:", amountText, "Description:", descriptionText);`. This line is temporary. A later step replaces it.
-
-**Look-alike reminder:** `.value` is the text **typed in a box** (`<input>`). `.textContent` is the text **inside an element** like `<p>`. For reading what someone typed, it's always `.value`.
+1. **Create** a function called `dollarsToCents` with one parameter, `dollarsText`.
+2. Inside it, **return** `Math.round(Number(dollarsText) * 100)`. That one line is the whole function, like `createEnvelope` is one `return` line.
+3. In the Money in listener, between lines 140 and 141, **inside** the listener's `{ }`, **create** a `const` called `amountCents`, set to `dollarsToCents(amountText)`. You pass it the text from line 139, and get back cents. It must be inside the listener, because `amountText` only exists in there, and only after someone submits.
+4. **Change** line 141 so it logs `amountCents` instead of `amountText`: `console.log("Amount:", amountCents, "Description:", descriptionText);`
 
 ### Why there
 
-- **When it runs:** line 118's listener and your new one are connected once, when the page loads. The code **inside** your new listener runs later, each time someone clicks `Add money` or presses Enter in one of its boxes.
-- **Next to the other form listener:** it keeps both forms' code together. It also works anywhere after the form exists, and the form exists because `<script>` is the last thing in `<body>`.
-- **`preventDefault()` first:** if a later line has an error, the reload is already stopped, so you can still read the error in the Console instead of watching it vanish.
+- **Next to `formatCents`:** they're a pair (dollars → cents, cents → dollars), so they sit together near the top.
+- **When `dollarsToCents` runs:** never by itself. It runs each time your Money in listener (line 131) calls it on the new line, which is each time you submit the Money in form. Writing the function only teaches JavaScript what it does.
+- **Inside `Math.round(...)`, the order is inside-out:** `Number(dollarsText)` runs first, then `* 100`, then `Math.round` rounds the result.
 
 ### Checks
 
@@ -156,24 +180,26 @@ Reload the page and open the Console.
 
 | Do this | Expected |
 |---|---|
-| Type `12.50` in Amount, `paycheck` in Description, click `Add money` | The page does **not** reload. Console: `Amount: 12.50 Description: paycheck` |
-| Press Enter while the cursor is in the Description box | The same Console line again |
-| Type `  12.50  ` (spaces around it), click `Add money` | Console: `Amount: 12.50 Description: paycheck` (no spaces) |
-| Empty both boxes, click `Add money` | Console: `Amount:  Description: ` (nothing after either label). Expected: the input checks come in step 4 |
-| Look at Available | Still **$4,190.00**. Expected: logging the money comes in step 5 |
-| Add envelope, Rename, Delete | Work the same as before |
+| Console: `dollarsToCents("12.50")` | `1250` |
+| Console: `dollarsToCents("19.99")` | `1999` |
+| Console: `dollarsToCents("0.29")` | `29` |
+| Console: `dollarsToCents("100")` | `10000` |
+| Console: `formatCents(dollarsToCents("19.99"))` | `"$19.99"` (there and back) |
+| Type `12.50` and `paycheck` in the form, click `Add money` | Console: `Amount: 1250 Description: paycheck` |
+| Type `abc` in Amount, submit | Console: `Amount: NaN Description: …`. Expected: step 4 rejects this |
+| Leave Amount empty, submit | Console: `Amount: 0 Description: …`. Expected: step 4 rejects this too |
+| Look at Available | Still **$4,190.00** |
 
-**Gotcha:** if the Console shows `Uncaught TypeError: Cannot read properties of null (reading 'addEventListener')` when the page loads, the id in step 1 doesn't match `money-in-form` exactly. That error also stops the rest of your script, so the envelope list may be empty too.
+**Gotcha:** if `dollarsToCents("19.99")` gives `1998.9999999999998`, `Math.round` is missing or only wraps `Number(dollarsText)` instead of the whole `Number(dollarsText) * 100`.
 
-**Gotcha:** if the page still reloads and the Console line flashes and disappears, `event.preventDefault();` is missing. Check that it's the first line inside the listener and spelled exactly, with the `()` and `;`.
+**Gotcha:** if the Console shows `Uncaught ReferenceError: amountCents is not defined` when you submit, step 3's line is missing or placed below the `console.log` line. A `const` has to be created before a line uses it.
 
-**Commit message suggestion:** `Read the Money in form on submit`
+**Commit message suggestion:** `Convert the Money in amount to cents`
 
 ---
 
 ## Coming up (rest of Chapter 3)
 
-- **Step 3, dollars → cents:** turn text like `"12.50"` into `1250`
 - **Step 4, input checks:** reject an empty amount, `0`, a negative number, text, or more than 2 decimal places, with a plain message in `money-in-message`
 - **Step 5, log it:** create a `"money in"` transaction (with today's date), add it to `transactions`, rebuild the page so Available goes up
 - **Step 6, save** everything to `localStorage` under the key `envelope-budget`
