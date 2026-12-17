@@ -135,19 +135,19 @@ envForm.addEventListener("submit", function (event) {
 const moneyInForm = document.getElementById("money-in-form");
 moneyInForm.addEventListener("submit", function (event) {
   event.preventDefault();
-  const amountText = document.getElementById("money-in-amount").value.trim();
-  const descriptionText = document.getElementById("money-in-description").value.trim();
+  const amountText = document.getElementById("money-in-amount").value.trim(); //text entered into the number box
+  const descriptionText = document.getElementById("money-in-description").value.trim(); //descrition entered into the desc box
   const amountCents = dollarsToCents(amountText);
   if (amountText === "") {
-    document.getElementById("envelope-message").textContent = "Type an amount.";
+    document.getElementById("money-in-message").textContent = "Type an amount.";
     return;
   }
   if (Number.isNaN(amountCents)) {
-    document.getElementById("envelope-message").textContent = "Type the amount as a number, like 12.50.";
+    document.getElementById("money-in-message").textContent = "Type the amount as a number, like 12.50.";
     return;
   }
   if (amountCents <= 0) {
-    document.getElementById("envelope-message").textContent = "The amount must be more than $0.";
+    document.getElementById("money-in-message").textContent = "The amount must be more than $0.";
     return;
   }
   console.log("Amount:", amountCents, "Description:", descriptionText); //temp line to be replaced

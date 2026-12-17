@@ -10,7 +10,7 @@ _Last updated: Wed Dec 16, 2026 (evening)_
 
 - **Done:** Chapter 1 (envelopes and balances show on the page) and **all of Chapter 2** (add, rename, delete envelopes; envelopes with transactions can't be deleted).
 - **Chapter 3 so far:** steps 1–3 done. The **Money in form** shows, submitting it reads both boxes, and the amount is turned into cents (shown in the Console only; nothing is logged yet).
-- **Next:** Chapter 3, step 4: **reject an empty amount, text, `0` and negative numbers** (details at the bottom).
+- **Now:** Chapter 3, step 4: **reject an empty amount, text, `0` and negative numbers**. The checks work (lines 141–152), but their messages show in the wrong place: one fix open (see **Small fixes**). Step 4 is written out at the bottom.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
@@ -102,9 +102,9 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 
 ## Small fixes
 
-- **Optional:** line 140, `const amountCents = dollarsToCents(amountText)`, has no `;` at the end. It works without it, but every other line has one.
+- **Open (Dec 16), step 4:** lines 142, 146 and 150 set the text of `document.getElementById("envelope-message")`. That's the Envelopes section's message, above the envelope list. The checks themselves are right, but their messages show up there instead of under the Money in form. **Fix:** on those 3 lines, change `"envelope-message"` to `"money-in-message"`.
 
-(Dec 16: fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
+(Dec 16: added the `;` on line 140; fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
 
 ### Worth knowing: code inside a listener vs. outside it
 
