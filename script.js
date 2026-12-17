@@ -146,6 +146,11 @@ moneyInForm.addEventListener("submit", function (event) {
     document.getElementById("money-in-message").textContent = "Type the amount as a number, like 12.50.";
     return;
   }
+  const amountParts = amountText.split(".");
+  if (amountParts.length > 1 && amountParts[1].length > 2) { //decimal place checker
+    document.getElementById("money-in-message").textContent = "Use at most 2 decimal places, like 12.50.";
+    return;
+  }
   if (amountCents <= 0) {
     document.getElementById("money-in-message").textContent = "The amount must be more than $0.";
     return;

@@ -9,8 +9,8 @@ _Last updated: Wed Dec 16, 2026 (evening)_
 ## Where you are
 
 - **Done:** Chapter 1 (envelopes and balances show on the page) and **all of Chapter 2** (add, rename, delete envelopes; envelopes with transactions can't be deleted).
-- **Chapter 3 so far:** steps 1–3 done. The **Money in form** shows, submitting it reads both boxes, and the amount is turned into cents (shown in the Console only; nothing is logged yet).
-- **Now:** Chapter 3, step 4: **reject an empty amount, text, `0` and negative numbers**. The checks work (lines 141–152), but their messages show in the wrong place: one fix open (see **Small fixes**). Step 4 is written out at the bottom.
+- **Chapter 3 so far:** steps 1–4 done. The **Money in form** shows, reads both boxes, turns the amount into cents, and rejects an empty amount, text, `0` and negatives with a message under the form (good amounts show in the Console only; nothing is logged yet).
+- **Next:** Chapter 3, step 4b: **reject more than 2 decimal places** (details at the bottom).
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
@@ -38,8 +38,11 @@ Checked by running your code on Dec 16:
 | Console: `dollarsToCents("12.50")` / `("19.99")` / `("0.29")` / `("100")` | `1250` / `1999` / `29` / `10000` |
 | Console: `formatCents(dollarsToCents("19.99"))` | `"$19.99"` |
 | Type `12.50` and `paycheck`, click `Add money` (or press Enter) | No reload. Console: `Amount: 1250 Description: paycheck` |
-| Type `abc` in Amount, submit | Console: `Amount: NaN …` (step 4 rejects this) |
-| Leave Amount empty, submit | Console: `Amount: 0 …` (step 4 rejects this) |
+| Amount empty, or only spaces, submit | Message under the form: `Type an amount.` Nothing in the Console |
+| Amount `abc` or `12abc`, submit | `Type the amount as a number, like 12.50.` |
+| Amount `0` or `-5`, submit | `The amount must be more than $0.` |
+| Any of these bad amounts | The Envelopes message above the list stays empty; Available stays **$4,190.00** |
+| Amount `12.50` after a bad one | Console: `Amount: 1250 …`. The old message stays under the form (step 5 replaces it) |
 
 New envelopes, renames and deletes are undone when you reload the page. That's expected: saving comes later in Chapter 3.
 
@@ -73,12 +76,16 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 122–133 | the add-envelope submit listener | function connected to `envForm` | Runs each time the add-envelope form is submitted (button click or Enter) |
 | 124 | `inputValue` | variable (inside the add-envelope listener) | The text typed in the box, with spaces at the start and end removed |
 | 135 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
-| 136–142 | the Money in submit listener | function connected to `moneyInForm` | Runs each time the Money in form is submitted: stops the reload, reads both boxes, turns the amount into cents, logs them to the Console (temporary, line 141) |
+| 136–154 | the Money in submit listener | function connected to `moneyInForm` | Runs each time the Money in form is submitted: stops the reload, reads both boxes, turns the amount into cents, rejects bad amounts, logs good ones to the Console (temporary, line 153) |
 | 138 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces removed, e.g. `"12.50"` |
 | 139 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
 | 140 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`: the amount in cents, e.g. `1250` |
-| 144 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 146–148 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 141–144 | empty check | `if` (inside the Money in listener) | `amountText === ""` → `Type an amount.` and stop |
+| 145–148 | not-a-number check | `if` (inside the Money in listener) | `Number.isNaN(amountCents)` → `Type the amount as a number, like 12.50.` and stop |
+| 149–152 | zero-or-negative check | `if` (inside the Money in listener) | `amountCents <= 0` → `The amount must be more than $0.` and stop |
+| 153 | `console.log(…)` | temporary line | Shows good amounts in the Console. Step 5 replaces it |
+| 156 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 158–160 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
 
 ### Page elements (`index.html`)
 
@@ -97,14 +104,14 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 26 | `money-in-amount` | `<input inputmode="decimal">` | The Amount box. Phones show a number pad |
 | 28 | `money-in-description` | `<input>` | The Description box |
 | 29 | — | `<button type="submit">` | `Add money` |
-| 31 | `money-in-message` | `<p>` | Messages for the Money in form. Empty for now; step 4 fills it |
+| 31 | `money-in-message` | `<p>` | Messages for the Money in form, like `Type an amount.` |
 | 33 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
 
 ## Small fixes
 
-- **Open (Dec 16), step 4:** lines 142, 146 and 150 set the text of `document.getElementById("envelope-message")`. That's the Envelopes section's message, above the envelope list. The checks themselves are right, but their messages show up there instead of under the Money in form. **Fix:** on those 3 lines, change `"envelope-message"` to `"money-in-message"`.
+None open.
 
-(Dec 16: added the `;` on line 140; fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
+(Dec 16: added the `;` on line 140; changed the 3 step-4 messages to `money-in-message`; fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
 
 ### Worth knowing: code inside a listener vs. outside it
 
@@ -112,7 +119,7 @@ Code **outside** any function runs once, top to bottom, when the page loads. Cod
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 129) uses `createEnvelope`, which is written below it (line 146). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 129) uses `createEnvelope`, which is written below it (line 158). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
@@ -124,85 +131,76 @@ Your click listeners (lines 91 and 107) are arrow functions, `() => { }`. Your s
 
 ---
 
-## Next step (Chapter 3, step 4): Reject an empty amount, text, `0` and negative numbers
+## Next step (Chapter 3, step 4b): Reject more than 2 decimal places
 
-When the Amount is empty, isn't a number, or isn't more than $0, the Money in form stops and shows a plain message under the form, in `money-in-message`. This keeps bad amounts out of your transactions before step 5 starts adding them. More than 2 decimal places gets its own step after this one.
+An amount like `12.505` isn't a real dollar amount: cents only go to 2 decimal places. Right now `dollarsToCents("12.505")` quietly rounds it to `1251`, and `0.001` turns into `0` and gets the wrong message. This step rejects them with `Use at most 2 decimal places, like 12.50.`
 
-### New concept: `Number.isNaN()`
+### New concept: `split()`
 
-`NaN` ("Not a Number") is what you get when text can't be read as a number: `dollarsToCents("abc")` gives `NaN`. You'd expect to check it with `amountCents === NaN`, but **that's always `false`**: `NaN` is the one value in JavaScript that isn't equal to anything, not even itself. So JavaScript has a method made for this question, `Number.isNaN(value)`. It gives back `true` if the value is `NaN`, `false` otherwise.
+`split` cuts a piece of text into an **array** of smaller pieces, wherever a separator appears. The separator itself is removed. `amountText.split(".")` cuts the amount at the dot: position `0` is the dollars, position `1` is everything after the dot. If there's no dot, you get an array with only one item, and there **is no** position `1`.
 
-| Code | Result |
-|---|---|
-| `NaN === NaN` | `false` (the surprise) |
-| `Number.isNaN(dollarsToCents("abc"))` | `true` |
-| `Number.isNaN(dollarsToCents("12abc"))` | `true` |
-| `Number.isNaN(dollarsToCents("12.50"))` | `false` |
+| Code | Result | `.length` of the array |
+|---|---|---|
+| `"12.505".split(".")` | `["12", "505"]` | `2` |
+| `"12.50".split(".")` | `["12", "50"]` | `2` |
+| `"12".split(".")` | `["12"]` | `1` (no dot, no position `1`) |
+| `"12.".split(".")` | `["12", ""]` | `2` (position `1` is empty text) |
+| `"12.505".split(".")[1]` | `"505"` | |
+| `"12.505".split(".")[1].length` | `3` | (3 characters after the dot) |
 
-Like `hasTransactions`, it gives back `true` or `false`, so the call can be the whole `if` condition.
+Two different `.length`s show up here. On an **array** it counts items; on **text** it counts characters.
 
 ### Where
 
-File `script.js`, in the Money in submit listener, between these two lines:
+File `script.js`, in the Money in listener, between the not-a-number check and the zero-or-negative check:
 
 ```js
-140    const amountCents = dollarsToCents(amountText)
-141    console.log("Amount:", amountCents, "Description:", descriptionText); //temp line to be replaced
+145    if (Number.isNaN(amountCents)) {
+146      document.getElementById("money-in-message").textContent = "Type the amount as a number, like 12.50.";
+147      return;
+148    }
+149    if (amountCents <= 0) {
 ```
 
 ### What to write
 
-Three `if` blocks, one after the other, in this order. Each has the same shape as your empty-name check in the add-envelope listener:
+1. **Create** a `const` called `amountParts`, set to `amountText.split(".")`. That's the amount cut at the dot.
+2. **Write** an `if` whose condition is `amountParts.length > 1 && amountParts[1].length > 2`. In words: "there is a part after the dot, **and** that part has more than 2 characters."
+3. Inside it: **set** the text of `document.getElementById("money-in-message")` to `"Use at most 2 decimal places, like 12.50."`, then `return;`.
 
-```js
-125    if (inputValue === "") {
-126      document.getElementById("envelope-message").textContent = "Type a name for the envelope.";
-127      return;
-128    }
-```
+Use `amountText` (the typed text), not `amountCents`: by the time it's cents, the extra decimals have already been rounded away.
 
-1. **Empty:** an `if` whose condition is `amountText === ""`. Inside: set the text of `document.getElementById("money-in-message")` to `"Type an amount."`, then `return;`.
-2. **Not a number:** an `if` whose condition is `Number.isNaN(amountCents)`. Inside: set the text of `money-in-message` to `"Type the amount as a number, like 12.50."`, then `return;`.
-3. **Zero or negative:** an `if` whose condition is `amountCents <= 0`. Inside: set the text of `money-in-message` to `"The amount must be more than $0."`, then `return;`.
+### Why there, and why this order
 
-`<=` means "less than or equal to", so `0` and every negative number both match.
-
-Anything that passes all three: no code needed; the listener simply goes on to the `console.log` line.
-
-### Why this order
-
-- **Empty first:** `dollarsToCents("")` gives `0`, not `NaN`. If the zero check came first, an empty box would get the wrong message, `The amount must be more than $0.`
-- **Not-a-number before zero-or-negative:** `NaN <= 0` is `false`, so `NaN` would slip past check 3. Check 2 has to catch it first.
-- **All three before the `console.log`:** each `return;` stops the listener, so a bad amount never reaches it. From step 5 on, that also means it never gets logged as a transaction.
+- **After the not-a-number check:** text like `abc.defg` should get the number message, not the decimals one. Check 2 catches it first.
+- **Before the zero-or-negative check:** `0.001` becomes `0` cents. If the zero check came first, it would say `The amount must be more than $0.`, which is confusing for someone who typed more than zero. The decimals message is the real problem.
+- **`amountParts.length > 1` comes first inside the condition:** `&&` stops as soon as its left side is `false`. With `12` (no dot), `amountParts.length > 1` is `false`, so JavaScript never looks at `amountParts[1]`, which doesn't exist. If the two sides were swapped, `12` would crash.
 
 ### Checks
 
-Reload the page and open the Console.
+Reload the page.
 
 | Type in Amount, then click `Add money` | Message under the form | Console |
 |---|---|---|
-| nothing (empty) | `Type an amount.` | nothing new |
-| `   ` (only spaces) | `Type an amount.` | nothing new |
-| `abc` | `Type the amount as a number, like 12.50.` | nothing new |
-| `12abc` | `Type the amount as a number, like 12.50.` | nothing new |
-| `0` | `The amount must be more than $0.` | nothing new |
-| `-5` | `The amount must be more than $0.` | nothing new |
-| `12.50` (Description `paycheck`) | the **old** message stays on the page. Expected: step 5 replaces it with an `Added:` message | `Amount: 1250 Description: paycheck` |
-| Look at Available | Still **$4,190.00** | |
+| `12.505` | `Use at most 2 decimal places, like 12.50.` | nothing new |
+| `0.001` | `Use at most 2 decimal places, like 12.50.` | nothing new |
+| `abc.defg` | `Type the amount as a number, like 12.50.` | nothing new |
+| `12.50` | (old message stays) | `Amount: 1250 …` |
+| `12.5` | (old message stays) | `Amount: 1250 …` |
+| `12` | (old message stays) | `Amount: 1200 …` |
+| `.5` | (old message stays) | `Amount: 50 …` |
+| empty, `abc`, `0`, `-5` | Same messages as step 4 | nothing new |
 
-**Gotcha:** if an empty box shows `The amount must be more than $0.`, the empty check isn't first, or it compares `amountCents` instead of `amountText`.
+**Gotcha:** if typing `12` (no dot) shows `Uncaught TypeError: Cannot read properties of undefined (reading 'length')` in the Console, the two sides of `&&` are swapped, or the `amountParts.length > 1` part is missing.
 
-**Gotcha:** if `abc` gets no message and the Console shows `Amount: NaN`, the condition is probably written `amountCents === NaN`. Use `Number.isNaN(amountCents)`.
+**Gotcha:** if `12.505` goes through as `Amount: 1251`, the condition uses `amountCents` instead of `amountText`, or the check is below the `console.log`.
 
-**Gotcha:** if no message shows and the Console shows `Uncaught TypeError: Cannot set properties of null (setting 'textContent')`, the id is misspelled. It must be exactly `money-in-message`.
-
-**Commit message suggestion:** `Reject empty, non-number, zero and negative Money in amounts`
+**Commit message suggestion:** `Reject Money in amounts with more than 2 decimal places`
 
 ---
 
 ## Coming up (rest of Chapter 3)
 
-- **Step 4b, decimals:** reject more than 2 decimal places (`12.505`), message: `Use at most 2 decimal places, like 12.50.`
-- **Step 5, log it:** create a `"money in"` transaction (with today's date), add it to `transactions`, rebuild the page so Available goes up
+- **Step 5, log it:** create a `"money in"` transaction (with today's date), add it to `transactions`, rebuild the page so Available goes up, and show `Added: $12.50` under the form
 - **Step 6, save** everything to `localStorage` under the key `envelope-budget`
 - **Step 7, load** it back when the page opens, so changes survive a reload
