@@ -163,3 +163,10 @@ renderEnvelopes(); //renders all the things!
 function createEnvelope(name) {
   return { id: "env-" + crypto.randomUUID(), name: name, targetCents: null };
 };
+
+function createMoneyIn(amountCents, description) {
+  const today = new Date().toLocaleDateString("en-CA");
+  return {
+    id: "t-" + crypto.randomUUID(), type: "money-in", amountCents: amountCents, description: description, date: today
+  };
+};

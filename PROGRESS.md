@@ -9,8 +9,8 @@ _Last updated: Wed Dec 16, 2026 (evening)_
 ## Where you are
 
 - **Done:** Chapter 1 (envelopes and balances show on the page) and **all of Chapter 2** (add, rename, delete envelopes; envelopes with transactions can't be deleted).
-- **Chapter 3 so far:** steps 1–4 done. The **Money in form** shows, reads both boxes, turns the amount into cents, and rejects an empty amount, text, `0` and negatives with a message under the form (good amounts show in the Console only; nothing is logged yet).
-- **Next:** Chapter 3, step 4b: **reject more than 2 decimal places** (details at the bottom).
+- **Chapter 3 so far:** steps 1–4b done. The **Money in form** shows, reads both boxes, turns the amount into cents, and rejects an empty amount, text, more than 2 decimal places, `0` and negatives with a message under the form (good amounts show in the Console only; nothing is logged yet).
+- **Next:** Chapter 3, step 5: **`createMoneyIn(amountCents, description)`**, a function that builds a money-in transaction with today's date (details at the bottom).
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
@@ -41,6 +41,10 @@ Checked by running your code on Dec 16:
 | Amount empty, or only spaces, submit | Message under the form: `Type an amount.` Nothing in the Console |
 | Amount `abc` or `12abc`, submit | `Type the amount as a number, like 12.50.` |
 | Amount `0` or `-5`, submit | `The amount must be more than $0.` |
+| Amount `12.505` or `0.001`, submit | `Use at most 2 decimal places, like 12.50.` |
+| Amount `abc.defg`, submit | `Type the amount as a number, like 12.50.` |
+| Amount `12.5`, `12`, `.5`, submit | Console: `Amount: 1250` / `1200` / `50` |
+| Look at the empty boxes | Gray hint text: `Pets`, `500.00`, `Paycheck` (your placeholders) |
 | Any of these bad amounts | The Envelopes message above the list stays empty; Available stays **$4,190.00** |
 | Amount `12.50` after a bad one | Console: `Amount: 1250 …`. The old message stays under the form (step 5 replaces it) |
 
@@ -76,16 +80,18 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 122–133 | the add-envelope submit listener | function connected to `envForm` | Runs each time the add-envelope form is submitted (button click or Enter) |
 | 124 | `inputValue` | variable (inside the add-envelope listener) | The text typed in the box, with spaces at the start and end removed |
 | 135 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
-| 136–154 | the Money in submit listener | function connected to `moneyInForm` | Runs each time the Money in form is submitted: stops the reload, reads both boxes, turns the amount into cents, rejects bad amounts, logs good ones to the Console (temporary, line 153) |
+| 136–159 | the Money in submit listener | function connected to `moneyInForm` | Runs each time the Money in form is submitted: stops the reload, reads both boxes, turns the amount into cents, rejects bad amounts, logs good ones to the Console (temporary, line 158) |
 | 138 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces removed, e.g. `"12.50"` |
 | 139 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
 | 140 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`: the amount in cents, e.g. `1250` |
 | 141–144 | empty check | `if` (inside the Money in listener) | `amountText === ""` → `Type an amount.` and stop |
 | 145–148 | not-a-number check | `if` (inside the Money in listener) | `Number.isNaN(amountCents)` → `Type the amount as a number, like 12.50.` and stop |
-| 149–152 | zero-or-negative check | `if` (inside the Money in listener) | `amountCents <= 0` → `The amount must be more than $0.` and stop |
-| 153 | `console.log(…)` | temporary line | Shows good amounts in the Console. Step 5 replaces it |
-| 156 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 158–160 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 149 | `amountParts` | variable (inside the Money in listener) | `amountText` cut at the dot: `"12.505"` → `["12", "505"]` |
+| 150–153 | decimals check | `if` (inside the Money in listener) | a part after the dot with more than 2 characters → `Use at most 2 decimal places, like 12.50.` and stop |
+| 154–157 | zero-or-negative check | `if` (inside the Money in listener) | `amountCents <= 0` → `The amount must be more than $0.` and stop |
+| 158 | `console.log(…)` | temporary line | Shows good amounts in the Console. Step 6 replaces it |
+| 161 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 163–165 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
 
 ### Page elements (`index.html`)
 
@@ -94,15 +100,15 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 11–22 | `envelopes-screen` | `<section>` | Holds everything on the Envelopes screen |
 | 12–13 | `available-amount` | `<p>` | Available, in dollars. JavaScript fills it |
 | 14–18 | `add-envelope-form` | `<form>` | The add-envelope form |
-| 16 | `envelope-name-input` | `<input>` | The box where you type a new envelope's name |
+| 16 | `envelope-name-input` | `<input placeholder="Pets">` | The box where you type a new envelope's name |
 | 19 | `envelope-message` | `<p>` | Messages like `Added: Pets`, `Deleted: Pets`, `Can't delete Food: …` |
 | 20–21 | `envelope-list` | `<ul>` | The envelope list. JavaScript fills it |
 | — | class `rename-button` | `<button>` | One Rename button inside each envelope's `<li>`. JavaScript creates them |
 | — | class `delete-button` | `<button>` | One Delete button inside each envelope's `<li>`. JavaScript creates them |
 | 23–32 | `activity-screen` | `<section>` | Holds the Money in form. Later: the whole Activity screen |
 | 24–30 | `money-in-form` | `<form>` | The Money in form |
-| 26 | `money-in-amount` | `<input inputmode="decimal">` | The Amount box. Phones show a number pad |
-| 28 | `money-in-description` | `<input>` | The Description box |
+| 26 | `money-in-amount` | `<input inputmode="decimal" placeholder="500.00">` | The Amount box. Phones show a number pad |
+| 28 | `money-in-description` | `<input placeholder="Paycheck">` | The Description box |
 | 29 | — | `<button type="submit">` | `Add money` |
 | 31 | `money-in-message` | `<p>` | Messages for the Money in form, like `Type an amount.` |
 | 33 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
@@ -113,13 +119,17 @@ None open.
 
 (Dec 16: added the `;` on line 140; changed the 3 step-4 messages to `money-in-message`; fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
 
+### Worth knowing: `placeholder` vs `value`
+
+You added `placeholder` to all 3 boxes (Dec 16). A placeholder is gray **hint** text shown only while the box is empty. It is **not** the box's `.value`: an empty box with a placeholder still gives `""`, so your empty checks still work.
+
 ### Worth knowing: code inside a listener vs. outside it
 
 Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 140) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 129) uses `createEnvelope`, which is written below it (line 158). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 129) uses `createEnvelope`, which is written below it (line 163). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
@@ -131,76 +141,88 @@ Your click listeners (lines 91 and 107) are arrow functions, `() => { }`. Your s
 
 ---
 
-## Next step (Chapter 3, step 4b): Reject more than 2 decimal places
+## Next step (Chapter 3, step 5): `createMoneyIn(amountCents, description)`
 
-An amount like `12.505` isn't a real dollar amount: cents only go to 2 decimal places. Right now `dollarsToCents("12.505")` quietly rounds it to `1251`, and `0.001` turns into `0` and gets the wrong message. This step rejects them with `Use at most 2 decimal places, like 12.50.`
+A function that builds one new `"money in"` transaction object, with today's date filled in by itself. It works like your `createEnvelope`: it only **builds** the object and gives it back; it doesn't add it anywhere. Step 6 calls it from the Money in form and adds the result to `transactions`.
 
-### New concept: `split()`
+The object must have the same shape as your sample money-in transaction on line 8:
 
-`split` cuts a piece of text into an **array** of smaller pieces, wherever a separator appears. The separator itself is removed. `amountText.split(".")` cuts the amount at the dot: position `0` is the dollars, position `1` is everything after the dot. If there's no dot, you get an array with only one item, and there **is no** position `1`.
+```js
+8   { id: "t-1", type: "money in", amountCents: 474000, description: "paycheck", date: "2026-12-08" },
+```
 
-| Code | Result | `.length` of the array |
-|---|---|---|
-| `"12.505".split(".")` | `["12", "505"]` | `2` |
-| `"12.50".split(".")` | `["12", "50"]` | `2` |
-| `"12".split(".")` | `["12"]` | `1` (no dot, no position `1`) |
-| `"12.".split(".")` | `["12", ""]` | `2` (position `1` is empty text) |
-| `"12.505".split(".")[1]` | `"505"` | |
-| `"12.505".split(".")[1].length` | `3` | (3 characters after the dot) |
+### New concept: today's date with `new Date()` and `toLocaleDateString("en-CA")`
 
-Two different `.length`s show up here. On an **array** it counts items; on **text** it counts characters.
+`new Date()` gives you a **Date object** holding the current date and time, right now, on this device. To turn it into text like `"2026-12-16"`, use its method `toLocaleDateString`, which formats it the way a given country writes dates. It's a cousin of the `toLocaleString("en-US", …)` your `formatCents` uses for dollars. `"en-CA"` (English, Canada) writes dates year-month-day, the same format as your sample dates on lines 8–10.
+
+| Code (run at 9:15 pm in Rochester, Dec 16) | Result |
+|---|---|
+| `new Date()` | `Wed Dec 16 2026 21:15:14 GMT-0500 (Eastern Standard Time)` |
+| `new Date().toLocaleDateString("en-US")` | `"12/16/2026"` (US style, wrong format for your data) |
+| `new Date().toLocaleDateString("en-CA")` | `"2026-12-16"` ✅ |
+| `new Date().toISOString().slice(0, 10)` | `"2026-12-17"` ❌ tomorrow! |
+
+That last row is a trap you'll see in lots of online examples: `toISOString` uses UTC (London time), and after 7 pm in Rochester it's already the next day in London. `toLocaleDateString` uses the phone's own time zone.
 
 ### Where
 
-File `script.js`, in the Money in listener, between the not-a-number check and the zero-or-negative check:
+File `script.js`, at the very bottom, right after `createEnvelope`:
 
 ```js
-145    if (Number.isNaN(amountCents)) {
-146      document.getElementById("money-in-message").textContent = "Type the amount as a number, like 12.50.";
-147      return;
-148    }
-149    if (amountCents <= 0) {
+163  function createEnvelope(name) {
+164    return { id: "env-" + crypto.randomUUID(), name: name, targetCents: null };
+165  };
 ```
+
+Leave an empty line after line 165, then write the new function.
 
 ### What to write
 
-1. **Create** a `const` called `amountParts`, set to `amountText.split(".")`. That's the amount cut at the dot.
-2. **Write** an `if` whose condition is `amountParts.length > 1 && amountParts[1].length > 2`. In words: "there is a part after the dot, **and** that part has more than 2 characters."
-3. Inside it: **set** the text of `document.getElementById("money-in-message")` to `"Use at most 2 decimal places, like 12.50."`, then `return;`.
+1. **Create** a function called `createMoneyIn` with two parameters, `amountCents` and `description`.
+2. Inside it, first line: **create** a `const` called `today`, set to `new Date().toLocaleDateString("en-CA")`.
+3. Next line: **return** an object with these 5 properties, in this order:
 
-Use `amountText` (the typed text), not `amountCents`: by the time it's cents, the extra decimals have already been rounded away.
+| Property | Value | Like line 8's |
+|---|---|---|
+| `id` | `"t-" + crypto.randomUUID()` | `"t-1"` (same trick as `createEnvelope`, with `"t-"` instead of `"env-"`) |
+| `type` | `"money in"` (always this exact text) | `"money in"` |
+| `amountCents` | the `amountCents` parameter | `474000` |
+| `description` | the `description` parameter | `"paycheck"` |
+| `date` | `today` | `"2026-12-08"` |
 
-### Why there, and why this order
+**Look-alike:** in `amountCents: amountCents`, the left one is the **property name** (fixed text in the object), the right one is the **parameter** (the number passed in). Same as `name: name` in `createEnvelope`.
 
-- **After the not-a-number check:** text like `abc.defg` should get the number message, not the decimals one. Check 2 catches it first.
-- **Before the zero-or-negative check:** `0.001` becomes `0` cents. If the zero check came first, it would say `The amount must be more than $0.`, which is confusing for someone who typed more than zero. The decimals message is the real problem.
-- **`amountParts.length > 1` comes first inside the condition:** `&&` stops as soon as its left side is `false`. With `12` (no dot), `amountParts.length > 1` is `false`, so JavaScript never looks at `amountParts[1]`, which doesn't exist. If the two sides were swapped, `12` would crash.
+### Why there
+
+- **Next to `createEnvelope`:** both build a new object for your data, so they sit together.
+- **At the bottom is fine:** like `createEnvelope`, it's a `function` declaration, so JavaScript knows it before any code runs (hoisting).
+- **When it runs:** for now, only when you call it from the Console. Writing it doesn't add anything to `transactions`.
+- **`today` is inside the function:** so the date is read each time a transaction is created. If you created it outside, at the top of the file, every transaction would get the date the page was opened, even if the page stayed open past midnight.
 
 ### Checks
 
-Reload the page.
+Reload the page, then in the Console:
 
-| Type in Amount, then click `Add money` | Message under the form | Console |
-|---|---|---|
-| `12.505` | `Use at most 2 decimal places, like 12.50.` | nothing new |
-| `0.001` | `Use at most 2 decimal places, like 12.50.` | nothing new |
-| `abc.defg` | `Type the amount as a number, like 12.50.` | nothing new |
-| `12.50` | (old message stays) | `Amount: 1250 …` |
-| `12.5` | (old message stays) | `Amount: 1250 …` |
-| `12` | (old message stays) | `Amount: 1200 …` |
-| `.5` | (old message stays) | `Amount: 50 …` |
-| empty, `abc`, `0`, `-5` | Same messages as step 4 | nothing new |
+| Do this | Expected |
+|---|---|
+| `createMoneyIn(1250, "paycheck")` | An object: `{id: "t-…", type: "money in", amountCents: 1250, description: "paycheck", date: "<today, e.g. 2026-12-17>"}` |
+| Look at its `date` | Today's date in year-month-day form, matching your computer's calendar. Not tomorrow, not `12/…/2026` |
+| `createMoneyIn(1250, "paycheck").id === createMoneyIn(1250, "paycheck").id` | `false` (every id is new) |
+| `transactions.length` | Still `3`: the function only builds the object |
+| Look at the page | Nothing changed. Available still **$4,190.00** |
 
-**Gotcha:** if typing `12` (no dot) shows `Uncaught TypeError: Cannot read properties of undefined (reading 'length')` in the Console, the two sides of `&&` are swapped, or the `amountParts.length > 1` part is missing.
+**Gotcha:** if `date` looks like `"12/17/2026"`, the text inside `toLocaleDateString(…)` is `"en-US"`, not `"en-CA"`.
 
-**Gotcha:** if `12.505` goes through as `Amount: 1251`, the condition uses `amountCents` instead of `amountText`, or the check is below the `console.log`.
+**Gotcha:** if `date` shows a whole sentence with the time in it, it's `new Date()` without `.toLocaleDateString("en-CA")`.
 
-**Commit message suggestion:** `Reject Money in amounts with more than 2 decimal places`
+**Gotcha:** if `createMoneyIn(…)` gives `undefined`, the `return` is missing.
+
+**Commit message suggestion:** `Add createMoneyIn to build money-in transactions`
 
 ---
 
 ## Coming up (rest of Chapter 3)
 
-- **Step 5, log it:** create a `"money in"` transaction (with today's date), add it to `transactions`, rebuild the page so Available goes up, and show `Added: $12.50` under the form
-- **Step 6, save** everything to `localStorage` under the key `envelope-budget`
-- **Step 7, load** it back when the page opens, so changes survive a reload
+- **Step 6, log it:** in the Money in listener, replace the temporary `console.log` with: add `createMoneyIn(amountCents, descriptionText)` to `transactions`, rebuild the page (Available goes up), show `Added: $12.50` under the form, and empty both boxes
+- **Step 7, save** everything to `localStorage` under the key `envelope-budget`
+- **Step 8, load** it back when the page opens, so changes survive a reload
