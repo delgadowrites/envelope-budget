@@ -9,13 +9,13 @@ _Last updated: Wed Dec 16, 2026 (evening)_
 ## Where you are
 
 - **Done:** Chapter 1 (envelopes and balances show on the page) and **all of Chapter 2** (add, rename, delete envelopes; envelopes with transactions can't be deleted).
-- **Chapter 3 so far:** steps 1–4b done. The **Money in form** shows, reads both boxes, turns the amount into cents, and rejects an empty amount, text, more than 2 decimal places, `0` and negatives with a message under the form (good amounts show in the Console only; nothing is logged yet).
-- **Next:** Chapter 3, step 5: **`createMoneyIn(amountCents, description)`**, a function that builds a money-in transaction with today's date (details at the bottom).
+- **Chapter 3 so far:** steps 1–6 done. The **Money in form works**: it rejects bad amounts with a message, and good ones become a `"money in"` transaction with today's date, Available goes up, the boxes empty, and the message says `Added: $12.50`. Nothing is saved yet: a reload goes back to the sample data.
+- **Next:** Chapter 3, step 7: **`saveData()`**, saving to `localStorage` (details at the bottom).
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
 
-Checked by running your code on Dec 16:
+Checked by running your code on Dec 17 (evening):
 
 | You do | The page does |
 |---|---|
@@ -45,6 +45,15 @@ Checked by running your code on Dec 16:
 | Amount `abc.defg`, submit | `Type the amount as a number, like 12.50.` |
 | Amount `12.5`, `12`, `.5`, submit | Console: `Amount: 1250` / `1200` / `50` |
 | Look at the empty boxes | Gray hint text: `Pets`, `500.00`, `Paycheck` (your placeholders) |
+| Console: `createMoneyIn(1250, "paycheck")` | `{id: "t-…", type: "money in", amountCents: 1250, description: "paycheck", date: "2026-12-17"}` (today, local time) |
+| Console: `getAvailable([createMoneyIn(1250, "test")])` | `1250` |
+| Console: `transactions.length` after calling `createMoneyIn` | Still `3`: it only builds the object |
+| Amount `12.50`, Description `paycheck`, click `Add money` | Available **$4,202.50**, message `Added: $12.50`, both boxes empty. `transactions[3]` is the new money-in transaction |
+| Amount `500`, `gift`, press Enter | Available **$4,702.50**, `Added: $500.00` |
+| Amount `12.5`, empty Description | Available **$4,715.00**, `Added: $12.50` |
+| A bad amount after that (`abc`) | The error message; Available and `transactions.length` don't change |
+| Envelopes after money in | Balances unchanged (money in goes to Available); Rent still deletes |
+| Reload | Back to **$4,190.00** (saving comes in step 7) |
 | Any of these bad amounts | The Envelopes message above the list stays empty; Available stays **$4,190.00** |
 | Amount `12.50` after a bad one | Console: `Amount: 1250 …`. The old message stays under the form (step 5 replaces it) |
 
@@ -80,7 +89,7 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 122–133 | the add-envelope submit listener | function connected to `envForm` | Runs each time the add-envelope form is submitted (button click or Enter) |
 | 124 | `inputValue` | variable (inside the add-envelope listener) | The text typed in the box, with spaces at the start and end removed |
 | 135 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
-| 136–159 | the Money in submit listener | function connected to `moneyInForm` | Runs each time the Money in form is submitted: stops the reload, reads both boxes, turns the amount into cents, rejects bad amounts, logs good ones to the Console (temporary, line 158) |
+| 136–163 | the Money in submit listener | function connected to `moneyInForm` | Runs each time the Money in form is submitted: stops the reload, reads both boxes, turns the amount into cents, rejects bad amounts, then logs good ones as transactions |
 | 138 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces removed, e.g. `"12.50"` |
 | 139 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
 | 140 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`: the amount in cents, e.g. `1250` |
@@ -89,9 +98,14 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 149 | `amountParts` | variable (inside the Money in listener) | `amountText` cut at the dot: `"12.505"` → `["12", "505"]` |
 | 150–153 | decimals check | `if` (inside the Money in listener) | a part after the dot with more than 2 characters → `Use at most 2 decimal places, like 12.50.` and stop |
 | 154–157 | zero-or-negative check | `if` (inside the Money in listener) | `amountCents <= 0` → `The amount must be more than $0.` and stop |
-| 158 | `console.log(…)` | temporary line | Shows good amounts in the Console. Step 6 replaces it |
-| 161 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 163–165 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 158 | `transactions.push(createMoneyIn(…))` | inside the Money in listener | Adds the new money-in transaction to the end of `transactions` |
+| 159 | `renderEnvelopes();` | inside the Money in listener | Rebuilds the page so Available shows the new money |
+| 160–161 | `.value = ""` | inside the Money in listener | Empties the Amount and Description boxes |
+| 162 | the `Added:` message | inside the Money in listener | `"Added: " + formatCents(amountCents)`, e.g. `Added: $12.50` |
+| 165 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 167–169 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 171–176 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 172 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-17"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
 
 ### Page elements (`index.html`)
 
@@ -110,14 +124,18 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 26 | `money-in-amount` | `<input inputmode="decimal" placeholder="500.00">` | The Amount box. Phones show a number pad |
 | 28 | `money-in-description` | `<input placeholder="Paycheck">` | The Description box |
 | 29 | — | `<button type="submit">` | `Add money` |
-| 31 | `money-in-message` | `<p>` | Messages for the Money in form, like `Type an amount.` |
+| 31 | `money-in-message` | `<p>` | Messages for the Money in form, like `Type an amount.` or `Added: $12.50` |
 | 33 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
 
 ## Small fixes
 
-None open.
+None open. (Dec 17: `createMoneyIn` now uses `"money in"` with a space, matching line 8 and `getAvailable`.)
 
 (Dec 16: added the `;` on line 140; changed the 3 step-4 messages to `money-in-message`; fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
+
+### Worth knowing: text must match exactly
+
+`"money in"` and `"money-in"` look alike to a person but are different text to JavaScript, so `transaction.type === "money in"` is `false` for `"money-in"`. The same goes for capitals (`"Money in"`) and extra spaces. When code compares fixed text like a `type`, copy it from an existing line (line 8) instead of retyping it.
 
 ### Worth knowing: `placeholder` vs `value`
 
@@ -129,7 +147,7 @@ Code **outside** any function runs once, top to bottom, when the page loads. Cod
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 129) uses `createEnvelope`, which is written below it (line 163). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 129) uses `createEnvelope`, which is written below it (line 167). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
@@ -141,88 +159,78 @@ Your click listeners (lines 91 and 107) are arrow functions, `() => { }`. Your s
 
 ---
 
-## Next step (Chapter 3, step 5): `createMoneyIn(amountCents, description)`
+## Next step (Chapter 3, step 7): `saveData()`
 
-A function that builds one new `"money in"` transaction object, with today's date filled in by itself. It works like your `createEnvelope`: it only **builds** the object and gives it back; it doesn't add it anywhere. Step 6 calls it from the Money in form and adds the result to `transactions`.
+A function that saves your envelopes and transactions into the browser's storage, under the key `envelope-budget`. This step only **writes** the function and tests it from the Console. Step 7b calls it after every change, and step 8 loads the data back when the page opens.
 
-The object must have the same shape as your sample money-in transaction on line 8:
+Why both arrays: Available and every balance are calculated from `transactions`, but envelope **names** (and renames, added envelopes) only live in `envelopes`. So one saved object holds both.
 
-```js
-8   { id: "t-1", type: "money in", amountCents: 474000, description: "paycheck", date: "2026-12-08" },
-```
+### New concept: `localStorage` and `JSON.stringify`
 
-### New concept: today's date with `new Date()` and `toLocaleDateString("en-CA")`
+`localStorage` is a small storage box the browser keeps for your page. It survives reloads and closing the browser. It stores **text only**, each piece under a name you choose, called a **key**.
 
-`new Date()` gives you a **Date object** holding the current date and time, right now, on this device. To turn it into text like `"2026-12-16"`, use its method `toLocaleDateString`, which formats it the way a given country writes dates. It's a cousin of the `toLocaleString("en-US", …)` your `formatCents` uses for dollars. `"en-CA"` (English, Canada) writes dates year-month-day, the same format as your sample dates on lines 8–10.
-
-| Code (run at 9:15 pm in Rochester, Dec 16) | Result |
+| Method | What it does |
 |---|---|
-| `new Date()` | `Wed Dec 16 2026 21:15:14 GMT-0500 (Eastern Standard Time)` |
-| `new Date().toLocaleDateString("en-US")` | `"12/16/2026"` (US style, wrong format for your data) |
-| `new Date().toLocaleDateString("en-CA")` | `"2026-12-16"` ✅ |
-| `new Date().toISOString().slice(0, 10)` | `"2026-12-17"` ❌ tomorrow! |
+| `localStorage.setItem(key, text)` | Saves `text` under `key`. Replaces anything already saved there |
+| `localStorage.getItem(key)` | Gives back the saved text, or `null` if nothing is saved under that key |
 
-That last row is a trap you'll see in lots of online examples: `toISOString` uses UTC (London time), and after 7 pm in Rochester it's already the next day in London. `toLocaleDateString` uses the phone's own time zone.
+Because it only stores text, an array or object has to be turned into text first. `JSON.stringify(value)` does that: it writes the whole thing out as text in a standard format called JSON. (Step 8 uses `JSON.parse` to turn it back.)
+
+| Code | Result |
+|---|---|
+| `localStorage.setItem("x", [{ a: 1 }]); localStorage.getItem("x")` | `"[object Object]"` ❌ the data is lost |
+| `JSON.stringify({ envelopes: [ … ], transactions: [ … ] })` | `'{"envelopes":[{"id":"env-rent","name":"Rent","targetCents":1000000}],"transactions":[…]}'` |
+| `localStorage.getItem("nothing-here")` | `null` |
 
 ### Where
 
-File `script.js`, at the very bottom, right after `createEnvelope`:
+File `script.js`, between the end of `hasTransactions` and the start of `renderEnvelopes`:
 
 ```js
-163  function createEnvelope(name) {
-164    return { id: "env-" + crypto.randomUUID(), name: name, targetCents: null };
-165  };
+76    return false;
+77  };
+78
+79  function renderEnvelopes() {
 ```
 
-Leave an empty line after line 165, then write the new function.
+Write it after line 78, with an empty line above and below it.
 
 ### What to write
 
-1. **Create** a function called `createMoneyIn` with two parameters, `amountCents` and `description`.
-2. Inside it, first line: **create** a `const` called `today`, set to `new Date().toLocaleDateString("en-CA")`.
-3. Next line: **return** an object with these 5 properties, in this order:
+1. **Create** a function called `saveData`, with no parameters.
+2. Inside it, **create** a `const` called `data`, set to an object with two properties: `envelopes`, set to your `envelopes` array, and `transactions`, set to your `transactions` array. (Same `name: name` look-alike as before: property name on the left, your array on the right.)
+3. Next line: **call** `localStorage.setItem` with two things: the key `"envelope-budget"` (exactly this text), and `JSON.stringify(data)`.
 
-| Property | Value | Like line 8's |
-|---|---|---|
-| `id` | `"t-" + crypto.randomUUID()` | `"t-1"` (same trick as `createEnvelope`, with `"t-"` instead of `"env-"`) |
-| `type` | `"money in"` (always this exact text) | `"money in"` |
-| `amountCents` | the `amountCents` parameter | `474000` |
-| `description` | the `description` parameter | `"paycheck"` |
-| `date` | `today` | `"2026-12-08"` |
-
-**Look-alike:** in `amountCents: amountCents`, the left one is the **property name** (fixed text in the object), the right one is the **parameter** (the number passed in). Same as `name: name` in `createEnvelope`.
+No `return` is needed: the function's job is to save, not to give anything back.
 
 ### Why there
 
-- **Next to `createEnvelope`:** both build a new object for your data, so they sit together.
-- **At the bottom is fine:** like `createEnvelope`, it's a `function` declaration, so JavaScript knows it before any code runs (hoisting).
-- **When it runs:** for now, only when you call it from the Console. Writing it doesn't add anything to `transactions`.
-- **`today` is inside the function:** so the date is read each time a transaction is created. If you created it outside, at the top of the file, every transaction would get the date the page was opened, even if the page stayed open past midnight.
+- **Above `renderEnvelopes`, with the other helper functions:** it's used by the listeners below it, like `hasTransactions` is.
+- **When it runs:** for now, only when you call it from the Console. Writing it doesn't save anything by itself.
+- **The key text must match exactly:** step 8 reads it back with `"envelope-budget"`. One letter different, and it reads a different (empty) key.
 
 ### Checks
 
-Reload the page, then in the Console:
+Reload the page, open the Console.
 
 | Do this | Expected |
 |---|---|
-| `createMoneyIn(1250, "paycheck")` | An object: `{id: "t-…", type: "money in", amountCents: 1250, description: "paycheck", date: "<today, e.g. 2026-12-17>"}` |
-| Look at its `date` | Today's date in year-month-day form, matching your computer's calendar. Not tomorrow, not `12/…/2026` |
-| `createMoneyIn(1250, "paycheck").id === createMoneyIn(1250, "paycheck").id` | `false` (every id is new) |
-| `transactions.length` | Still `3`: the function only builds the object |
-| Look at the page | Nothing changed. Available still **$4,190.00** |
+| `saveData()` | `undefined` (normal: it gives nothing back) |
+| `localStorage.getItem("envelope-budget")` | Long text that starts with `'{"envelopes":[{"id":"env-rent","name":"Rent",…'` |
+| `JSON.parse(localStorage.getItem("envelope-budget")).transactions.length` | `3` |
+| Add `12.50` with the Money in form, then `saveData()`, then the line above again | `4` |
+| DevTools → **Application** tab → Local Storage → your page | A row with Key `envelope-budget` |
+| Reload the page | Still your 3 sample envelopes and **$4,190.00**. Expected: nothing calls `saveData` on its own yet, and nothing loads the saved data until step 8 |
 
-**Gotcha:** if `date` looks like `"12/17/2026"`, the text inside `toLocaleDateString(…)` is `"en-US"`, not `"en-CA"`.
+**Gotcha:** if `getItem` gives `"[object Object]"`, `JSON.stringify(…)` is missing around `data`.
 
-**Gotcha:** if `date` shows a whole sentence with the time in it, it's `new Date()` without `.toLocaleDateString("en-CA")`.
+**Gotcha:** if `getItem` gives `null`, either `saveData()` wasn't called yet, or the key in `setItem` isn't exactly `"envelope-budget"`.
 
-**Gotcha:** if `createMoneyIn(…)` gives `undefined`, the `return` is missing.
-
-**Commit message suggestion:** `Add createMoneyIn to build money-in transactions`
+**Commit message suggestion:** `Add saveData to save envelopes and transactions to localStorage`
 
 ---
 
 ## Coming up (rest of Chapter 3)
 
-- **Step 6, log it:** in the Money in listener, replace the temporary `console.log` with: add `createMoneyIn(amountCents, descriptionText)` to `transactions`, rebuild the page (Available goes up), show `Added: $12.50` under the form, and empty both boxes
-- **Step 7, save** everything to `localStorage` under the key `envelope-budget`
-- **Step 8, load** it back when the page opens, so changes survive a reload
+- **Step 7b, save after every change:** call `saveData();` right before `renderEnvelopes();` in the Rename listener, the Delete listener, the add-envelope listener and the Money in listener
+- **Step 8, load on open:** read `envelope-budget` with `getItem` and `JSON.parse` when the page opens, and use it instead of the sample data, so changes survive a reload

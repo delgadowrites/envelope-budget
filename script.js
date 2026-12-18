@@ -155,7 +155,11 @@ moneyInForm.addEventListener("submit", function (event) {
     document.getElementById("money-in-message").textContent = "The amount must be more than $0.";
     return;
   }
-  console.log("Amount:", amountCents, "Description:", descriptionText); //temp line to be replaced
+  transactions.push(createMoneyIn(amountCents, descriptionText));
+  renderEnvelopes();
+  document.getElementById("money-in-amount").value = "";
+  document.getElementById("money-in-description").value = "";
+  document.getElementById("money-in-message").textContent = "Added: " + formatCents(amountCents);
 });
 
 renderEnvelopes(); //renders all the things!
@@ -167,6 +171,6 @@ function createEnvelope(name) {
 function createMoneyIn(amountCents, description) {
   const today = new Date().toLocaleDateString("en-CA");
   return {
-    id: "t-" + crypto.randomUUID(), type: "money-in", amountCents: amountCents, description: description, date: today
+    id: "t-" + crypto.randomUUID(), type: "money in", amountCents: amountCents, description: description, date: today
   };
 };
