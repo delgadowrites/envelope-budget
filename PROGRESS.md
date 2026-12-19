@@ -9,13 +9,13 @@ _Last updated: Wed Dec 16, 2026 (evening)_
 ## Where you are
 
 - **Done:** Chapter 1 (envelopes and balances show on the page) and **all of Chapter 2** (add, rename, delete envelopes; envelopes with transactions can't be deleted).
-- **Chapter 3 so far:** steps 1–6 done. The **Money in form works**: it rejects bad amounts with a message, and good ones become a `"money in"` transaction with today's date, Available goes up, the boxes empty, and the message says `Added: $12.50`. Nothing is saved yet: a reload goes back to the sample data.
-- **Next:** Chapter 3, step 7: **`saveData()`**, saving to `localStorage` (details at the bottom).
+- **Chapter 3 so far:** steps 1–7 done. The **Money in form works**: it rejects bad amounts with a message, and good ones become a `"money in"` transaction with today's date, Available goes up, the boxes empty, and the message says `Added: $12.50`. `saveData()` saves envelopes and transactions to `localStorage`, but nothing calls it on its own yet, and nothing loads it: a reload goes back to the sample data.
+- **Next:** Chapter 3, step 7b: **call `saveData()` after every change** (details at the bottom).
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
 
-Checked by running your code on Dec 17 (evening):
+Checked by running your code on Dec 18:
 
 | You do | The page does |
 |---|---|
@@ -53,7 +53,11 @@ Checked by running your code on Dec 17 (evening):
 | Amount `12.5`, empty Description | Available **$4,715.00**, `Added: $12.50` |
 | A bad amount after that (`abc`) | The error message; Available and `transactions.length` don't change |
 | Envelopes after money in | Balances unchanged (money in goes to Available); Rent still deletes |
-| Reload | Back to **$4,190.00** (saving comes in step 7) |
+| Reload | Back to **$4,190.00** (loading comes in step 8) |
+| Console: `saveData()` | `undefined` (it gives nothing back) |
+| Console: `localStorage.getItem("envelope-budget")` after `saveData()` | Text starting `'{"envelopes":[{"id":"env-rent","name":"Rent",…'` |
+| Add money, `saveData()` again, `JSON.parse(localStorage.getItem("envelope-budget")).transactions.length` | Goes from `3` to `4` |
+| Reload after saving | The page shows the sample data again, but the saved text is still there (`4`) |
 | Any of these bad amounts | The Envelopes message above the list stays empty; Available stays **$4,190.00** |
 | Amount `12.50` after a bad one | Console: `Amount: 1250 …`. The old message stays under the form (step 5 replaces it) |
 
@@ -72,40 +76,42 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 41–51 | `getAvailable(transactions)` | function | Money in − money moved out of Available |
 | 53–68 | `getEnvelopeBalance(targetEnvelopeId, transactions)` | function | One envelope's balance: moved in − moved out − spent |
 | 70–77 | `hasTransactions(targetEnvelopeId, transactions)` | function | `true` as soon as one transaction's `envelopeId`, `toEnvelopeId` or `fromEnvelopeId` matches; `false` if none do |
-| 79–119 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with working Rename and Delete buttons) per envelope |
-| 81 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
-| 83 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
-| 84 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
-| 85 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text, e.g. `"$550.00"` |
-| 87 | `renameButton` | variable (inside the loop) | The current envelope's Rename button, `<button class="rename-button">` |
-| 91–102 | the Rename click listener | arrow function connected to `renameButton` | Asks for a name, stops on Cancel or a blank name, otherwise changes `envelope.name` and rebuilds the page |
-| 92 | `typedName` | variable (inside the Rename listener) | What `prompt` returned: the typed text, or `null` if Cancel was clicked |
-| 96 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
-| 103 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button, `<button class="delete-button">` |
-| 107–116 | the Delete click listener | arrow function connected to `deleteButton` | Stops with `Can't delete <name>: it has transactions.` if the envelope is used; otherwise removes it, shows `Deleted: <name>`, rebuilds the page |
-| 108–111 | the protection `if` | inside the Delete listener | Calls `hasTransactions(envelope.id, transactions)`; if `true`, shows the message and `return`s |
-| 112 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes`, from `indexOf` |
-| 121 | `envForm` | variable | The add-envelope form, `<form id="add-envelope-form">` |
-| 122–133 | the add-envelope submit listener | function connected to `envForm` | Runs each time the add-envelope form is submitted (button click or Enter) |
-| 124 | `inputValue` | variable (inside the add-envelope listener) | The text typed in the box, with spaces at the start and end removed |
-| 135 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
-| 136–163 | the Money in submit listener | function connected to `moneyInForm` | Runs each time the Money in form is submitted: stops the reload, reads both boxes, turns the amount into cents, rejects bad amounts, then logs good ones as transactions |
-| 138 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces removed, e.g. `"12.50"` |
-| 139 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
-| 140 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`: the amount in cents, e.g. `1250` |
-| 141–144 | empty check | `if` (inside the Money in listener) | `amountText === ""` → `Type an amount.` and stop |
-| 145–148 | not-a-number check | `if` (inside the Money in listener) | `Number.isNaN(amountCents)` → `Type the amount as a number, like 12.50.` and stop |
-| 149 | `amountParts` | variable (inside the Money in listener) | `amountText` cut at the dot: `"12.505"` → `["12", "505"]` |
-| 150–153 | decimals check | `if` (inside the Money in listener) | a part after the dot with more than 2 characters → `Use at most 2 decimal places, like 12.50.` and stop |
-| 154–157 | zero-or-negative check | `if` (inside the Money in listener) | `amountCents <= 0` → `The amount must be more than $0.` and stop |
-| 158 | `transactions.push(createMoneyIn(…))` | inside the Money in listener | Adds the new money-in transaction to the end of `transactions` |
-| 159 | `renderEnvelopes();` | inside the Money in listener | Rebuilds the page so Available shows the new money |
-| 160–161 | `.value = ""` | inside the Money in listener | Empties the Amount and Description boxes |
-| 162 | the `Added:` message | inside the Money in listener | `"Added: " + formatCents(amountCents)`, e.g. `Added: $12.50` |
-| 165 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 167–169 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
-| 171–176 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
-| 172 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-17"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
+| 79–82 | `saveData()` | function | Saves `{ envelopes, transactions }` as JSON text in `localStorage` under the key `"envelope-budget"` |
+| 80 | `data` | variable (inside `saveData`) | The object being saved: `{ envelopes: envelopes, transactions: transactions }` |
+| 84–124 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with working Rename and Delete buttons) per envelope |
+| 86 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
+| 88 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
+| 89 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
+| 90 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text, e.g. `"$550.00"` |
+| 92 | `renameButton` | variable (inside the loop) | The current envelope's Rename button, `<button class="rename-button">` |
+| 96–107 | the Rename click listener | arrow function connected to `renameButton` | Asks for a name, stops on Cancel or a blank name, otherwise changes `envelope.name` (line 105) and rebuilds the page (line 106) |
+| 97 | `typedName` | variable (inside the Rename listener) | What `prompt` returned: the typed text, or `null` if Cancel was clicked |
+| 101 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
+| 108 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button, `<button class="delete-button">` |
+| 112–121 | the Delete click listener | arrow function connected to `deleteButton` | Stops with `Can't delete <name>: it has transactions.` if the envelope is used; otherwise removes it (line 118), shows `Deleted: <name>`, rebuilds the page (line 120) |
+| 113–116 | the protection `if` | inside the Delete listener | Calls `hasTransactions(envelope.id, transactions)`; if `true`, shows the message and `return`s |
+| 117 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes`, from `indexOf` |
+| 126 | `envForm` | variable | The add-envelope form, `<form id="add-envelope-form">` |
+| 127–138 | the add-envelope submit listener | function connected to `envForm` | Empty-name check, then adds the envelope (line 134), rebuilds the page (line 135), empties the box, shows `Added: <name>` |
+| 129 | `inputValue` | variable (inside the add-envelope listener) | The text typed in the box, with spaces at the start and end removed |
+| 140 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
+| 141–168 | the Money in submit listener | function connected to `moneyInForm` | Stops the reload, reads both boxes, turns the amount into cents, rejects bad amounts, then logs good ones as transactions |
+| 143 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces removed, e.g. `"12.50"` |
+| 144 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
+| 145 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`: the amount in cents, e.g. `1250` |
+| 146–149 | empty check | `if` (inside the Money in listener) | `amountText === ""` → `Type an amount.` and stop |
+| 150–153 | not-a-number check | `if` (inside the Money in listener) | `Number.isNaN(amountCents)` → `Type the amount as a number, like 12.50.` and stop |
+| 154 | `amountParts` | variable (inside the Money in listener) | `amountText` cut at the dot: `"12.505"` → `["12", "505"]` |
+| 155–158 | decimals check | `if` (inside the Money in listener) | a part after the dot with more than 2 characters → `Use at most 2 decimal places, like 12.50.` and stop |
+| 159–162 | zero-or-negative check | `if` (inside the Money in listener) | `amountCents <= 0` → `The amount must be more than $0.` and stop |
+| 163 | `transactions.push(createMoneyIn(…))` | inside the Money in listener | Adds the new money-in transaction to the end of `transactions` |
+| 164 | `renderEnvelopes();` | inside the Money in listener | Rebuilds the page so Available shows the new money |
+| 165–166 | `.value = ""` | inside the Money in listener | Empties the Amount and Description boxes |
+| 167 | the `Added:` message | inside the Money in listener | `"Added: " + formatCents(amountCents)`, e.g. `Added: $12.50` |
+| 170 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 172–174 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 176–181 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 177 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-17"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
 
 ### Page elements (`index.html`)
 
@@ -143,94 +149,85 @@ You added `placeholder` to all 3 boxes (Dec 16). A placeholder is gray **hint** 
 
 ### Worth knowing: code inside a listener vs. outside it
 
-Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 140) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
+Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 145) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 129) uses `createEnvelope`, which is written below it (line 167). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 134) uses `createEnvelope`, which is written below it (line 172). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
-Your click listeners (lines 91 and 107) are arrow functions, `() => { }`. Your submit listeners (lines 122 and 136) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
+Your click listeners (lines 96 and 112) are arrow functions, `() => { }`. Your submit listeners (lines 127 and 141) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
 
-### Worth knowing: why `envelope.name` still works after `splice` (line 114)
+### Worth knowing: why `envelope.name` still works after `splice` (line 119)
 
-`splice` on line 113 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 114 can still read its name.
+`splice` on line 118 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 119 can still read its name.
 
 ---
 
-## Next step (Chapter 3, step 7): `saveData()`
+## Next step (Chapter 3, step 7b): Call `saveData()` after every change
 
-A function that saves your envelopes and transactions into the browser's storage, under the key `envelope-budget`. This step only **writes** the function and tests it from the Console. Step 7b calls it after every change, and step 8 loads the data back when the page opens.
+`saveData()` works, but only when you call it from the Console. This step calls it in the 4 places where your data changes: Rename, Delete, Add envelope, and Add money. After this, every change is saved the moment it happens. (Step 8 then loads it when the page opens.)
 
-Why both arrays: Available and every balance are calculated from `transactions`, but envelope **names** (and renames, added envelopes) only live in `envelopes`. So one saved object holds both.
+### No new concept in this step
 
-### New concept: `localStorage` and `JSON.stringify`
-
-`localStorage` is a small storage box the browser keeps for your page. It survives reloads and closing the browser. It stores **text only**, each piece under a name you choose, called a **key**.
-
-| Method | What it does |
-|---|---|
-| `localStorage.setItem(key, text)` | Saves `text` under `key`. Replaces anything already saved there |
-| `localStorage.getItem(key)` | Gives back the saved text, or `null` if nothing is saved under that key |
-
-Because it only stores text, an array or object has to be turned into text first. `JSON.stringify(value)` does that: it writes the whole thing out as text in a standard format called JSON. (Step 8 uses `JSON.parse` to turn it back.)
-
-| Code | Result |
-|---|---|
-| `localStorage.setItem("x", [{ a: 1 }]); localStorage.getItem("x")` | `"[object Object]"` ❌ the data is lost |
-| `JSON.stringify({ envelopes: [ … ], transactions: [ … ] })` | `'{"envelopes":[{"id":"env-rent","name":"Rent","targetCents":1000000}],"transactions":[…]}'` |
-| `localStorage.getItem("nothing-here")` | `null` |
+It's the same one-line function call, `saveData();`, added in 4 places.
 
 ### Where
 
-File `script.js`, between the end of `hasTransactions` and the start of `renderEnvelopes`:
+File `script.js`. Each place is the `renderEnvelopes();` line inside a listener. Add `saveData();` on a new line **right above** each one:
 
-```js
-76    return false;
-77  };
-78
-79  function renderEnvelopes() {
-```
+| # | Listener | The line to add above | What changed just before it |
+|---|---|---|---|
+| 1 | Money in | `164    renderEnvelopes();` | line 163: `transactions.push(createMoneyIn(amountCents, descriptionText));` |
+| 2 | Add envelope | `135    renderEnvelopes();` | line 134: `envelopes.push(createEnvelope(inputValue));` |
+| 3 | Delete | `120        renderEnvelopes();` | line 118: `envelopes.splice(index, 1);` |
+| 4 | Rename | `106        renderEnvelopes();` | line 105: `envelope.name = cleanName;` |
 
-Write it after line 78, with an empty line above and below it.
+**Work from the bottom up, in this table's order (164, then 135, 120, 106).** Each new line pushes everything below it down by 1. Starting at the bottom means the line numbers above haven't moved yet, so this table stays right until you're done.
+
+Don't add `renderEnvelopes();` on line 170: that's the one that runs once when the page opens, not inside a listener. Nothing changed there, so there's nothing to save.
 
 ### What to write
 
-1. **Create** a function called `saveData`, with no parameters.
-2. Inside it, **create** a `const` called `data`, set to an object with two properties: `envelopes`, set to your `envelopes` array, and `transactions`, set to your `transactions` array. (Same `name: name` look-alike as before: property name on the left, your array on the right.)
-3. Next line: **call** `localStorage.setItem` with two things: the key `"envelope-budget"` (exactly this text), and `JSON.stringify(data)`.
-
-No `return` is needed: the function's job is to save, not to give anything back.
+In each of the 4 places: **call** `saveData();` on its own line, directly above that `renderEnvelopes();`, with the same indentation.
 
 ### Why there
 
-- **Above `renderEnvelopes`, with the other helper functions:** it's used by the listeners below it, like `hasTransactions` is.
-- **When it runs:** for now, only when you call it from the Console. Writing it doesn't save anything by itself.
-- **The key text must match exactly:** step 8 reads it back with `"envelope-budget"`. One letter different, and it reads a different (empty) key.
+- **Right after the change, before rebuilding the page:** the data is saved as soon as it changes. If something in `renderEnvelopes` ever breaks, your data is already safe.
+- **Only after a real change:** each place is after its `return;` checks. A blocked delete, a Cancel in Rename, or a bad amount stops the listener earlier, so nothing gets saved because nothing changed.
+- **Not inside `renderEnvelopes` itself:** `renderEnvelopes` only **draws** the page. It also runs on page load (line 170), when nothing has changed. Keeping "save" and "draw" apart makes each function do one job.
 
 ### Checks
 
-Reload the page, open the Console.
+Reload the page and open the Console. First clear the old save from step 7, so you start fresh:
 
-| Do this | Expected |
-|---|---|
-| `saveData()` | `undefined` (normal: it gives nothing back) |
-| `localStorage.getItem("envelope-budget")` | Long text that starts with `'{"envelopes":[{"id":"env-rent","name":"Rent",…'` |
-| `JSON.parse(localStorage.getItem("envelope-budget")).transactions.length` | `3` |
-| Add `12.50` with the Money in form, then `saveData()`, then the line above again | `4` |
-| DevTools → **Application** tab → Local Storage → your page | A row with Key `envelope-budget` |
-| Reload the page | Still your 3 sample envelopes and **$4,190.00**. Expected: nothing calls `saveData` on its own yet, and nothing loads the saved data until step 8 |
+```js
+localStorage.removeItem("envelope-budget")
+```
 
-**Gotcha:** if `getItem` gives `"[object Object]"`, `JSON.stringify(…)` is missing around `data`.
+Then, after each action, run the Console line in the last column. (Tip: press ↑ in the Console to bring back the line you ran before.)
 
-**Gotcha:** if `getItem` gives `null`, either `saveData()` wasn't called yet, or the key in `setItem` isn't exactly `"envelope-budget"`.
+| Do this on the page | Console line | Expected |
+|---|---|---|
+| Add envelope `Pets` | `JSON.parse(localStorage.getItem("envelope-budget")).envelopes.length` | `4` |
+| Rename Rent to `Housing` | `JSON.parse(localStorage.getItem("envelope-budget")).envelopes[0].name` | `"Housing"` |
+| Delete Pets | `JSON.parse(localStorage.getItem("envelope-budget")).envelopes.length` | `3` |
+| Delete Food (blocked) | same line | still `3` |
+| Add money `12.50`, `paycheck` | `JSON.parse(localStorage.getItem("envelope-budget")).transactions.length` | `4` |
+| Add money `abc` (rejected) | same line | still `4` |
+| Reload the page | `JSON.parse(localStorage.getItem("envelope-budget")).envelopes[0].name` | Still `"Housing"` in the save, **but the page shows `Rent` and $4,190.00 again**. Expected: step 8 makes the page use the save |
 
-**Commit message suggestion:** `Add saveData to save envelopes and transactions to localStorage`
+**Gotcha:** if one row still shows the old number, that listener's `saveData();` is missing, or it landed in the wrong listener. Check the row's listener in the **Where** table.
+
+**Gotcha:** if a click shows `Uncaught ReferenceError: saveData is not defined`, the name is spelled differently (capital letters count: `saveData`, not `savedata` or `SaveData`).
+
+**Gotcha:** if the first Console line gives `Uncaught TypeError: Cannot read properties of null`, nothing has been saved yet: the action you did didn't reach `saveData();`.
+
+**Commit message suggestion:** `Save after every change`
 
 ---
 
 ## Coming up (rest of Chapter 3)
 
-- **Step 7b, save after every change:** call `saveData();` right before `renderEnvelopes();` in the Rename listener, the Delete listener, the add-envelope listener and the Money in listener
-- **Step 8, load on open:** read `envelope-budget` with `getItem` and `JSON.parse` when the page opens, and use it instead of the sample data, so changes survive a reload
+- **Step 8, load on open:** read `envelope-budget` with `getItem` and `JSON.parse` when the page opens, and use it instead of the sample data, so changes survive a reload. This ends Chapter 3.

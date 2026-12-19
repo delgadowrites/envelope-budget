@@ -76,7 +76,7 @@ function hasTransactions(targetEnvelopeId, transactions) {
   return false;
 };
 
-function saveData() {
+function saveData() { //save data locally
   const data = { envelopes: envelopes, transactions: transactions };
   localStorage.setItem("envelope-budget", JSON.stringify(data));
 };
@@ -103,6 +103,7 @@ function renderEnvelopes() {
         return;
       }
       envelope.name = cleanName;
+      saveData();
       renderEnvelopes();
     });
     const deleteButton = document.createElement("button");
@@ -117,6 +118,7 @@ function renderEnvelopes() {
       const index = envelopes.indexOf(envelope);
       envelopes.splice(index, 1);
       document.getElementById("envelope-message").textContent = "Deleted: " + envelope.name;
+      saveData();
       renderEnvelopes();
     });
     list.append(item);
@@ -132,6 +134,7 @@ envForm.addEventListener("submit", function (event) {
     return;
   }
   envelopes.push(createEnvelope(inputValue));
+  saveData();
   renderEnvelopes();
   document.getElementById("envelope-name-input").value = "";
   document.getElementById("envelope-message").textContent = "Added: " + inputValue;
@@ -161,6 +164,7 @@ moneyInForm.addEventListener("submit", function (event) {
     return;
   }
   transactions.push(createMoneyIn(amountCents, descriptionText));
+  saveData();
   renderEnvelopes();
   document.getElementById("money-in-amount").value = "";
   document.getElementById("money-in-description").value = "";
