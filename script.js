@@ -76,6 +76,11 @@ function hasTransactions(targetEnvelopeId, transactions) {
   return false;
 };
 
+function saveData() {
+  const data = { envelopes: envelopes, transactions: transactions };
+  localStorage.setItem("envelope-budget", JSON.stringify(data));
+};
+
 function renderEnvelopes() {
   document.getElementById("available-amount").textContent = formatCents(getAvailable(transactions));
   const list = document.getElementById("envelope-list");
