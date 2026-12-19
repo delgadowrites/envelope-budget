@@ -1,14 +1,6 @@
-let envelopes = [
-  { id: "env-rent", name: "Rent", targetCents: 1000000 },
-  { id: "env-food", name: "Food", targetCents: 120000 },
-  { id: "env-travel", name: "Travel", targetCents: 40000 },
-];
+let envelopes = [];
 
-let transactions = [
-  { id: "t-1", type: "money in", amountCents: 474000, description: "paycheck", date: "2026-12-08" },
-  { id: "t-2", type: "move", amountCents: 55000, description: "transfer", date: "2026-12-06", fromEnvelopeId: null, toEnvelopeId: "env-travel" },
-  { id: "t-3", type: "purchase", amountCents: 64000, description: "groceries", date: "2026-12-06", envelopeId: "env-food" }
-];
+let transactions = [];
 
 function formatCents(cents) {
   const formattedCents = (cents / 100).toLocaleString("en-US",

@@ -9,8 +9,8 @@ _Last updated: Sat Dec 19, 2026_
 ## Where you are
 
 - **Done:** Chapter 1 (envelopes and balances show on the page) and **all of Chapter 2** (add, rename, delete envelopes; envelopes with transactions can't be deleted).
-- **Chapter 3 so far:** steps 1–7b done. The **Money in form works** (bad amounts get a message; good ones become a `"money in"` transaction with today's date and Available goes up). **Every change is saved** to `localStorage` the moment it happens (rename, delete, add envelope, add money). Nothing loads the save yet: a reload still shows the sample data.
-- **Next:** Chapter 3, step 8: **load the saved data when the page opens** (details at the bottom).
+- **Chapter 3 so far:** steps 1–8 done. The **Money in form works**, **every change is saved** to `localStorage`, and the save is **loaded when the page opens**, so changes survive a reload. The page still starts from sample data when nothing is saved.
+- **Next:** Chapter 3, step 9 (the last one): **start with your own data** (details at the bottom).
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
@@ -62,6 +62,11 @@ Checked by running your code on Dec 19:
 | Rename Rent to `Housing` / Cancel a rename | Saved as `Housing` / nothing changes |
 | Delete Pets / Delete Food (blocked) | Save has 3 envelopes / still 3 |
 | Add money `12.50` / `abc` (rejected) | Save has 4 transactions / still 4 |
+| Nothing saved, reload | Sample data, **$4,190.00**, no errors |
+| Add money `12.50`, reload | Still **$4,202.50** after the reload; `transactions.length` is `4` |
+| Rename / add / delete an envelope, reload | The change is still there |
+| Delete Food after a reload | Still blocked (loaded transactions are used) |
+| `localStorage.removeItem("envelope-budget")`, reload | Back to the sample data |
 | Any of these bad amounts | The Envelopes message above the list stays empty; Available stays **$4,190.00** |
 | Amount `12.50` after a bad one | Console: `Amount: 1250 …`. The old message stays under the form (step 5 replaces it) |
 
@@ -71,8 +76,8 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 
 | Lines | Name | What it is | What it does |
 |---|---|---|---|
-| 1–5 | `envelopes` | array of envelope objects | Your sample envelopes. Each has `id`, `name`, `targetCents` |
-| 7–11 | `transactions` | array of transaction objects | Your sample money in, moves and purchases |
+| 1–5 | `envelopes` | `let` array of envelope objects | Your sample envelopes. Each has `id`, `name`, `targetCents`. Replaced by the save when one exists |
+| 7–11 | `transactions` | `let` array of transaction objects | Your sample money in, moves and purchases. Replaced by the save when one exists |
 | 13–17 | `formatCents(cents)` | function | Turns cents into dollar text: `1250` → `"$12.50"` |
 | 19–21 | `dollarsToCents(dollarsText)` | function | The opposite: dollar text into whole cents, `"12.50"` → `1250`. Text that isn't a number gives `NaN`; empty text gives `0` |
 | 23–29 | `getTotalCents(transactions)` | function (practice) | Adds up every `amountCents`. The app doesn't use it |
@@ -82,41 +87,45 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 | 70–77 | `hasTransactions(targetEnvelopeId, transactions)` | function | `true` as soon as one transaction's `envelopeId`, `toEnvelopeId` or `fromEnvelopeId` matches; `false` if none do |
 | 79–82 | `saveData()` | function | Saves `{ envelopes, transactions }` as JSON text in `localStorage` under the key `"envelope-budget"` |
 | 80 | `data` | variable (inside `saveData`) | The object being saved: `{ envelopes: envelopes, transactions: transactions }` |
-| 84–126 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with working Rename and Delete buttons) per envelope |
-| 86 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
-| 88 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
-| 89 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
-| 90 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text, e.g. `"$550.00"` |
-| 92 | `renameButton` | variable (inside the loop) | The current envelope's Rename button, `<button class="rename-button">` |
-| 96–108 | the Rename click listener | arrow function connected to `renameButton` | Asks for a name, stops on Cancel or a blank name, otherwise changes `envelope.name` (line 105), saves (line 106) and rebuilds the page (line 107) |
-| 97 | `typedName` | variable (inside the Rename listener) | What `prompt` returned: the typed text, or `null` if Cancel was clicked |
-| 101 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
-| 109 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button, `<button class="delete-button">` |
-| 113–123 | the Delete click listener | arrow function connected to `deleteButton` | Stops with `Can't delete <name>: it has transactions.` if the envelope is used; otherwise removes it (line 119), shows `Deleted: <name>`, saves (line 121), rebuilds the page (line 122) |
-| 114–117 | the protection `if` | inside the Delete listener | Calls `hasTransactions(envelope.id, transactions)`; if `true`, shows the message and `return`s |
-| 118 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes`, from `indexOf` |
-| 128 | `envForm` | variable | The add-envelope form, `<form id="add-envelope-form">` |
-| 129–141 | the add-envelope submit listener | function connected to `envForm` | Empty-name check, then adds the envelope (line 136), saves (line 137), rebuilds the page (line 138), empties the box, shows `Added: <name>` |
-| 131 | `inputValue` | variable (inside the add-envelope listener) | The text typed in the box, with spaces at the start and end removed |
-| 143 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
-| 144–172 | the Money in submit listener | function connected to `moneyInForm` | Stops the reload, reads both boxes, turns the amount into cents, rejects bad amounts, then logs good ones as transactions |
-| 146 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces removed, e.g. `"12.50"` |
-| 147 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
-| 148 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`: the amount in cents, e.g. `1250` |
-| 149–152 | empty check | `if` (inside the Money in listener) | `amountText === ""` → `Type an amount.` and stop |
-| 153–156 | not-a-number check | `if` (inside the Money in listener) | `Number.isNaN(amountCents)` → `Type the amount as a number, like 12.50.` and stop |
-| 157 | `amountParts` | variable (inside the Money in listener) | `amountText` cut at the dot: `"12.505"` → `["12", "505"]` |
-| 158–161 | decimals check | `if` (inside the Money in listener) | a part after the dot with more than 2 characters → `Use at most 2 decimal places, like 12.50.` and stop |
-| 162–165 | zero-or-negative check | `if` (inside the Money in listener) | `amountCents <= 0` → `The amount must be more than $0.` and stop |
-| 166 | `transactions.push(createMoneyIn(…))` | inside the Money in listener | Adds the new money-in transaction to the end of `transactions` |
-| 167 | `saveData();` | inside the Money in listener | Saves right after the new transaction is added |
-| 168 | `renderEnvelopes();` | inside the Money in listener | Rebuilds the page so Available shows the new money |
-| 169–170 | `.value = ""` | inside the Money in listener | Empties the Amount and Description boxes |
-| 171 | the `Added:` message | inside the Money in listener | `"Added: " + formatCents(amountCents)`, e.g. `Added: $12.50` |
-| 174 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 176–178 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
-| 180–185 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
-| 181 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-17"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
+| 84–92 | `loadData()` | function | Reads `"envelope-budget"`; if nothing is saved, stops; otherwise turns the text back into data with `JSON.parse` and replaces `envelopes` and `transactions` |
+| 85 | `savedText` | variable (inside `loadData`) | The saved text, or `null` if nothing is saved |
+| 89 | `saved` | variable (inside `loadData`) | The parsed object: `{ envelopes: […], transactions: […] }` |
+| 94–136 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with working Rename and Delete buttons) per envelope |
+| 96 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
+| 98 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
+| 99 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
+| 100 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text, e.g. `"$550.00"` |
+| 102 | `renameButton` | variable (inside the loop) | The current envelope's Rename button, `<button class="rename-button">` |
+| 106–118 | the Rename click listener | arrow function connected to `renameButton` | Asks for a name, stops on Cancel or a blank name, otherwise changes `envelope.name` (line 115), saves (line 116) and rebuilds the page (line 117) |
+| 107 | `typedName` | variable (inside the Rename listener) | What `prompt` returned: the typed text, or `null` if Cancel was clicked |
+| 111 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
+| 119 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button, `<button class="delete-button">` |
+| 123–133 | the Delete click listener | arrow function connected to `deleteButton` | Stops with `Can't delete <name>: it has transactions.` if the envelope is used; otherwise removes it (line 129), shows `Deleted: <name>`, saves (line 131), rebuilds the page (line 132) |
+| 124–127 | the protection `if` | inside the Delete listener | Calls `hasTransactions(envelope.id, transactions)`; if `true`, shows the message and `return`s |
+| 128 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes`, from `indexOf` |
+| 138 | `envForm` | variable | The add-envelope form, `<form id="add-envelope-form">` |
+| 139–151 | the add-envelope submit listener | function connected to `envForm` | Empty-name check, then adds the envelope (line 146), saves (line 147), rebuilds the page (line 148), empties the box, shows `Added: <name>` |
+| 141 | `inputValue` | variable (inside the add-envelope listener) | The text typed in the box, with spaces at the start and end removed |
+| 153 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
+| 154–182 | the Money in submit listener | function connected to `moneyInForm` | Stops the reload, reads both boxes, turns the amount into cents, rejects bad amounts, then logs good ones as transactions |
+| 156 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces removed, e.g. `"12.50"` |
+| 157 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
+| 158 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`: the amount in cents, e.g. `1250` |
+| 159–162 | empty check | `if` (inside the Money in listener) | `amountText === ""` → `Type an amount.` and stop |
+| 163–166 | not-a-number check | `if` (inside the Money in listener) | `Number.isNaN(amountCents)` → `Type the amount as a number, like 12.50.` and stop |
+| 167 | `amountParts` | variable (inside the Money in listener) | `amountText` cut at the dot: `"12.505"` → `["12", "505"]` |
+| 168–171 | decimals check | `if` (inside the Money in listener) | a part after the dot with more than 2 characters → `Use at most 2 decimal places, like 12.50.` and stop |
+| 172–175 | zero-or-negative check | `if` (inside the Money in listener) | `amountCents <= 0` → `The amount must be more than $0.` and stop |
+| 176 | `transactions.push(createMoneyIn(…))` | inside the Money in listener | Adds the new money-in transaction to the end of `transactions` |
+| 177 | `saveData();` | inside the Money in listener | Saves right after the new transaction is added |
+| 178 | `renderEnvelopes();` | inside the Money in listener | Rebuilds the page so Available shows the new money |
+| 179–180 | `.value = ""` | inside the Money in listener | Empties the Amount and Description boxes |
+| 181 | the `Added:` message | inside the Money in listener | `"Added: " + formatCents(amountCents)`, e.g. `Added: $12.50` |
+| 184 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
+| 185 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 187–189 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 191–196 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 192 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-17"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
 
 ### Page elements (`index.html`)
 
@@ -140,7 +149,7 @@ New envelopes, renames and deletes are undone when you reload the page. That's e
 
 ## Small fixes
 
-None open. (Dec 17: `createMoneyIn` now uses `"money in"` with a space, matching line 8 and `getAvailable`.)
+- **Optional, looks only:** line 88 is `};`. The `;` after an `if` block's `}` isn't needed (it's harmless). Your other `if` blocks end with just `}`.
 
 (Dec 16: added the `;` on line 140; changed the 3 step-4 messages to `money-in-message`; fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
 
@@ -158,120 +167,93 @@ You added `placeholder` to all 3 boxes (Dec 16). A placeholder is gray **hint** 
 
 ### Worth knowing: code inside a listener vs. outside it
 
-Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 148) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
+Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 158) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 136) uses `createEnvelope`, which is written below it (line 176). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 146) uses `createEnvelope`, which is written below it (line 187). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
-Your click listeners (lines 96 and 113) are arrow functions, `() => { }`. Your submit listeners (lines 129 and 144) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
+Your click listeners (lines 106 and 123) are arrow functions, `() => { }`. Your submit listeners (lines 139 and 154) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
 
-### Worth knowing: why `envelope.name` still works after `splice` (line 120)
+### Worth knowing: why `envelope.name` still works after `splice` (line 130)
 
-`splice` on line 119 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 120 can still read its name.
+`splice` on line 129 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 130 can still read its name.
 
 ---
 
-## Next step (Chapter 3, step 8): Load the saved data when the page opens
+## Next step (Chapter 3, step 9, the last one): Start with your own data
 
-Every change is now saved, but the page still starts from the sample data on lines 1–11, so a reload hides your changes. This step reads the save when the page opens and uses it instead of the sample data. After this, **changes survive a reload**. If nothing is saved yet (a first visit, or a new phone), the page keeps using the sample data.
+Your app now saves and loads, so it's ready for real money. This step removes the sample envelopes and transactions, so a first visit (yours, or your sister's phone) starts **blank**: Available $0.00 and no envelopes. Then you wipe your test save and enter your real starting point. This finishes Chapter 3.
 
-### New concept: `JSON.parse()`, the reverse of `JSON.stringify()`
+### No new concept in this step
 
-`saveData` turned your arrays into text with `JSON.stringify`. `JSON.parse(text)` turns that text back into real arrays and objects you can use, so `.envelopes`, `.length` and `[0].name` work again.
+An empty array is `[]`, the same brackets as your sample data with nothing inside.
 
-| Code | Result |
-|---|---|
-| `localStorage.getItem("envelope-budget")` | text: `'{"envelopes":[…],"transactions":[…]}'` (you can't use `.envelopes` on text) |
-| `JSON.parse(localStorage.getItem("envelope-budget"))` | a real object: `{ envelopes: [ … ], transactions: [ … ] }` |
-| `JSON.parse(localStorage.getItem("envelope-budget")).envelopes[0].name` | `"Housing"` (or whatever you renamed it to) |
-| `localStorage.getItem("nothing-saved")` | `null`, so you check for `null` **before** parsing |
+### Where
 
-### Part 1: Change `const` to `let` on lines 1 and 7
+File `script.js`, lines 1–11, your sample data:
 
 ```js
-1   const envelopes = [
-7   const transactions = [
+1   let envelopes = [
+2     { id: "env-rent", name: "Rent", targetCents: 1000000 },
+3     { id: "env-food", name: "Food", targetCents: 120000 },
+4     { id: "env-travel", name: "Travel", targetCents: 40000 },
+5   ];
+6
+7   let transactions = [
+8     { id: "t-1", type: "money in", amountCents: 474000, description: "paycheck", date: "2026-12-08" },
+9     { id: "t-2", type: "move", amountCents: 55000, description: "transfer", date: "2026-12-06", fromEnvelopeId: null, toEnvelopeId: "env-travel" },
+10    { id: "t-3", type: "purchase", amountCents: 64000, description: "groceries", date: "2026-12-06", envelopeId: "env-food" }
+11  ];
 ```
 
-`const` means the variable can **never be set to a new value**. `loadData` has to replace the whole array with the loaded one, so these two need `let` instead.
+### What to write
 
-**Change** `const` to `let` on line 1 and on line 7. Nothing else on those lines changes.
+1. **Replace** lines 1–5 with one line: `envelopes` created with `let`, set to an empty array, `[]`.
+2. **Replace** lines 7–11 with one line: `transactions` created the same way, set to `[]`.
+3. Keep the empty line between them (old line 6). Everything else in the file stays the same; it just moves up 8 lines.
 
-`const` vs `let`: both create a variable. With `const`, writing `envelopes = …` later gives `Uncaught TypeError: Assignment to constant variable.` With `let`, it works. (`envelopes.push(…)` and `envelopes.splice(…)` already worked with `const`, because they change what's **inside** the array, not which array the variable holds.)
+The sample data isn't lost: it's in your Git history (your earlier commits), and lines 8–10 show the shape each transaction type will have when Chapters 4 and 5 create them.
 
-### Part 2: Write `loadData()`
+### Then: wipe the test save
 
-**Where:** right below `saveData`, between these lines:
+Save the file, then in the Console run (one last time):
 
 ```js
-79   function saveData() {
-80     const data = { envelopes: envelopes, transactions: transactions };
-81     localStorage.setItem("envelope-budget", JSON.stringify(data));
-82   };
-83
-84   function renderEnvelopes() {
+localStorage.removeItem("envelope-budget")
 ```
 
-Write it after line 83, with an empty line above and below it.
+and reload. Your test save still has `Housing`, `Food`, `Travel`, and `loadData` uses a save before the empty arrays, so without this you'd keep seeing your test data.
 
-**What to write:**
-
-1. **Create** a function called `loadData`, with no parameters.
-2. Inside it, **create** a `const` called `savedText`, set to `localStorage.getItem("envelope-budget")`.
-3. **Write** an `if` whose condition is `savedText === null`. Inside: `return;`. Like your Cancel check in Rename (line 98): nothing saved means nothing to do, and the sample data stays.
-4. **Create** a `const` called `saved`, set to `JSON.parse(savedText)`.
-5. **Set** `envelopes` to `saved.envelopes`.
-6. **Set** `transactions` to `saved.transactions`.
-
-**Look-alike:** steps 5 and 6 have **no** `let` or `const` in front. `envelopes = saved.envelopes;` changes your existing variable from line 1. `let envelopes = saved.envelopes;` would create a brand-new variable that only exists inside `loadData`, and the page would never see it.
-
-### Part 3: Call `loadData()` before the first render
-
-**Where:**
-
-```js
-174   renderEnvelopes(); //renders all the things!
-```
-
-**What to write:** on a new line **right above** line 174, **call** `loadData();`.
+**⚠️ From now on, `removeItem` deletes your real data.** Don't run it again unless you mean to wipe everything. (Chapter 7 adds Export / Import, so you'll have a backup file.)
 
 ### Why this order
 
-- **`loadData()` before `renderEnvelopes()` on line 174:** the page is drawn once when it opens. If it's drawn first, it shows the sample data, and the loaded data only appears after your next change.
-- **The `null` check before `JSON.parse`:** with nothing saved, `JSON.parse(null)` gives `null`, and `null.envelopes` crashes with `Uncaught TypeError: Cannot read properties of null (reading 'envelopes')`. That would happen on your sister's phone the first time she opens the app.
-- **Why `saveData` doesn't need changing:** it reads `envelopes` and `transactions` each time it runs, so after loading it saves the loaded arrays.
+- **Empty arrays still matter even though the save wins:** `loadData` only replaces them when a save exists. On a first visit there's no save, so the empty arrays are what the page shows. Before this step, a first visit would have started with fake money.
+- **`let`, not `const`:** `loadData` still needs to replace them (step 8).
 
 ### Checks
 
-Start fresh: in the Console, run `localStorage.removeItem("envelope-budget")`, then reload.
-
 | Do this | Expected |
 |---|---|
-| Reload with nothing saved | Sample data: `Rent $0.00`, `Food -$640.00`, `Travel $550.00`, Available **$4,190.00**. No errors |
-| Add money `12.50`, `paycheck`, then reload | Available is still **$4,202.50** after the reload ✨ |
-| Console after that reload: `transactions.length` | `4` |
-| Rename Rent to `Housing`, reload | Still `Housing` |
-| Add envelope `Pets`, reload | `Pets $0.00` is still in the list |
-| Delete Pets, reload | Pets stays gone |
-| Delete Food | Still blocked: `Can't delete Food: it has transactions.` (the loaded transactions are used) |
-| Console: `localStorage.removeItem("envelope-budget")`, then reload | Back to the sample data. This is how you reset while testing |
+| Wipe the save (above) and reload | Available **$0.00**, no envelopes, no errors in the Console |
+| Console: `envelopes.length` and `transactions.length` | `0` and `0` |
+| Add envelope `Rent`, reload | `Rent $0.00` is still there |
+| Money in: your real starting amount (e.g. what's in your checking account), Description `starting balance` | Available shows that amount. Reload: still there |
+| Add a few real envelopes (Rent, Groceries, …) | They show at `$0.00`. Filling them is Chapter 4 (move money) |
+| Delete an envelope you just added | It deletes: new envelopes have no transactions |
 
-I tested these three parts on a copy of your file, and every row above matched.
+**Gotcha:** if you still see `Housing`, `Food` or `Travel` after the change, the old test save is still there: run the `removeItem` line once and reload.
 
-**Gotcha:** if the page is empty after a reload and the Console says `Uncaught TypeError: Assignment to constant variable.`, line 1 or line 7 still says `const`.
+**Gotcha:** if the page is empty and the Console shows `Uncaught SyntaxError: Unexpected token ']'` (or `'}'`), a piece of the old sample data was left behind. Lines 1–3 should be only the two `let … = [];` lines with an empty line between.
 
-**Gotcha:** if reloading always shows the sample data but `localStorage.getItem("envelope-budget")` shows your changes, either steps 5–6 have `let` or `const` in front of them, or `loadData();` is below `renderEnvelopes();` on line 174, or it's missing.
-
-**Gotcha:** if the page is empty after `removeItem` and the Console says `Cannot read properties of null (reading 'envelopes')`, the `null` check is missing or comes after `JSON.parse`.
-
-**Commit message suggestion:** `Load saved data when the page opens`
+**Commit message suggestion:** `Start with empty data instead of samples`
 
 ---
 
-## Coming up
+## Coming up: Chapter 4, move money
 
-- **Step 9 (ends Chapter 3), start with your own data:** replace the sample envelopes and transactions on lines 1–11 with empty arrays, so a first visit starts blank, then wipe your test save and enter your real starting balance with the Money in form
-- **Chapter 4, move money:** Available → envelope, and envelope → envelope
+- Available → envelope (filling an envelope), then envelope → envelope
+- Saved as `"move"` transactions, like old sample line 9: `{ type: "move", amountCents, fromEnvelopeId, toEnvelopeId, … }`, with `fromEnvelopeId: null` meaning "from Available"
