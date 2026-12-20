@@ -191,6 +191,33 @@ moneyInForm.addEventListener("submit", function (event) {
   document.getElementById("money-in-message").textContent = "Added: " + formatCents(amountCents);
 });
 
+const moveFrom = document.getElementById("move-form");
+moveFrom.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const fromValue = document.getElementById("move-from").value;
+  const toEnvelopeId = document.getElementById("move-to").value;
+  const amountText = document.getElementById("move-amount").value.trim();
+  const amountCents = dollarsToCents(amountText);
+  if (toEnvelopeId === "") {
+    document.getElementById("move-message").textContent = "Add an envelope first."
+    return;
+  }
+  const amountError = getAmountError(amountText);
+  if (amountError !== "") {
+    document.getElementById("move-message").textContent = amountError;
+    return;
+  }
+  let fromEnvelopeId = fromValue;
+  if (fromValue === "available") {
+    fromEnvelopeId = null;
+  }
+  transactions.push(createMove(amountCents, fromEnvelopeId, toEnvelopeId));
+  saveData();
+  renderEnvelopes();
+  document.getElementById("move-amount").value = "";
+  document.getElementById("move-message").textContent = "Moved " + formatCents(amountCents);
+});
+
 loadData(); //loads all the data!
 renderEnvelopes(); //renders all the data!
 
