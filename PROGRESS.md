@@ -9,7 +9,8 @@ _Last updated: Sun Dec 20, 2026_
 ## Where you are
 
 - **Done:** Chapters 1–3. Envelopes: add, rename, delete (protected when they have transactions). **Money in** from the page, with input checks. **Everything is saved** to `localStorage` after every change and **loaded when the page opens**. The app starts **blank** (no sample data): you're using it with your real data now.
-- **Next:** Chapter 4, step 1: **the Move money form** in `index.html` (details at the bottom).
+- **Chapter 4 so far:** step 1 done: the **Move money form** shows (From: `Available`, To: empty, Amount, `Move money`). Its button doesn't do anything yet.
+- **Next:** Chapter 4, step 2: **fill the To dropdown with your envelopes** (details at the bottom).
 - **⚠️ Real data:** don't run `localStorage.removeItem("envelope-budget")` unless you want to wipe everything. Backup (Export / Import) comes in Chapter 7.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
@@ -70,6 +71,10 @@ Checked by running your code on Dec 20:
 | `localStorage.removeItem("envelope-budget")`, reload | Blank again (⚠️ wipes your real data now) |
 | Any of these bad amounts | The Envelopes message above the list stays empty; Available stays **$4,190.00** |
 | Amount `12.50` after a bad one | Console: `Amount: 1250 …`. The old message stays under the form (step 5 replaces it) |
+
+| Look below the envelope list | The Move money form: `From` (showing `Available`), `To` (empty), `Amount`, `Move money` |
+| Console: `document.getElementById("move-from").value` / `("move-to").value` | `"available"` / `""` |
+| Click `Move money` | The page reloads (no listener yet); saved data is still there |
 
 The rows above that mention Rent, Food or Travel were checked with the old sample data; the same behavior applies to your real envelopes.
 
@@ -133,7 +138,7 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | Lines | id / class | Element | What it's for |
 |---|---|---|---|
 | 7 | — | `<link rel="stylesheet" href="styles.css">` | Loads `styles.css` (empty for now) |
-| 12–23 | `envelopes-screen` | `<section>` | Holds everything on the Envelopes screen |
+| 12–35 | `envelopes-screen` | `<section>` | Holds everything on the Envelopes screen |
 | 13–14 | `available-amount` | `<p>` | Available, in dollars. JavaScript fills it |
 | 15–19 | `add-envelope-form` | `<form>` | The add-envelope form |
 | 17 | `envelope-name-input` | `<input placeholder="Pets">` | The box where you type a new envelope's name |
@@ -141,13 +146,19 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 21–22 | `envelope-list` | `<ul>` | The envelope list. JavaScript fills it |
 | — | class `rename-button` | `<button>` | One Rename button inside each envelope's `<li>`. JavaScript creates them |
 | — | class `delete-button` | `<button>` | One Delete button inside each envelope's `<li>`. JavaScript creates them |
-| 24–33 | `activity-screen` | `<section>` | Holds the Money in form. Later: the whole Activity screen |
-| 25–31 | `money-in-form` | `<form>` | The Money in form |
-| 27 | `money-in-amount` | `<input inputmode="decimal" placeholder="500.00">` | The Amount box. Phones show a number pad |
-| 29 | `money-in-description` | `<input placeholder="Paycheck">` | The Description box |
-| 30 | — | `<button type="submit">` | `Add money` |
-| 32 | `money-in-message` | `<p>` | Messages for the Money in form, like `Type an amount.` or `Added: $12.50` |
-| 34 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
+| 24–33 | `move-form` | `<form>` | The Move money form, on the Envelopes screen |
+| 25–27 | `move-from` | `<select>` | The From dropdown. One fixed option: `<option value="available">Available</option>` |
+| 28–29 | `move-to` | `<select>` | The To dropdown. Empty in the HTML; JavaScript fills it with envelopes (step 2) |
+| 30–31 | `move-amount` | `<input inputmode="decimal" placeholder="500.00">` | The move Amount box |
+| 32 | — | `<button type="submit">` | `Move money` |
+| 34 | `move-message` | `<p>` | Messages for the Move money form |
+| 36–45 | `activity-screen` | `<section>` | Holds the Money in form. Later: the whole Activity screen |
+| 37–43 | `money-in-form` | `<form>` | The Money in form |
+| 39 | `money-in-amount` | `<input inputmode="decimal" placeholder="500.00">` | The Amount box. Phones show a number pad |
+| 41 | `money-in-description` | `<input placeholder="Paycheck">` | The Description box |
+| 42 | — | `<button type="submit">` | `Add money` |
+| 44 | `money-in-message` | `<p>` | Messages for the Money in form, like `Type an amount.` or `Added: $12.50` |
+| 46 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
 
 ## Small fixes
 
@@ -155,6 +166,10 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 - **Optional, looks only:** line 80 is `};`. The `;` after an `if` block's `}` isn't needed (it's harmless). Your other `if` blocks end with just `}`.
 
 (Dec 16: added the `;` on line 140; changed the 3 step-4 messages to `money-in-message`; fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
+
+### Worth knowing: an id must be unique
+
+Each `id` can be used by **one** element on the page. If two elements share an id, `getElementById` gives back only the **first** one, and a label's `for` points at the first one too. (Dec 20: the Move form briefly had `id="move-from"`, the same as the From dropdown, so `.value` gave `undefined`: a `<form>` has no `.value`.)
 
 ### Worth knowing: save, then draw
 
@@ -186,82 +201,94 @@ Your click listeners (lines 98 and 115) are arrow functions, `() => { }`. Your s
 
 ---
 
-## Next step (Chapter 4, step 1): The Move money form
+## Next step (Chapter 4, step 2): Fill the To dropdown with your envelopes
 
-Chapter 4 lets you move money **from Available into an envelope** (filling it) and **from one envelope to another**. This first step is **HTML only**: a form with a **From** dropdown, a **To** dropdown, an Amount box and a `Move money` button. The dropdowns are mostly empty for now; step 2 fills them with your envelopes from JavaScript.
+A function that puts one `<option>` per envelope into the **To** dropdown (`move-to`): the envelope's **name** is what you see, its **id** is the option's `value`. It runs every time the page is drawn, so adding, renaming or deleting an envelope updates the dropdown too.
 
-### New concept: `<select>` and `<option>` (a dropdown)
+(The **From** dropdown keeps only `Available` for now. Envelope → envelope comes in step 5.)
 
-A `<select>` is a dropdown box. Each choice inside it is an `<option>`. Every option has two different texts:
+### New concept: an `<option>` built in JavaScript has two texts to set
 
-| Part | Example | Who sees it |
-|---|---|---|
-| The text between the tags | `<option value="available">Available</option>` → `Available` | the person, in the dropdown |
-| The `value` attribute | `value="available"` | your JavaScript |
+You already build `<li>` elements with `createElement` and `append`. An `<option>` is built the same way, but it needs **two** properties set, one for each text from step 1:
 
-**Look-alike:** for a `<select>`, `.value` gives the **`value` attribute of the chosen option**, not the text the person sees. So with `Available` chosen, `document.getElementById("move-from").value` is `"available"`. Later your envelope options will show a name like `Rent` but have the value `"env-…"`: the envelope's **id**, which is what a move transaction stores.
+| Property | Set to | Who sees it | Like the HTML |
+|---|---|---|---|
+| `option.textContent` | `envelope.name`, e.g. `"Rent"` | the person, in the dropdown | the text between `<option>` and `</option>` |
+| `option.value` | `envelope.id`, e.g. `"env-4ff6…"` | your JavaScript, through `move-to`'s `.value` | the `value="…"` attribute |
 
-| HTML | Dropdown shows | `.value` |
-|---|---|---|
-| `<select id="move-from"><option value="available">Available</option></select>` | Available | `"available"` |
-| `<select id="move-to"></select>` (no options) | an empty box | `""` |
+So after this step, choosing **Rent** in the To dropdown makes `document.getElementById("move-to").value` give Rent's id. That id is exactly what a move transaction stores (`toEnvelopeId`).
 
-A `<label for="…">` works with a `<select>` just like with an `<input>`.
+**Look-alike:** `option.value = envelope.id` **sets** the option's value (left of `=`). `document.getElementById("move-to").value` **gets** the chosen option's value.
 
 ### Where
 
-File `index.html`, inside the Envelopes section, after the envelope list and before the section ends:
+**Part 1, the new function:** file `script.js`, right after `renderEnvelopes` ends:
 
-```html
-21    <ul id="envelope-list">
-22    </ul>
-23  </section>
+```js
+126      list.append(item);
+127    }
+128  };
+129
+130  const envForm = document.getElementById("add-envelope-form");
 ```
 
-The new form goes between line 22 (`</ul>`) and line 23 (`</section>`). It belongs on the Envelopes screen because moving money is about envelopes; money in lives on the Activity screen.
+Write it after line 129, with an empty line above and below it.
+
+**Part 2, the call:** inside `renderEnvelopes`, between the loop's closing `}` (line 127) and the function's closing `};` (line 128).
 
 ### What to write
 
-1. **Create** a `<form>` with the id `move-form`.
-2. Inside it, **create** a `<label>` with the text `From`, whose `for` is `move-from`.
-3. Next, **create** a `<select>` with the id `move-from`. Inside it, **create** one `<option>` with `value="available"` and the text `Available`.
-4. Next, **create** a `<label>` with the text `To`, whose `for` is `move-to`.
-5. Next, **create** a `<select>` with the id `move-to`. Leave it **empty**: no options inside.
-6. Next, **create** a `<label>` with the text `Amount`, whose `for` is `move-amount`.
-7. Next, **create** an `<input>` with the id `move-amount`, `type="text"`, `inputmode="decimal"`, and a `placeholder` if you like (e.g. `100.00`). Same kind of box as your Money in Amount (line 27).
-8. Next, **create** a `<button>` with `type="submit"` and the text `Move money`.
-9. After the closing `</form>`, still inside the section, **create** an empty `<p>` with the id `move-message`.
+**Part 1:**
 
-### Why the dropdowns are (mostly) empty
+1. **Create** a function called `renderMoveOptions`, with no parameters.
+2. Inside it, **create** a `const` called `moveTo`, set to `document.getElementById("move-to")`.
+3. **Empty** it with `moveTo.replaceChildren();`. Same as `list.replaceChildren();` on line 89.
+4. **Write** a `for...of` loop over `envelopes` with `envelope` as the loop variable, the same as line 90.
+5. Inside the loop: **create** a `const` called `option`, set to `document.createElement("option")`.
+6. **Set** `option.value` to `envelope.id`.
+7. **Set** `option.textContent` to `envelope.name`.
+8. **Add** it to the dropdown: `moveTo.append(option);`.
 
-- **`Available` is fixed:** it's always there and never changes, so it can be written in the HTML. It's only a **From** choice: you never move money **into** Available (that's what Money in does).
-- **The envelopes are not fixed:** you add, rename and delete them, and they come from your save. So JavaScript has to create those options every time the page is drawn. That's step 2. If you wrote `<option>Rent</option>` in the HTML, it would never change.
+**Part 2:** **call** `renderMoveOptions();` on its own line, between line 127 (`  }`) and line 128 (`};`). Indent it like line 87, one level inside `renderEnvelopes`.
+
+### Why there
+
+- **Called from inside `renderEnvelopes`:** every change you can make (add, rename, delete) already ends with `renderEnvelopes();`, and so does page load (line 177). Calling it from there means the dropdown is always rebuilt with the current envelopes, without adding a call in 5 places.
+- **After the loop, not inside it:** inside the loop, it would rebuild the whole dropdown once **per envelope**. After the loop, it runs once per draw.
+- **`replaceChildren()` first:** without it, every draw adds the envelopes again, and the dropdown fills up with copies (Rent, Rent, Rent…).
+- **Only `move-to`, not `move-from`:** `replaceChildren()` on `move-from` would also delete your `Available` option from the HTML.
 
 ### Checks
 
-Save, then reload the page.
+Reload the page.
 
 | Do this | Expected |
 |---|---|
-| Look below the envelope list | `From` with a dropdown showing `Available`, `To` with an empty dropdown, `Amount` with a box, and a `Move money` button |
-| Click the From dropdown | One choice: `Available` |
-| Click the word `Amount` (the one in the new form) | The cursor jumps into the move Amount box |
-| Console: `document.getElementById("move-from").value` | `"available"` |
-| Console: `document.getElementById("move-to").value` | `""` |
-| Click `Move money` | The page reloads (the address may get a `?`). Expected: no listener yet |
-| Everything else | Works as before; your saved data is still there after that reload |
+| Open the To dropdown | One choice per envelope, in the same order as your envelope list. No `Available` |
+| Choose an envelope in To, then Console: `document.getElementById("move-to").value` | That envelope's id, like `"env-4ff6…"` |
+| Console: `document.getElementById("move-to").value === envelopes[0].id` (with the first envelope chosen) | `true` |
+| Add an envelope `Test` | `Test` appears in the To dropdown right away |
+| Rename `Test` to `Test 2` | The dropdown shows `Test 2` |
+| Delete `Test 2` | It's gone from the dropdown |
+| Open the From dropdown | Still only `Available` |
+| Reload | The To dropdown has your saved envelopes |
 
-**Gotcha:** if `move-from`'s `.value` gives `"Available"` (capital A), the `value` attribute is missing from the `<option>`: without one, `.value` falls back to the visible text. Add `value="available"`.
+**Gotcha:** if the To dropdown has each envelope 2, 3, 4… times after a few changes, `moveTo.replaceChildren();` is missing.
 
-**Gotcha:** if clicking the new `Amount` label puts the cursor in the **Money in** Amount box, its `for` says `money-in-amount` instead of `move-amount`.
+**Gotcha:** if the dropdown shows ids like `env-4ff6…` instead of names, `.value` and `.textContent` are swapped.
 
-**Commit message suggestion:** `Add the Move money form`
+**Gotcha:** if the dropdown stays empty but there's no error, `renderMoveOptions();` isn't being called: check that Part 2 is inside `renderEnvelopes`, after the loop.
+
+**Gotcha:** if the From dropdown loses `Available`, the function is emptying `move-from` instead of `move-to`.
+
+Note: after any change, the To dropdown jumps back to the first envelope, because it's rebuilt. That's expected.
+
+**Commit message suggestion:** `Fill the To dropdown with envelopes`
 
 ---
 
 ## Coming up (Chapter 4)
 
-- **Step 2, fill the dropdowns:** a function that adds one `<option>` per envelope to both dropdowns (value = the envelope's id, text = its name), called each time the page is drawn
 - **Step 3, read the form:** submit listener; reuse your amount checks by moving them into a function that gives back the error message (or nothing)
 - **Step 4, log the move:** `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` (Available = `null`), push, save, draw. Like old sample line 9: `{ id: "t-2", type: "move", amountCents: 55000, description: "transfer", date: "2026-12-06", fromEnvelopeId: null, toEnvelopeId: "env-travel" }`
 - **Step 5, envelope → envelope:** add the envelopes to the From dropdown too, and block moving an envelope into itself

@@ -125,6 +125,18 @@ function renderEnvelopes() {
     });
     list.append(item);
   }
+  renderMoveOptions();
+};
+
+function renderMoveOptions() {
+  const moveTo = document.getElementById("move-to");
+  moveTo.replaceChildren();
+  for (let envelope of envelopes) {
+    const option = document.createElement("option");
+    option.value = envelope.id;
+    option.textContent = envelope.name;
+    moveTo.append(option);
+  }
 };
 
 const envForm = document.getElementById("add-envelope-form");
