@@ -12,6 +12,24 @@ function dollarsToCents(dollarsText) {
   return Math.round(Number(dollarsText) * 100);
 };
 
+function getAmountError(amountText) {
+  const amountCents = dollarsToCents(amountText);
+  if (amountText === "") {
+    return "Type an amount.";
+  }
+  if (Number.isNaN(amountCents)) {
+    return "Type the amount as a number, like 12.50.";
+  }
+  const amountParts = amountText.split(".");
+  if (amountParts.length > 1 && amountParts[1].length > 2) { //decimal place checker
+    return "Use at most 2 decimal places, like 12.50.";
+  }
+  if (amountCents <= 0) {
+    return "The amount must be more than $0.";
+  }
+  return "";
+};
+
 function getTotalCents(transactions) {
   let total = 0;
   for (let transaction of transactions) {
@@ -160,21 +178,9 @@ moneyInForm.addEventListener("submit", function (event) {
   const amountText = document.getElementById("money-in-amount").value.trim(); //text entered into the number box
   const descriptionText = document.getElementById("money-in-description").value.trim(); //descrition entered into the desc box
   const amountCents = dollarsToCents(amountText);
-  if (amountText === "") {
-    document.getElementById("money-in-message").textContent = "Type an amount.";
-    return;
-  }
-  if (Number.isNaN(amountCents)) {
-    document.getElementById("money-in-message").textContent = "Type the amount as a number, like 12.50.";
-    return;
-  }
-  const amountParts = amountText.split(".");
-  if (amountParts.length > 1 && amountParts[1].length > 2) { //decimal place checker
-    document.getElementById("money-in-message").textContent = "Use at most 2 decimal places, like 12.50.";
-    return;
-  }
-  if (amountCents <= 0) {
-    document.getElementById("money-in-message").textContent = "The amount must be more than $0.";
+  const amountError = getAmountError(amountText);
+  if (amountError !== "") {
+    document.getElementById("money-in-message").textContent = amountError;
     return;
   }
   transactions.push(createMoneyIn(amountCents, descriptionText));
