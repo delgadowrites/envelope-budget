@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css" />
   <title>Document</title>
 </head>
 
@@ -19,6 +20,18 @@
     <p id="envelope-message"></p>
     <ul id="envelope-list">
     </ul>
+    <form id="move-form">
+      <label for="move-from">From</label>
+      <select id="move-from">
+        <option value="available">Available</option>
+      </select>
+      <label for="move-to">To</label>
+      <select id="move-to"></select>
+      <label for="move-amount">Amount</label>
+      <input type="text" inputmode="decimal" id="move-amount" placeholder="500.00">
+      <button type="submit">Move money</button>
+    </form>
+    <p id="move-message"></p>
   </section>
   <section id="activity-screen">
     <form id="money-in-form">
