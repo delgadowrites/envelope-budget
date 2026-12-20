@@ -9,8 +9,8 @@ _Last updated: Sun Dec 20, 2026_
 ## Where you are
 
 - **Done:** Chapters 1–3. Envelopes: add, rename, delete (protected when they have transactions). **Money in** from the page, with input checks. **Everything is saved** to `localStorage` after every change and **loaded when the page opens**. The app starts **blank** (no sample data): you're using it with your real data now.
-- **Chapter 4 so far:** steps 1–2 done: the **Move money form** shows, and the **To** dropdown lists your envelopes (updated on every change). Its button doesn't do anything yet.
-- **Next:** Chapter 4, step 3: **move your amount checks into `getAmountError`** (details at the bottom).
+- **Chapter 4 so far:** steps 1–3 done: the **Move money form** shows, the **To** dropdown lists your envelopes, and the amount checks live in **`getAmountError`** (Money in uses it). The Move button doesn't do anything yet.
+- **Next:** Chapter 4, step 4: **`createMove(amountCents, fromEnvelopeId, toEnvelopeId)`** (details at the bottom).
 - **⚠️ Real data:** don't run `localStorage.removeItem("envelope-budget")` unless you want to wipe everything. Backup (Export / Import) comes in Chapter 7.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
@@ -79,6 +79,9 @@ Checked by running your code on Dec 20:
 | Choose one, Console: `document.getElementById("move-to").value` | That envelope's id (`"env-…"`) |
 | Add / rename / delete an envelope | The To dropdown updates right away |
 | From dropdown | Still only `Available` |
+| Console: `getAmountError("")` / `("abc")` / `("12.505")` / `("0")` / `("-5")` | `"Type an amount."` / `"Type the amount as a number, like 12.50."` / `"Use at most 2 decimal places, like 12.50."` / `"The amount must be more than $0."` (both) |
+| Console: `getAmountError("12.50")` / `("12")` | `""` |
+| Money in form after the change | Same messages and results as before |
 
 The rows above that mention Rent, Food or Travel were checked with the old sample data; the same behavior applies to your real envelopes.
 
@@ -90,56 +93,55 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 3 | `transactions` | `let` array of transaction objects | Starts empty (`[]`). Replaced by the save when one exists |
 | 5–9 | `formatCents(cents)` | function | Turns cents into dollar text: `1250` → `"$12.50"` |
 | 11–13 | `dollarsToCents(dollarsText)` | function | The opposite: dollar text into whole cents, `"12.50"` → `1250`. Text that isn't a number gives `NaN`; empty text gives `0` |
-| 15–21 | `getTotalCents(transactions)` | function (practice) | Adds up every `amountCents`. The app doesn't use it |
-| 23–31 | `getMoneyIn(transactions)` | function (practice) | Adds up only `"money in"`. The app doesn't use it |
-| 33–43 | `getAvailable(transactions)` | function | Money in − money moved out of Available |
-| 45–60 | `getEnvelopeBalance(targetEnvelopeId, transactions)` | function | One envelope's balance: moved in − moved out − spent |
-| 62–69 | `hasTransactions(targetEnvelopeId, transactions)` | function | `true` as soon as one transaction's `envelopeId`, `toEnvelopeId` or `fromEnvelopeId` matches; `false` if none do |
-| 71–74 | `saveData()` | function | Saves `{ envelopes, transactions }` as JSON text in `localStorage` under the key `"envelope-budget"` |
-| 72 | `data` | variable (inside `saveData`) | The object being saved: `{ envelopes: envelopes, transactions: transactions }` |
-| 76–84 | `loadData()` | function | Reads `"envelope-budget"`; if nothing is saved, stops; otherwise turns the text back into data with `JSON.parse` and replaces `envelopes` and `transactions` |
-| 77 | `savedText` | variable (inside `loadData`) | The saved text, or `null` if nothing is saved |
-| 81 | `saved` | variable (inside `loadData`) | The parsed object: `{ envelopes: […], transactions: […] }` |
-| 86–129 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, then adds one `<li>` (with working Rename and Delete buttons) per envelope |
-| 88 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
-| 90 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
-| 91 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
-| 92 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text, e.g. `"$550.00"` |
-| 94 | `renameButton` | variable (inside the loop) | The current envelope's Rename button, `<button class="rename-button">` |
-| 98–110 | the Rename click listener | arrow function connected to `renameButton` | Asks for a name, stops on Cancel or a blank name, otherwise changes `envelope.name` (line 107), saves (line 108) and rebuilds the page (line 109) |
-| 99 | `typedName` | variable (inside the Rename listener) | What `prompt` returned: the typed text, or `null` if Cancel was clicked |
-| 103 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
-| 111 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button, `<button class="delete-button">` |
-| 115–125 | the Delete click listener | arrow function connected to `deleteButton` | Stops with `Can't delete <name>: it has transactions.` if the envelope is used; otherwise removes it (line 121), shows `Deleted: <name>`, saves (line 123), rebuilds the page (line 124) |
-| 116–119 | the protection `if` | inside the Delete listener | Calls `hasTransactions(envelope.id, transactions)`; if `true`, shows the message and `return`s |
-| 120 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes`, from `indexOf` |
-| 128 | `renderMoveOptions();` | call (inside `renderEnvelopes`, after the loop) | Rebuilds the To dropdown on every draw |
-| 131–140 | `renderMoveOptions()` | function | Empties the To dropdown (`move-to`), then adds one `<option>` per envelope: value = `envelope.id`, text = `envelope.name` |
-| 132 | `moveTo` | variable (inside `renderMoveOptions`) | The To dropdown, `<select id="move-to">` |
-| 135 | `option` | variable (inside the loop) | The new `<option>` for the current envelope |
-| 142 | `envForm` | variable | The add-envelope form, `<form id="add-envelope-form">` |
-| 143–155 | the add-envelope submit listener | function connected to `envForm` | Empty-name check, then adds the envelope (line 150), saves (line 151), rebuilds the page (line 152), empties the box, shows `Added: <name>` |
-| 145 | `inputValue` | variable (inside the add-envelope listener) | The text typed in the box, with spaces at the start and end removed |
-| 157 | `moneyInForm` | variable | The Money in form, `<form id="money-in-form">` |
-| 158–186 | the Money in submit listener | function connected to `moneyInForm` | Stops the reload, reads both boxes, turns the amount into cents, rejects bad amounts, then logs good ones as transactions |
-| 160 | `amountText` | variable (inside the Money in listener) | The text typed in the Amount box, spaces removed, e.g. `"12.50"` |
-| 161 | `descriptionText` | variable (inside the Money in listener) | The text typed in the Description box, spaces removed |
-| 162 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`: the amount in cents, e.g. `1250` |
-| 163–166 | empty check | `if` (inside the Money in listener) | `amountText === ""` → `Type an amount.` and stop |
-| 167–170 | not-a-number check | `if` (inside the Money in listener) | `Number.isNaN(amountCents)` → `Type the amount as a number, like 12.50.` and stop |
-| 171 | `amountParts` | variable (inside the Money in listener) | `amountText` cut at the dot: `"12.505"` → `["12", "505"]` |
-| 172–175 | decimals check | `if` (inside the Money in listener) | a part after the dot with more than 2 characters → `Use at most 2 decimal places, like 12.50.` and stop |
-| 176–179 | zero-or-negative check | `if` (inside the Money in listener) | `amountCents <= 0` → `The amount must be more than $0.` and stop |
-| 180 | `transactions.push(createMoneyIn(…))` | inside the Money in listener | Adds the new money-in transaction to the end of `transactions` |
-| 181 | `saveData();` | inside the Money in listener | Saves right after the new transaction is added |
-| 182 | `renderEnvelopes();` | inside the Money in listener | Rebuilds the page so Available shows the new money |
-| 183–184 | `.value = ""` | inside the Money in listener | Empties the Amount and Description boxes |
-| 185 | the `Added:` message | inside the Money in listener | `"Added: " + formatCents(amountCents)`, e.g. `Added: $12.50` |
-| 188 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
-| 189 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 191–193 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
-| 195–200 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
-| 196 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-17"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
+| 15–31 | `getAmountError(amountText)` | function | The 4 amount checks. Gives back the error message, or `""` if the amount is fine. Used by the Money in listener (and the Move listener, step 5) |
+| 16 | `amountCents` | variable (inside `getAmountError`) | `dollarsToCents(amountText)`, for the checks |
+| 17–19 | empty check | `if` | `amountText === ""` → `"Type an amount."` |
+| 20–22 | not-a-number check | `if` | `Number.isNaN(amountCents)` → `"Type the amount as a number, like 12.50."` |
+| 23 | `amountParts` | variable (inside `getAmountError`) | `amountText` cut at the dot: `"12.505"` → `["12", "505"]` |
+| 24–26 | decimals check | `if` | a part after the dot with more than 2 characters → `"Use at most 2 decimal places, like 12.50."` |
+| 27–29 | zero-or-negative check | `if` | `amountCents <= 0` → `"The amount must be more than $0."` |
+| 30 | `return "";` | | No problem found |
+| 33–39 | `getTotalCents(transactions)` | function (practice) | Adds up every `amountCents`. The app doesn't use it |
+| 41–49 | `getMoneyIn(transactions)` | function (practice) | Adds up only `"money in"`. The app doesn't use it |
+| 51–61 | `getAvailable(transactions)` | function | Money in − moves **from Available** (`fromEnvelopeId === null`, line 56) |
+| 63–78 | `getEnvelopeBalance(targetEnvelopeId, transactions)` | function | One envelope's balance: moved in (line 67) − moved out (line 70) − spent (line 73) |
+| 80–87 | `hasTransactions(targetEnvelopeId, transactions)` | function | `true` as soon as one transaction's `envelopeId`, `toEnvelopeId` or `fromEnvelopeId` matches; `false` if none do |
+| 89–92 | `saveData()` | function | Saves `{ envelopes, transactions }` as JSON text in `localStorage` under the key `"envelope-budget"` |
+| 90 | `data` | variable (inside `saveData`) | The object being saved |
+| 94–102 | `loadData()` | function | Reads `"envelope-budget"`; if nothing is saved, stops; otherwise `JSON.parse`s it and replaces `envelopes` and `transactions` |
+| 95 | `savedText` | variable (inside `loadData`) | The saved text, or `null` if nothing is saved |
+| 99 | `saved` | variable (inside `loadData`) | The parsed object: `{ envelopes: […], transactions: […] }` |
+| 104–147 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, adds one `<li>` (with Rename and Delete buttons) per envelope, then rebuilds the To dropdown |
+| 106 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
+| 108 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
+| 109 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
+| 110 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text |
+| 112 | `renameButton` | variable (inside the loop) | The current envelope's Rename button |
+| 116–128 | the Rename click listener | arrow function | Asks for a name, stops on Cancel or blank, otherwise changes `envelope.name` (line 125), saves (126), redraws (127) |
+| 117 | `typedName` | variable (inside the Rename listener) | What `prompt` returned, or `null` on Cancel |
+| 121 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
+| 129 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button |
+| 133–143 | the Delete click listener | arrow function | Blocked with `Can't delete <name>: it has transactions.` (lines 134–137); otherwise removes it (line 139), shows `Deleted: <name>`, saves (141), redraws (142) |
+| 138 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes` |
+| 146 | `renderMoveOptions();` | call (inside `renderEnvelopes`, after the loop) | Rebuilds the To dropdown on every draw |
+| 149–158 | `renderMoveOptions()` | function | Empties the To dropdown (`move-to`), then adds one `<option>` per envelope: value = `envelope.id`, text = `envelope.name` |
+| 150 | `moveTo` | variable (inside `renderMoveOptions`) | The To dropdown, `<select id="move-to">` |
+| 153 | `option` | variable (inside the loop) | The new `<option>` for the current envelope |
+| 160 | `envForm` | variable | The add-envelope form |
+| 161–173 | the add-envelope submit listener | function | Empty-name check, then adds the envelope (line 168), saves (169), redraws (170), empties the box, shows `Added: <name>` |
+| 163 | `inputValue` | variable (inside the add-envelope listener) | The typed name, spaces removed |
+| 175 | `moneyInForm` | variable | The Money in form |
+| 176–192 | the Money in submit listener | function | Stops the reload, reads both boxes, checks the amount with `getAmountError`, then adds the money-in transaction (186), saves (187), redraws (188), empties both boxes, shows `Added: $…` |
+| 178 | `amountText` | variable (inside the Money in listener) | The text in the Amount box, spaces removed |
+| 179 | `descriptionText` | variable (inside the Money in listener) | The text in the Description box, spaces removed |
+| 180 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`, for the transaction and the message |
+| 181 | `amountError` | variable (inside the Money in listener) | `getAmountError(amountText)`: a message, or `""` |
+| 182–185 | the error `if` | inside the Money in listener | `amountError !== ""` → shows it in `money-in-message` and stops |
+| 194 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
+| 195 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 197–199 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 201–206 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 202 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
 
 ### Page elements (`index.html`)
 
@@ -171,7 +173,7 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 ## Small fixes
 
 - **Optional:** `index.html` line 8 is `<title>Document</title>`. That's the text on the browser tab, and later the name under the Home Screen icon. Change `Document` to something like `Envelope Budget`.
-- **Optional, looks only:** line 80 is `};`. The `;` after an `if` block's `}` isn't needed (it's harmless). Your other `if` blocks end with just `}`.
+- **Optional, looks only:** line 98 is `};`. The `;` after an `if` block's `}` isn't needed (it's harmless). Your other `if` blocks end with just `}`.
 
 (Dec 16: added the `;` on line 140; changed the 3 step-4 messages to `money-in-message`; fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
 
@@ -193,112 +195,101 @@ You added `placeholder` to all 3 boxes (Dec 16). A placeholder is gray **hint** 
 
 ### Worth knowing: code inside a listener vs. outside it
 
-Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 162) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
+Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 180) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 150) uses `createEnvelope`, which is written below it (line 191). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 168) uses `createEnvelope`, which is written below it (line 197). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
-Your click listeners (lines 98 and 115) are arrow functions, `() => { }`. Your submit listeners (lines 143 and 158) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
+Your click listeners (lines 116 and 133) are arrow functions, `() => { }`. Your submit listeners (lines 161 and 176) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
 
-### Worth knowing: why `envelope.name` still works after `splice` (line 122)
+### Worth knowing: why `envelope.name` still works after `splice` (line 140)
 
-`splice` on line 121 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 122 can still read its name.
+`splice` on line 139 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 140 can still read its name.
 
 ---
 
-## Next step (Chapter 4, step 3): Move your amount checks into `getAmountError(amountText)`
+## Next step (Chapter 4, step 4): `createMove(amountCents, fromEnvelopeId, toEnvelopeId)`
 
-The Move money form needs the **same** 4 amount checks as Money in (empty, not a number, more than 2 decimals, $0 or less). Instead of copying 17 lines, this step moves them into one function that both forms can use. After this step, **the Money in form works exactly as before**: same messages, same results. Only where the checks live changes. Step 4 then uses the function in the Move listener.
+A function that builds one `"move"` transaction, with today's date. It works like `createMoneyIn`: it only **builds** the object and gives it back. Step 5 calls it from the Move money form.
 
-### New concept: a function that gives back a message, or `""` for "no problem"
+Your balance functions are already ready for moves (you wrote them in Chapter 1):
 
-Your checks do two jobs at once: they decide **what's wrong**, and they **show** it in `money-in-message`. A shared function can only do the first job, because each form shows its message in a different element (`money-in-message`, `move-message`). So the function only **returns** the message as text, and each listener decides where to show it. When nothing is wrong, it returns empty text, `""`.
+```js
+56      } else if (transaction.type === "move" && transaction.fromEnvelopeId === null) {
+67      if (transaction.type === "move" && transaction.toEnvelopeId === targetEnvelopeId) {
+70      } else if (transaction.type === "move" && transaction.fromEnvelopeId === targetEnvelopeId) {
+```
 
-| Call | Gives back |
+So a move only has to have the right shape, like old sample line 9:
+
+```js
+{ id: "t-2", type: "move", amountCents: 55000, description: "transfer", date: "2026-12-06", fromEnvelopeId: null, toEnvelopeId: "env-travel" }
+```
+
+### No new concept in this step
+
+One reminder that matters here: **`null` means "from Available"**. Line 56 checks `fromEnvelopeId === null` exactly, so a move from Available must store `null`. Not `"available"` (the From dropdown's value), not `""`, and not `undefined`. Step 5 converts the dropdown's `"available"` into `null` before calling this function.
+
+### Where
+
+File `script.js`, at the very bottom, after `createMoneyIn`:
+
+```js
+201  function createMoneyIn(amountCents, description) {
+202    const today = new Date().toLocaleDateString("en-CA");
+203    return {
+204      id: "t-" + crypto.randomUUID(), type: "money in", amountCents: amountCents, description: description, date: today
+205    };
+206  };
+```
+
+Leave an empty line after line 206, then write the new function.
+
+### What to write
+
+1. **Create** a function called `createMove` with three parameters: `amountCents`, `fromEnvelopeId`, `toEnvelopeId`.
+2. Inside it, **create** `today` the same way as line 202.
+3. **Return** an object with these 7 properties, in this order:
+
+| Property | Value |
 |---|---|
-| `getAmountError("")` | `"Type an amount."` |
-| `getAmountError("abc")` | `"Type the amount as a number, like 12.50."` |
-| `getAmountError("12.505")` | `"Use at most 2 decimal places, like 12.50."` |
-| `getAmountError("0")` | `"The amount must be more than $0."` |
-| `getAmountError("12.50")` | `""` (no error) |
+| `id` | `"t-" + crypto.randomUUID()` |
+| `type` | `"move"` (copy it from line 56, so it matches exactly) |
+| `amountCents` | the `amountCents` parameter |
+| `description` | `"move"` (moves have no Description box; this fixed text fills the field) |
+| `date` | `today` |
+| `fromEnvelopeId` | the `fromEnvelopeId` parameter |
+| `toEnvelopeId` | the `toEnvelopeId` parameter |
 
-Each `return` stops the function right there, just like the `return;` in your checks stopped the listener. So the order of the checks stays the same, for the same reasons as before.
+### Why there
 
-### Part 1: Write `getAmountError`
-
-**Where:** file `script.js`, right after `dollarsToCents` (it uses it):
-
-```js
-11  function dollarsToCents(dollarsText) {
-12    return Math.round(Number(dollarsText) * 100);
-13  };
-14
-15  function getTotalCents(transactions) {
-```
-
-Write it after line 14, with an empty line above and below.
-
-**What to write:**
-
-1. **Create** a function called `getAmountError` with one parameter, `amountText`.
-2. Inside it, **create** a `const` called `amountCents`, set to `dollarsToCents(amountText)`. Same as your listener's line 162.
-3. **Write** the same 4 `if` checks as your listener's lines 163–179, in the same order, with the same conditions, and with `amountParts` created right before the decimals check, as on line 171. The only difference: inside each `if`, instead of setting `money-in-message`'s text and `return;`, write **`return`** followed by the message text, e.g. `return "Type an amount.";`
-4. After the 4th `if`, still inside the function, **write** `return "";`.
-
-### Part 2: Use it in the Money in listener
-
-**Where:** your Money in listener, lines 163–179, the 4 checks:
-
-```js
-162    const amountCents = dollarsToCents(amountText);
-163    if (amountText === "") {
-…
-179    }
-180    transactions.push(createMoneyIn(amountCents, descriptionText));
-```
-
-**What to write:**
-
-1. **Delete** lines 163–179 (all 4 checks, and line 171's `amountParts`). Keep line 162: the listener still needs `amountCents` for `createMoneyIn` and the `Added:` message.
-2. In their place, **create** a `const` called `amountError`, set to `getAmountError(amountText)`.
-3. Then **write** one `if` whose condition is `amountError !== ""` (`!==` means "is not equal to"). Inside: **set** the text of `money-in-message` to `amountError`, then `return;`.
-
-That's 17 lines replaced by 5. Tip: do Part 1 first by **cutting** lines 163–179 and pasting them into the new function, then edit each `if`'s inside. Then write Part 2 where they were.
-
-### Why
-
-- **The function returns, the listener shows:** `getAmountError` doesn't know which form is calling it. Step 4's Move listener will call the same function and show the message in `move-message`.
-- **`amountCents` is calculated in both places:** the function needs it for its checks; the listener needs it for the transaction. That's fine: `dollarsToCents` is quick and gives the same answer both times.
-- **`return "";` at the end:** if it's missing, the function gives back `undefined` for a good amount, `undefined !== ""` is `true`, and every amount (even `12.50`) would be rejected with an empty message.
+- **Next to `createEnvelope` and `createMoneyIn`:** all three build new objects for your data.
+- **When it runs:** only when called, from the Console for now. Writing it doesn't add anything to `transactions`.
 
 ### Checks
 
-Reload the page.
+Reload the page, then in the Console. These checks use their **own** small list in `[ … ]`, not your real `transactions`, so your data isn't touched:
 
-| Do this | Expected |
+| Console | Expected |
 |---|---|
-| Console: `getAmountError("")` | `"Type an amount."` |
-| Console: `getAmountError("abc")` | `"Type the amount as a number, like 12.50."` |
-| Console: `getAmountError("12.505")` | `"Use at most 2 decimal places, like 12.50."` |
-| Console: `getAmountError("0")` and `getAmountError("-5")` | `"The amount must be more than $0."` both times |
-| Console: `getAmountError("12.50")` and `getAmountError("12")` | `""` both times |
-| Money in form: empty, `abc`, `12.505`, `0` | The same messages under the form as before. Available doesn't change |
-| Money in form: a real amount | `Added: $…`, Available goes up, exactly as before |
+| `createMove(2500, null, "env-test")` | `{id: "t-…", type: "move", amountCents: 2500, description: "move", date: "<today>", fromEnvelopeId: null, toEnvelopeId: "env-test"}` |
+| `getAvailable([createMoneyIn(10000, "test"), createMove(2500, null, "env-test")])` | `7500`: $100 in, $25 moved out of Available |
+| `getEnvelopeBalance("env-test", [createMoneyIn(10000, "test"), createMove(2500, null, "env-test")])` | `2500`: the $25 arrived in the envelope |
+| `getAvailable([createMoneyIn(10000, "test"), createMove(2500, "available", "env-test")])` | `10000`: Available didn't go down, because `"available"` isn't `null`. That's why step 5 converts it |
+| `transactions.length` | Unchanged: `createMove` only builds the object |
 
-**Gotcha:** if every amount is rejected and the message under the form is empty, `return "";` is missing at the end of `getAmountError`.
+**Gotcha:** if the second row gives `10000`, check the `type`: it must be exactly `"move"`, lowercase.
 
-**Gotcha:** if bad amounts get through, the Part 2 `if` says `===` instead of `!==`.
+**Gotcha:** if `fromEnvelopeId` or `toEnvelopeId` is missing from the result, those properties weren't added to the object. If one shows `undefined`, the parameter name is spelled differently from the property.
 
-**Gotcha:** if the Console shows `Uncaught ReferenceError: amountCents is not defined` when you submit, line 162 was deleted too. Put it back above the new `const amountError` line.
-
-**Commit message suggestion:** `Move amount checks into getAmountError`
+**Commit message suggestion:** `Add createMove to build move transactions`
 
 ---
 
 ## Coming up (Chapter 4)
 
-- **Step 4, read and log the move:** submit listener on `move-form` that reads From, To and Amount, checks the amount with `getAmountError`, then creates a move with `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` (Available = `null`), push, save, draw. Like old sample line 9: `{ id: "t-2", type: "move", amountCents: 55000, description: "transfer", date: "2026-12-06", fromEnvelopeId: null, toEnvelopeId: "env-travel" }`
-- **Step 5, envelope → envelope:** add the envelopes to the From dropdown too, and block moving an envelope into itself
+- **Step 5, the Move listener:** submit listener on `move-form`: read From, To and Amount; check the amount with `getAmountError` (message in `move-message`); turn `"available"` into `null`; push `createMove(…)`, save, draw; show `Moved $25.00`
+- **Step 6, envelope → envelope:** add the envelopes to the From dropdown too, and block moving an envelope into itself
