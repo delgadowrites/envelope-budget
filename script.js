@@ -225,6 +225,14 @@ moveForm.addEventListener("submit", function (event) {
     document.getElementById("move-message").textContent = "Not enough in Available (" + formatCents(getAvailable(transactions)) + ").";
     return;
   }
+  if (fromEnvelopeId === toEnvelopeId) {
+    document.getElementById("move-message").textContent = "Choose two different envelopes";
+    return;
+  }
+  if (fromEnvelopeId !== null && amountCents > getEnvelopeBalance(fromEnvelopeId, transactions)) {
+    document.getElementById("move-message").textContent = "Not enough in that envelope (" + formatCents(getEnvelopeBalance(fromEnvelopeId, transactions)) + ").";
+    return;
+  }
   transactions.push(createMove(amountCents, fromEnvelopeId, toEnvelopeId));
   saveData();
   renderEnvelopes();
