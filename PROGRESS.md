@@ -2,21 +2,21 @@
 
 Open this file first when you come back. It says what works, what each part of your code is, and exactly what to do next.
 
-_Last updated: Sun Dec 20, 2026_
+_Last updated: Mon Dec 21, 2026_
 
 ---
 
 ## Where you are
 
 - **Done:** Chapters 1–3. Envelopes: add, rename, delete (protected when they have transactions). **Money in** from the page, with input checks. **Everything is saved** to `localStorage` after every change and **loaded when the page opens**. The app starts **blank** (no sample data): you're using it with your real data now.
-- **Chapter 4 so far:** steps 1–5 done. **Moving money from Available into an envelope works**: the **Move money form** shows, the **To** dropdown lists your envelopes, Available goes down, the envelope goes up, both are saved. Amount checks are shared through **`getAmountError`**.
-- **Next:** Chapter 4, step 6: **block moving more than Available** (details at the bottom).
+- **Chapter 4 so far:** steps 1–6 done. **Move money from Available into an envelope works**, and moves bigger than Available are blocked (`Not enough in Available ($64.50).`).
+- **Next:** Chapter 4, step 7: **envelopes in the From dropdown** (details at the bottom).
 - **⚠️ Real data:** don't run `localStorage.removeItem("envelope-budget")` unless you want to wipe everything. Backup (Export / Import) comes in Chapter 7.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
 
-Checked by running your code on Dec 20:
+Checked by running your code on Dec 21:
 
 | You do | The page does |
 |---|---|
@@ -91,7 +91,8 @@ Checked by running your code on Dec 20:
 | Move Amount empty / `abc` / `12.505` / `0` | The 4 usual messages, in `move-message` (not under Money in). Nothing changes |
 | Reload after moves | All balances stay |
 | Delete an envelope that received money | Blocked: `Can't delete <name>: it has transactions.` |
-| Move more than Available (e.g. $200 with $64.50) | **Goes through for now**, Available goes negative. Step 6 blocks it |
+| Move more than Available (`99999`, `200`, or `64.51` with $64.50) | Blocked: `Not enough in Available ($64.50).` No transaction added |
+| Move exactly all of Available | Allowed; Available is $0.00. Then `0.01` → `Not enough in Available ($0.00).` |
 
 The rows above that mention Rent, Food or Travel were checked with the old sample data; the same behavior applies to your real envelopes.
 
@@ -147,8 +148,8 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 180 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`, for the transaction and the message |
 | 181 | `amountError` | variable (inside the Money in listener) | `getAmountError(amountText)`: a message, or `""` |
 | 182–185 | the error `if` | inside the Money in listener | `amountError !== ""` → shows it in `money-in-message` and stops |
-| 194 | `moveFrom` | variable | The Move money form, `<form id="move-form">` |
-| 195–219 | the Move submit listener | function connected to `moveFrom` | Reads From / To / Amount, checks for no envelopes and a bad amount, turns `"available"` into `null`, then adds the move (214), saves (215), redraws (216), empties the Amount box, shows `Moved $…` |
+| 194 | `moveForm` | variable | The Move money form, `<form id="move-form">` |
+| 195–223 | the Move submit listener | function connected to `moveForm` | Reads From / To / Amount; guards: no envelopes, bad amount, more than Available; turns `"available"` into `null`; then adds the move (218), saves (219), redraws (220), empties the Amount box, shows `Moved $…` |
 | 197 | `fromValue` | variable (inside the Move listener) | From's `.value`: `"available"` (or an envelope id, step 7) |
 | 198 | `toEnvelopeId` | variable (inside the Move listener) | To's `.value`: the chosen envelope's id, or `""` with no envelopes |
 | 199 | `amountText` | variable (inside the Move listener) | The move Amount text, spaces removed |
@@ -156,12 +157,13 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 201–204 | no-envelope check | `if` (inside the Move listener) | `toEnvelopeId === ""` → `Add an envelope first.` |
 | 205–209 | amount check | inside the Move listener | `getAmountError(amountText)`, shown in `move-message` |
 | 210–213 | `fromEnvelopeId` | `let` (inside the Move listener) | Starts as `fromValue`; set to `null` when it's `"available"` |
-| 221 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
-| 222 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 224–226 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
-| 228–233 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
-| 229 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
-| 235–240 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
+| 214–217 | not-enough-in-Available guard | `if` (inside the Move listener) | `fromEnvelopeId === null && amountCents > getAvailable(transactions)` → `Not enough in Available ($…).` |
+| 225 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
+| 226 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 228–230 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 232–237 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 233 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
+| 239–244 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
 
 ### Page elements (`index.html`)
 
@@ -192,12 +194,13 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 
 ## Small fixes
 
-- **Optional:** line 194 names the Move form `moveFrom`. It holds the **form** (`move-form`), so `moveForm` would match `moneyInForm` and `envForm`, and won't be confused with the From dropdown (`move-from`) later. If you rename it, change line 195 too.
-- **Optional:** line 202 has no `;` at the end. It works without it.
-- **Optional:** `index.html` line 8 is `<title>Document</title>`. That's the text on the browser tab, and later the name under the Home Screen icon. Change `Document` to something like `Envelope Budget`.
-- **Optional, looks only:** line 98 is `};`. The `;` after an `if` block's `}` isn't needed (it's harmless). Your other `if` blocks end with just `}`.
+- **Optional, looks only:** line 98 is `};`. The `;` after an `if` block's `}` isn't needed (it's harmless).
 
-(Dec 16: added the `;` on line 140; changed the 3 step-4 messages to `money-in-message`; fixed the missing `)` on line 20, and moved `amountCents` inside the Money in listener.)
+(Dec 21: renamed `moveFrom` → `moveForm`, added the `;` on line 202.)
+
+### Worth knowing: the guard pattern
+
+A **guard** checks "does the data allow this?" at the start of an action and stops it with a message if not. Your listeners all follow: read → guards → change → save → draw → message.
 
 ### Worth knowing: an id must be unique
 
@@ -221,7 +224,7 @@ Code **outside** any function runs once, top to bottom, when the page loads. Cod
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 168) uses `createEnvelope`, which is written below it (line 224). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 168) uses `createEnvelope`, which is written below it (line 228). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
@@ -233,109 +236,101 @@ Your click listeners (lines 116 and 133) are arrow functions, `() => { }`. Your 
 
 ---
 
-## Next step (Chapter 4, step 6): Block moving more than Available
+## Next step (Chapter 4, step 7): Envelopes in the From dropdown
 
-You can't move more than you have. If From is Available and the amount is **more than** what's in Available, the move is blocked with a message like `Not enough in Available ($64.50).` Moving **exactly** everything that's there is allowed.
+**Goal:** From lists `Available` **and** every envelope, so you can move money envelope → envelope. JavaScript now builds the whole From dropdown, including `Available`.
 
-### New concept: asking for the current balance inside a check
+### New concept: one element, one place
 
-You already have the function that knows how much is in Available: `getAvailable(transactions)` (line 51). Until now only `renderEnvelopes` called it, to **show** the number. A check can call it too, to **compare** against it. The call runs first and gives back a number in cents, then `>` compares:
+An element can only be in **one** place on the page: `append`ing it somewhere else **moves** it. So each envelope needs **two** `<option>`s, one for To and one for From.
 
-| Available (cents) | `amountCents` | `amountCents > getAvailable(transactions)` | Result |
-|---|---|---|---|
-| `6450` | `20000` ($200) | `true` | blocked |
-| `6450` | `6451` ($64.51) | `true` | blocked |
-| `6450` | `6450` ($64.50) | `false` | allowed: moves everything |
-| `6450` | `100` ($1) | `false` | allowed |
-
-`>` (more than), not `>=` (more than or equal), so moving the exact balance goes through.
+| Code | Result |
+|---|---|
+| `moveTo.append(option); moveFrom.append(option);` | ❌ option only in **From** (moved); To ends up empty |
+| `moveTo.append(option); moveFrom.append(fromOption);` | ✅ one in each |
 
 ### Where
 
-File `script.js`, in your Move listener, between the Available → `null` `if` and the `push`:
+**`script.js`**, in `renderMoveOptions`:
 
 ```js
-210    let fromEnvelopeId = fromValue;
-211    if (fromValue === "available") {
-212      fromEnvelopeId = null;
-213    }
-214    transactions.push(createMove(amountCents, fromEnvelopeId, toEnvelopeId));
+150    const moveTo = document.getElementById("move-to");
+151    moveTo.replaceChildren();
+       // ← Part 1 here
+152    for (let envelope of envelopes) {
+…
+156      moveTo.append(option);
+         // ← Part 2 here
+157    }
 ```
 
-The new check goes between line 213 and line 214.
+**`index.html`**, line 26: the `Available` option (Part 3).
 
 ### What to write
 
-1. **Write** an `if` with **two** conditions joined by `&&`: `fromEnvelopeId === null` (the money comes from Available) **and** `amountCents > getAvailable(transactions)` (it's more than what's there).
-2. Inside it: **set** the text of `move-message` to `"Not enough in Available (" + formatCents(getAvailable(transactions)) + ")."`, then `return;`.
+**Part 1** (between 151 and 152):
+1. `const moveFrom` = the `move-from` dropdown, then `moveFrom.replaceChildren();`
+2. `const availableOption` = a new `"option"`; set `.value` to `"available"`, `.textContent` to `"Available"`; append it to `moveFrom`.
 
-Watch the punctuation in the message: the text before ends with `(`, and the text after is `).` (closing parenthesis, then period).
+**Part 2** (between 156 and 157, inside the loop):
+3. `const fromOption` = a new `"option"`; set `.value` to `envelope.id`, `.textContent` to `envelope.name`; append it to `moveFrom`.
+
+**Part 3** (`index.html`):
+4. Delete line 26, `<option value="available">Available</option>`. Leave `<select id="move-from">` and `</select>` on lines 25 and 27.
 
 ### Why there
 
-- **After line 213, not before:** the check uses `fromEnvelopeId`, which only becomes `null` on line 212.
-- **`fromEnvelopeId === null &&` in front:** in step 7, From can also be an envelope. Then Available's balance doesn't matter, so this check must only apply to moves **from Available**.
-- **Before the `push`:** `return;` stops it before anything is logged or saved.
-- **`getAvailable(transactions)` at the moment of the click:** it adds up `transactions` as they are right now, including the money in and moves you just did.
-
-### Design notes: the "guard" pattern
-
-**What you're building:** a **guard**. A guard is a check at the start of an action that asks "does the data allow this?" and stops the action with a message if the answer is no. Your listeners already have several: the empty-name check, `getAmountError`, `Add an envelope first.` This one is the first guard that asks about your **money**, not just about what was typed.
-
-**Why it fits this project:** the whole point of an envelope budget is that you can only give out money you actually have. Your Available number is calculated from `transactions` every time, so the guard can ask for the true current number at the moment of the click, with `getAvailable(transactions)`, instead of trusting a number that was shown on the page earlier.
-
-**The same pattern in other tools:**
-
-| Tool | The guard | Its message |
-|---|---|---|
-| A bank app | Transfer amount > account balance | "Insufficient funds" |
-| An online store | Quantity in cart > items in stock | "Only 3 left" |
-| A game shop | Item price > gold you have | "Not enough gold" |
-| An inventory app, like your cafe tracker | Using more of an item than is on hand | "Only 2 bags of beans on hand" |
-
-Every one has the same shape: **read the current amount → compare → stop with a message, or let it through.**
-
-**What if it's in a different place?**
-
-| Where the check goes | What happens |
+| Rule | Reason |
 |---|---|
-| ✅ After line 213, before the `push` | Correct: `fromEnvelopeId` is ready, nothing is logged yet |
-| ❌ After the `push` (line 214) | The move is already in `transactions`. `return;` stops the save and the redraw, but the bad move stays in memory, and the next save (any other change) writes it to your data |
-| ❌ Before line 210 | `fromEnvelopeId` doesn't exist yet: `Uncaught ReferenceError: Cannot access 'fromEnvelopeId' before initialization` |
-| ⚠️ Before the amount check (line 205) | Works, but a bad amount like `abc` gives `NaN`, and `NaN > …` is `false`, so the guard waves it through to the amount check anyway. Keeping "is the typed amount valid?" first, then "is there enough?", reads in a logical order |
+| `replaceChildren()` on From | Same as To: without it, every redraw adds copies |
+| `Available` added **before** the loop | So it's the first choice (the default) |
+| Delete the HTML option | JavaScript makes it now; one source, no duplicate |
+| `"available"` exactly | The Move listener checks `fromValue === "available"` (line 211) |
+
+### Design notes: rebuild from data
+
+**Pattern:** the dropdown is **rebuilt from your data** on every draw, the same as the envelope list. The page never keeps its own copy, so it can't fall out of date.
+
+| Tool | Rebuilt from data |
+|---|---|
+| Bank app | "From account" list = your accounts |
+| Email | Folder list = your folders |
+| Your app | From / To = `envelopes` |
+
+| Placement | Result |
+|---|---|
+| ✅ Part 1 before the loop | `Available` first, then envelopes |
+| ❌ Part 1 inside the loop | From is emptied on every pass; only the last envelope survives |
+| ❌ Keep the HTML option too | Works, but `Available` is defined in two places |
 
 ### Checks
 
-Note your Available amount first. In these checks, `<Available>` means that amount.
-
-| Do this | Expected |
+| Do | Expected |
 |---|---|
-| Move an amount bigger than `<Available>` (e.g. `99999`) | `Not enough in Available (<Available>).`, e.g. `Not enough in Available ($64.50).` Nothing changes |
-| Move `<Available>` + `0.01` | Blocked, the same message |
-| Console: `transactions.length` before and after a blocked move | The same number |
-| Move exactly `<Available>` | `Moved <Available>`. Available is **$0.00** |
-| Then move `0.01` | `Not enough in Available ($0.00).` |
-| Add money in, then move a small amount | Allowed again |
+| Open From | `Available`, then each envelope, in list order |
+| Open To | Each envelope (no `Available`), the same as before |
+| Console: `document.getElementById("move-from").value` | `"available"` (the first choice) |
+| Add / rename / delete an envelope | Both dropdowns update |
+| Move `1` from Available | Still works: `Moved $1.00` |
 
-If you'd rather not move everything out of Available for the exact-amount check, run it in the Console against a small made-up list instead: this checks the same comparison:
+**Not guarded yet:** choosing an envelope in From already moves money between envelopes, but the same-envelope and not-enough checks come in step 8. Test it only with tiny amounts.
 
-```js
-100 > getAvailable([createMoneyIn(100, "test")])
-```
+### Gotchas
 
-`false` means $1.00 out of $1.00 is allowed.
+| Symptom | Fix |
+|---|---|
+| To is empty, From has the envelopes | You appended `option` to both; From needs its own `fromOption` |
+| From has only the last envelope | Part 1 ended up inside the loop |
+| Every move says `Add an envelope first.` | Same as the first row: To is empty |
+| From has envelopes but no `Available` | `availableOption` is missing, or wasn't appended |
 
-**Gotcha:** if every move is blocked, even small ones, check `>`: it should be `amountCents > getAvailable(…)`, not `<`.
+I tested this on a copy of your files, including the first gotcha (To came out empty).
 
-**Gotcha:** if the message shows `Not enough in Available (6450).`, the `formatCents(…)` around `getAvailable(transactions)` is missing.
-
-**Gotcha:** if the Console shows `Uncaught SyntaxError` and the page doesn't load, count the quote marks and parentheses in the message line: 3 pieces joined with 2 `+`.
-
-**Commit message suggestion:** `Block moving more than Available`
+**Commit:** `Add envelopes to the From dropdown`
 
 ---
 
 ## Coming up (Chapter 4)
 
-- **Step 7, envelope → envelope:** add the envelopes to the From dropdown too, block moving an envelope into itself, and block moving more than that envelope has
-- **Later (your idea, Dec 20): more than one Available.** A cash Available and a credit card balance: purchases go on the card, and you pay the card from cash. Written down in the spec; we'll plan it after Chapter 4.
+- **Step 8, guard envelope moves:** block From = To (`Choose two different envelopes.`), and block moving more than the From envelope has (same guard as step 6, with `getEnvelopeBalance`)
+- **After Chapter 4 (your idea, Dec 20): more than one Available**, cash + a credit card balance. In the spec; we'll plan it then.

@@ -149,11 +149,21 @@ function renderEnvelopes() {
 function renderMoveOptions() {
   const moveTo = document.getElementById("move-to");
   moveTo.replaceChildren();
+  const moveFrom = document.getElementById("move-from")
+  moveFrom.replaceChildren();
+  const availableOption = document.createElement("option");
+  availableOption.value = "available";
+  availableOption.textContent = "Available";
+  moveFrom.append(availableOption);
   for (let envelope of envelopes) {
     const option = document.createElement("option");
     option.value = envelope.id;
     option.textContent = envelope.name;
     moveTo.append(option);
+    const fromOption = document.createElement("option");
+    fromOption.value = envelope.id;
+    fromOption.textContent = envelope.name;
+    moveFrom.append(fromOption);
   }
 };
 
