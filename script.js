@@ -191,15 +191,15 @@ moneyInForm.addEventListener("submit", function (event) {
   document.getElementById("money-in-message").textContent = "Added: " + formatCents(amountCents);
 });
 
-const moveFrom = document.getElementById("move-form");
-moveFrom.addEventListener("submit", function (event) {
+const moveForm = document.getElementById("move-form");
+moveForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const fromValue = document.getElementById("move-from").value;
   const toEnvelopeId = document.getElementById("move-to").value;
   const amountText = document.getElementById("move-amount").value.trim();
   const amountCents = dollarsToCents(amountText);
   if (toEnvelopeId === "") {
-    document.getElementById("move-message").textContent = "Add an envelope first."
+    document.getElementById("move-message").textContent = "Add an envelope first.";
     return;
   }
   const amountError = getAmountError(amountText);
@@ -210,6 +210,10 @@ moveFrom.addEventListener("submit", function (event) {
   let fromEnvelopeId = fromValue;
   if (fromValue === "available") {
     fromEnvelopeId = null;
+  }
+  if (fromEnvelopeId === null && amountCents > getAvailable(transactions)) {
+    document.getElementById("move-message").textContent = "Not enough in Available (" + formatCents(getAvailable(transactions)) + ").";
+    return;
   }
   transactions.push(createMove(amountCents, fromEnvelopeId, toEnvelopeId));
   saveData();
