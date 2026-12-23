@@ -11,7 +11,8 @@ _Last updated: Tue Dec 22, 2026_
 - **Done:** Chapters 1–3. Envelopes: add, rename, delete (protected when they have transactions). **Money in** from the page, with input checks. **Everything is saved** to `localStorage` after every change and **loaded when the page opens**. The app starts **blank** (no sample data): you're using it with your real data now.
 - **Chapter 4 done** (Dec 22). Moves work Available → envelope and envelope → envelope, with 5 guards: no envelope, bad amount, not enough in Available, same envelope, not enough in that envelope.
 - **Decided (Dec 22): cash + credit card.** Two lines at the top: **Available** (cash) and **Credit card** (what's owed, already taken from envelopes). Purchases pick Cash or Credit card; Pay card lowers the card line. One card in v1; the card line is always shown. Full rules in the spec.
-- **Next:** Chapter 5, step 1: **`createPurchase`** (details at the bottom). One small fix first (below).
+- **Chapter 5 so far:** step 1 done: `createPurchase` builds purchase transactions (`paidWith: "cash"` or `"card"`).
+- **Next:** Chapter 5, step 2: **`getCardBalance`** (details at the bottom).
 - **⚠️ Real data:** don't run `localStorage.removeItem("envelope-budget")` unless you want to wipe everything. Backup (Export / Import) comes in Chapter 7.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
@@ -97,9 +98,11 @@ Checked by running your code on Dec 22:
 | Open From | `Available`, then every envelope (built by JavaScript) |
 | Open To | Every envelope, no `Available` |
 | Add / rename / delete an envelope | Both dropdowns update |
-| Rent → Rent | `Choose two different envelopes` (needs a period, see Small fixes) |
+| Rent → Rent | `Choose two different envelopes.` |
 | Rent → Food, more than Rent has | `Not enough in that envelope ($10.00).` |
 | Rent → Food `4`, then Food → Rent `4` | Both move; **Available unchanged** |
+| Console: `createPurchase(2000, "groceries", "env-test", "card")` | `{…, type: "purchase", amountCents: 2000, description: "groceries", date: "<today>", envelopeId: "env-test", paidWith: "card"}` |
+| `getEnvelopeBalance` / `getAvailable` on a test list with $100 in, $50 moved, $20 card purchase | `3000` / `5000` |
 
 The rows above that mention Rent, Food or Travel were checked with the old sample data; the same behavior applies to your real envelopes.
 
@@ -176,6 +179,7 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 250–255 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
 | 251 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
 | 257–262 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
+| 264–269 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
 
 ### Page elements (`index.html`)
 
@@ -206,11 +210,9 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 
 ## Small fixes
 
-- **Open (Dec 22):** line 229's message is `"Choose two different envelopes"`: add the period at the end, `"Choose two different envelopes."`, so it matches your other messages.
-- **Optional:** line 152 is missing its `;`.
 - **Optional, looks only:** line 98 is `};`. The `;` after an `if` block's `}` isn't needed (it's harmless).
 
-(Dec 21: renamed `moveFrom` → `moveForm`, added the `;` on line 202.)
+(Dec 22: added the period on line 229 and the `;` on line 152.)
 
 ### Worth knowing: the guard pattern
 
@@ -250,83 +252,92 @@ Your click listeners (lines 116 and 133) are arrow functions, `() => { }`. Your 
 
 ---
 
-## Next step (Chapter 5, step 1): `createPurchase(amountCents, description, envelopeId, paidWith)`
+## Next step (Chapter 5, step 2): `getCardBalance(transactions)`
 
-**Goal:** a function that builds one `"purchase"` transaction with today's date, and records whether it was paid with **cash** or the **card**. It only builds the object, like `createMove`; the purchase form calls it in a later step.
+**Goal:** a function that calculates what's owed on the credit card: **+** every purchase paid with `"card"`, **−** every `"card payment"`. Cash purchases don't count.
 
-### Chapter 5 plan (cash + credit card, decided Dec 22)
+### New concept: none. Same shape as `getAvailable`
 
-| Action | Envelope | Available | Credit card |
-|---|---|---|---|
-| Purchase paid with `"card"` | − amount | — | + amount |
-| Purchase paid with `"cash"` | − amount | — | — |
-| Pay card (later step) | — | — | − amount |
+`getAvailable` (lines 51–61) is the model: start at `0`, loop, add for one kind of transaction, subtract for another, return the total.
 
-Your `getEnvelopeBalance` already subtracts purchases (line 73), so envelopes work as soon as purchases have this shape.
+```js
+51  function getAvailable(transactions) {
+52    let total = 0
+53    for (let transaction of transactions) {
+54      if (transaction.type === "money in") {
+55        total += transaction.amountCents;
+56      } else if (transaction.type === "move" && transaction.fromEnvelopeId === null) {
+57        total -= transaction.amountCents;
+58      }
+59    }
+60    return total;
+61  };
+```
 
-### New concept: none. Only `paidWith` is new
-
-`paidWith` works like `type`: one of a few **fixed texts**, `"cash"` or `"card"`. Code compares it exactly, so the spelling must match everywhere.
+| Transaction | `getAvailable` | `getCardBalance` |
+|---|---|---|
+| Money in | + | — |
+| Move from Available | − | — |
+| Purchase, `paidWith: "card"` | — | **+** |
+| Purchase, `paidWith: "cash"` | — | — |
+| `type: "card payment"` (step 8) | — | **−** |
 
 ### Where
 
-At the very **bottom** of `script.js`, after `createMove` (lines 257–262). Leave an empty line first.
+Right after `getAvailable`, between lines 61 and 63:
+
+```js
+61  };
+62
+    // ← new function here (empty line above and below)
+63  function getEnvelopeBalance(targetEnvelopeId, transactions) {
+```
 
 ### What to write
 
-1. `function createPurchase(amountCents, description, envelopeId, paidWith)`
-2. `today`, the same as in `createMove`
-3. **Return** an object with these 7 properties, in order:
-
-| Property | Value |
-|---|---|
-| `id` | `"t-" + crypto.randomUUID()` |
-| `type` | `"purchase"` (copy it from line 73) |
-| `amountCents` | parameter |
-| `description` | parameter |
-| `date` | `today` |
-| `envelopeId` | parameter |
-| `paidWith` | parameter |
+1. `function getCardBalance(transactions)`
+2. `let total = 0;`
+3. A `for...of` loop over `transactions` with `transaction`, the same as line 53.
+4. Inside it: `if` the type is `"purchase"` **and** `transaction.paidWith === "card"` → `total += transaction.amountCents;`
+5. `else if` the type is `"card payment"` → `total -= transaction.amountCents;`
+6. After the loop: `return total;`
 
 ### Why there
 
 | Rule | Reason |
 |---|---|
-| At the bottom, with the other `create…` functions | All 4 build new data objects |
-| `envelopeId` (not `toEnvelopeId`) | Line 73 checks `transaction.envelopeId` |
-| `type` copied from line 73 | One letter off and envelopes ignore every purchase |
+| Next to `getAvailable` | Both calculate a top line (Available, Credit card) |
+| `&& transaction.paidWith === "card"` | Without it, cash purchases would count as card debt |
+| `"card payment"` now, even though nothing creates it yet | Step 8 adds Pay card; this function will already handle it |
 
-### Design notes: a "factory" function
+### Design notes: calculate, don't store
 
-**Pattern:** a **factory** is a function whose only job is to build a correctly shaped object. Every purchase then has the same shape, so every function that reads purchases can trust it.
+**Pattern:** the card balance is **never saved**; it's recalculated from `transactions` every time. It can't drift out of sync, and deleting a transaction (Chapter 6) fixes every balance automatically.
 
-| Tool | Factory |
+| Tool | Calculated, not stored |
 |---|---|
-| Online store | `createOrder(items, address)` |
-| Game | `createEnemy(type, level)` |
-| Your app | `createEnvelope`, `createMoneyIn`, `createMove`, `createPurchase` |
+| Bank app | Balance = all deposits − all withdrawals |
+| Spreadsheet | `=SUM(B2:B50)` updates when a row changes |
+| Your app | `getAvailable`, `getEnvelopeBalance`, `getCardBalance` |
 
 | If… | Result |
 |---|---|
-| ✅ Objects come from the factory | The shape is always the same |
-| ❌ Objects are typed out by hand in each listener | Easy to miss a property or misspell `"purchase"`, and balances silently go wrong |
+| ✅ Calculate from `transactions` | Always correct |
+| ❌ Keep a `cardBalance` variable and `+=` it in each listener | Miss one listener (or a delete) and the number is wrong forever |
 
 ### Checks
 
-These use a made-up list in `[ … ]`, so your data isn't touched:
+Paste this made-up list into the Console first (your data isn't touched). It has $20 + $5 on the card, $15 in cash, and a $10 card payment:
 
 ```js
-const testList = [createMoneyIn(10000, "test"), createMove(5000, null, "env-test"), createPurchase(2000, "groceries", "env-test", "card")];
+const cardList = [createPurchase(2000, "groceries", "env-test", "card"), createPurchase(1500, "lunch", "env-test", "cash"), createPurchase(500, "coffee", "env-test", "card"), { type: "card payment", amountCents: 1000 }];
 ```
-
-Paste that line into the Console first, then:
 
 | Console | Expected |
 |---|---|
-| `createPurchase(2000, "groceries", "env-test", "card")` | `{id: "t-…", type: "purchase", amountCents: 2000, description: "groceries", date: "<today>", envelopeId: "env-test", paidWith: "card"}` |
-| `getEnvelopeBalance("env-test", testList)` | `3000` ($50 moved in − $20 spent) |
-| `getAvailable(testList)` | `5000` (purchases don't touch Available) |
-| `transactions.length` | Unchanged |
+| `getCardBalance(cardList)` | `1500` ($20 + $5 − $10; the $15 cash lunch doesn't count) |
+| `getCardBalance([])` | `0` |
+| `getCardBalance(transactions)` | `0` (no card purchases yet) |
 
 I tested this on a copy of your file: every row matched.
 
@@ -334,22 +345,19 @@ I tested this on a copy of your file: every row matched.
 
 | Symptom | Fix |
 |---|---|
-| `getEnvelopeBalance` gives `5000` | `type` isn't exactly `"purchase"`, or the property is named something other than `envelopeId` |
-| `paidWith` missing from the result | It wasn't added to the object |
-| `Uncaught SyntaxError: Identifier 'testList' has already been declared` | You pasted the `testList` line twice; reload the page and paste it once |
+| `getCardBalance(cardList)` gives `3000` | The `paidWith === "card"` check is missing (cash is counted) |
+| It gives `2500` | The card payment isn't subtracted: check `"card payment"` (with the space) and `-=` |
+| It gives `undefined` | `return total;` is missing or inside the loop |
 
-**Commit:** `Add createPurchase`
-
-**Small fix first:** line 229, add the period: `"Choose two different envelopes."` Optional: line 152 is missing its `;`.
+**Commit:** `Add getCardBalance`
 
 ---
 
 ## Coming up (Chapter 5)
 
-- **Step 2:** `getCardBalance(transactions)`: card purchases − card payments
 - **Step 3:** the Credit card line on the page, under Available
-- **Step 4–5:** the purchase form (envelope, Paid with Cash / Credit card, amount, description) and its dropdown
-- **Step 6:** the purchase listener (overspend: warning, still goes through)
+- **Step 4–5:** purchase form (envelope, Paid with Cash / Credit card, amount, description) + its envelope dropdown
+- **Step 6:** purchase listener (overspend: warning, still goes through)
 - **Step 7:** negative balances in red
 - **Step 8:** Pay card (can't pay more than is owed)
 - **Step 9:** target progress bars

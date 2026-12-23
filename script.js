@@ -60,6 +60,18 @@ function getAvailable(transactions) {
   return total;
 };
 
+function getCardBalance(transactions) {
+  let total = 0;
+  for (let transaction of transactions) {
+    if (transaction.type === "purchase" && transaction.paidWith === "card") {
+      total += transaction.amountCents;
+    } else if (transaction.type === "card payment") {
+      total -= transaction.amountCents;
+    }
+  }
+  return total;
+};
+
 function getEnvelopeBalance(targetEnvelopeId, transactions) {
   let balance = 0
   for (let transaction of transactions) {
@@ -149,7 +161,7 @@ function renderEnvelopes() {
 function renderMoveOptions() {
   const moveTo = document.getElementById("move-to");
   moveTo.replaceChildren();
-  const moveFrom = document.getElementById("move-from")
+  const moveFrom = document.getElementById("move-from");
   moveFrom.replaceChildren();
   const availableOption = document.createElement("option");
   availableOption.value = "available";
@@ -226,7 +238,7 @@ moveForm.addEventListener("submit", function (event) {
     return;
   }
   if (fromEnvelopeId === toEnvelopeId) {
-    document.getElementById("move-message").textContent = "Choose two different envelopes";
+    document.getElementById("move-message").textContent = "Choose two different envelopes.";
     return;
   }
   if (fromEnvelopeId !== null && amountCents > getEnvelopeBalance(fromEnvelopeId, transactions)) {
