@@ -260,3 +260,10 @@ function createMove(amountCents, fromEnvelopeId, toEnvelopeId) {
     id: "t-" + crypto.randomUUID(), type: "move", amountCents: amountCents, description: "move", date: today, fromEnvelopeId: fromEnvelopeId, toEnvelopeId: toEnvelopeId
   };
 };
+
+function createPurchase(amountCents, description, envelopeId, paidWith) {
+  const today = new Date().toLocaleDateString("en-CA");
+  return {
+    id: "t-" + crypto.randomUUID(), type: "purchase", amountCents: amountCents, description: description, date: today, envelopeId: envelopeId, paidWith: paidWith
+  };
+};
