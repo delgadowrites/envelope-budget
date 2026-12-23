@@ -11,8 +11,8 @@ _Last updated: Tue Dec 22, 2026_
 - **Done:** Chapters 1–3. Envelopes: add, rename, delete (protected when they have transactions). **Money in** from the page, with input checks. **Everything is saved** to `localStorage` after every change and **loaded when the page opens**. The app starts **blank** (no sample data): you're using it with your real data now.
 - **Chapter 4 done** (Dec 22). Moves work Available → envelope and envelope → envelope, with 5 guards: no envelope, bad amount, not enough in Available, same envelope, not enough in that envelope.
 - **Decided (Dec 22): cash + credit card.** Two lines at the top: **Available** (cash) and **Credit card** (what's owed, already taken from envelopes). Purchases pick Cash or Credit card; Pay card lowers the card line. One card in v1; the card line is always shown. Full rules in the spec.
-- **Chapter 5 so far:** step 1 done: `createPurchase` builds purchase transactions (`paidWith: "cash"` or `"card"`).
-- **Next:** Chapter 5, step 2: **`getCardBalance`** (details at the bottom).
+- **Chapter 5 so far:** steps 1–2 done: `createPurchase` builds purchase transactions (`paidWith: "cash"` or `"card"`), and `getCardBalance` calculates what's owed on the card.
+- **Next:** Chapter 5, step 3: **the Credit card line** (details at the bottom).
 - **⚠️ Real data:** don't run `localStorage.removeItem("envelope-budget")` unless you want to wipe everything. Backup (Export / Import) comes in Chapter 7.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
@@ -103,6 +103,8 @@ Checked by running your code on Dec 22:
 | Rent → Food `4`, then Food → Rent `4` | Both move; **Available unchanged** |
 | Console: `createPurchase(2000, "groceries", "env-test", "card")` | `{…, type: "purchase", amountCents: 2000, description: "groceries", date: "<today>", envelopeId: "env-test", paidWith: "card"}` |
 | `getEnvelopeBalance` / `getAvailable` on a test list with $100 in, $50 moved, $20 card purchase | `3000` / `5000` |
+| Console: `getCardBalance(cardList)` ($20 + $5 card, $15 cash, $10 card payment) | `1500` |
+| Console: `getCardBalance([])` / `getCardBalance(transactions)` | `0` / `0` |
 
 The rows above that mention Rent, Food or Travel were checked with the old sample data; the same behavior applies to your real envelopes.
 
@@ -125,61 +127,62 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 33–39 | `getTotalCents(transactions)` | function (practice) | Adds up every `amountCents`. The app doesn't use it |
 | 41–49 | `getMoneyIn(transactions)` | function (practice) | Adds up only `"money in"`. The app doesn't use it |
 | 51–61 | `getAvailable(transactions)` | function | Money in − moves **from Available** (`fromEnvelopeId === null`, line 56) |
-| 63–78 | `getEnvelopeBalance(targetEnvelopeId, transactions)` | function | One envelope's balance: moved in (line 67) − moved out (line 70) − spent (line 73) |
-| 80–87 | `hasTransactions(targetEnvelopeId, transactions)` | function | `true` as soon as one transaction's `envelopeId`, `toEnvelopeId` or `fromEnvelopeId` matches; `false` if none do |
-| 89–92 | `saveData()` | function | Saves `{ envelopes, transactions }` as JSON text in `localStorage` under the key `"envelope-budget"` |
-| 90 | `data` | variable (inside `saveData`) | The object being saved |
-| 94–102 | `loadData()` | function | Reads `"envelope-budget"`; if nothing is saved, stops; otherwise `JSON.parse`s it and replaces `envelopes` and `transactions` |
-| 95 | `savedText` | variable (inside `loadData`) | The saved text, or `null` if nothing is saved |
-| 99 | `saved` | variable (inside `loadData`) | The parsed object: `{ envelopes: […], transactions: […] }` |
-| 104–147 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, adds one `<li>` (with Rename and Delete buttons) per envelope, then rebuilds the To dropdown |
-| 106 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
-| 108 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
-| 109 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
-| 110 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text |
-| 112 | `renameButton` | variable (inside the loop) | The current envelope's Rename button |
-| 116–128 | the Rename click listener | arrow function | Asks for a name, stops on Cancel or blank, otherwise changes `envelope.name` (line 125), saves (126), redraws (127) |
-| 117 | `typedName` | variable (inside the Rename listener) | What `prompt` returned, or `null` on Cancel |
-| 121 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
-| 129 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button |
-| 133–143 | the Delete click listener | arrow function | Blocked with `Can't delete <name>: it has transactions.` (lines 134–137); otherwise removes it (line 139), shows `Deleted: <name>`, saves (141), redraws (142) |
-| 138 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes` |
-| 146 | `renderMoveOptions();` | call (inside `renderEnvelopes`, after the loop) | Rebuilds the To dropdown on every draw |
-| 149–168 | `renderMoveOptions()` | function | Rebuilds both dropdowns: From gets `Available` (value `"available"`) then every envelope; To gets every envelope. value = `envelope.id`, text = `envelope.name` |
-| 150 | `moveTo` | variable (inside `renderMoveOptions`) | The To dropdown, `<select id="move-to">` |
-| 152 | `moveFrom` | variable (inside `renderMoveOptions`) | The From dropdown, `<select id="move-from">` |
-| 154 | `availableOption` | variable (inside `renderMoveOptions`) | The `Available` option, made before the loop |
-| 159 | `option` | variable (inside the loop) | The current envelope's option for **To** |
-| 163 | `fromOption` | variable (inside the loop) | The current envelope's option for **From** (an element can only be in one place) |
-| 170 | `envForm` | variable | The add-envelope form |
-| 171–183 | the add-envelope submit listener | function | Empty-name check, then adds the envelope (line 168), saves (179), redraws (180), empties the box, shows `Added: <name>` |
-| 173 | `inputValue` | variable (inside the add-envelope listener) | The typed name, spaces removed |
-| 185 | `moneyInForm` | variable | The Money in form |
-| 186–202 | the Money in submit listener | function | Stops the reload, reads both boxes, checks the amount with `getAmountError`, then adds the money-in transaction (196), saves (197), redraws (198), empties both boxes, shows `Added: $…` |
-| 188 | `amountText` | variable (inside the Money in listener) | The text in the Amount box, spaces removed |
-| 189 | `descriptionText` | variable (inside the Money in listener) | The text in the Description box, spaces removed |
-| 190 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`, for the transaction and the message |
-| 191 | `amountError` | variable (inside the Money in listener) | `getAmountError(amountText)`: a message, or `""` |
-| 192–195 | the error `if` | inside the Money in listener | `amountError !== ""` → shows it in `money-in-message` and stops |
-| 204 | `moveForm` | variable | The Move money form, `<form id="move-form">` |
-| 205–241 | the Move submit listener | function connected to `moveForm` | Reads From / To / Amount; guards: no envelopes, bad amount, more than Available; turns `"available"` into `null`; then adds the move (236), saves (237), redraws (238), empties the Amount box, shows `Moved $…` |
-| 207 | `fromValue` | variable (inside the Move listener) | From's `.value`: `"available"` (or an envelope id, step 7) |
-| 208 | `toEnvelopeId` | variable (inside the Move listener) | To's `.value`: the chosen envelope's id, or `""` with no envelopes |
-| 209 | `amountText` | variable (inside the Move listener) | The move Amount text, spaces removed |
-| 210 | `amountCents` | variable (inside the Move listener) | `dollarsToCents(amountText)` |
-| 211–214 | no-envelope check | `if` (inside the Move listener) | `toEnvelopeId === ""` → `Add an envelope first.` |
-| 215–219 | amount check | inside the Move listener | `getAmountError(amountText)`, shown in `move-message` |
-| 220–223 | `fromEnvelopeId` | `let` (inside the Move listener) | Starts as `fromValue`; set to `null` when it's `"available"` |
-| 224–227 | not-enough-in-Available guard | `if` (inside the Move listener) | `fromEnvelopeId === null && amountCents > getAvailable(transactions)` → `Not enough in Available ($…).` |
-| 228–231 | same-envelope guard | `if` (inside the Move listener) | `fromEnvelopeId === toEnvelopeId` → `Choose two different envelopes.` |
-| 232–235 | not-enough-in-envelope guard | `if` (inside the Move listener) | `fromEnvelopeId !== null && amountCents > getEnvelopeBalance(fromEnvelopeId, transactions)` → `Not enough in that envelope ($…).` |
-| 243 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
-| 244 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 246–248 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
-| 250–255 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
-| 251 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
-| 257–262 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
-| 264–269 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
+| 63–73 | `getCardBalance(transactions)` | function | What's owed on the card: + purchases with `paidWith === "card"` (line 66), − `"card payment"`s (line 68) |
+| 75–90 | `getEnvelopeBalance(targetEnvelopeId, transactions)` | function | One envelope's balance: moved in (line 79) − moved out (line 82) − spent (line 85) |
+| 92–99 | `hasTransactions(targetEnvelopeId, transactions)` | function | `true` as soon as one transaction's `envelopeId`, `toEnvelopeId` or `fromEnvelopeId` matches; `false` if none do |
+| 101–104 | `saveData()` | function | Saves `{ envelopes, transactions }` as JSON text in `localStorage` under the key `"envelope-budget"` |
+| 102 | `data` | variable (inside `saveData`) | The object being saved |
+| 106–114 | `loadData()` | function | Reads `"envelope-budget"`; if nothing is saved, stops; otherwise `JSON.parse`s it and replaces `envelopes` and `transactions` |
+| 107 | `savedText` | variable (inside `loadData`) | The saved text, or `null` if nothing is saved |
+| 111 | `saved` | variable (inside `loadData`) | The parsed object: `{ envelopes: […], transactions: […] }` |
+| 116–159 | `renderEnvelopes()` | function | Builds the page: shows Available, empties the list, adds one `<li>` (with Rename and Delete buttons) per envelope, then rebuilds the To dropdown |
+| 118 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
+| 120 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
+| 121 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
+| 122 | `balanceText` | variable (inside the loop) | The current envelope's balance as dollar text |
+| 124 | `renameButton` | variable (inside the loop) | The current envelope's Rename button |
+| 128–140 | the Rename click listener | arrow function | Asks for a name, stops on Cancel or blank, otherwise changes `envelope.name` (line 137), saves (138), redraws (139) |
+| 129 | `typedName` | variable (inside the Rename listener) | What `prompt` returned, or `null` on Cancel |
+| 133 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
+| 141 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button |
+| 145–155 | the Delete click listener | arrow function | Blocked with `Can't delete <name>: it has transactions.` (lines 146–149); otherwise removes it (line 151), shows `Deleted: <name>`, saves (153), redraws (154) |
+| 150 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes` |
+| 158 | `renderMoveOptions();` | call (inside `renderEnvelopes`, after the loop) | Rebuilds the To dropdown on every draw |
+| 161–180 | `renderMoveOptions()` | function | Rebuilds both dropdowns: From gets `Available` (value `"available"`) then every envelope; To gets every envelope. value = `envelope.id`, text = `envelope.name` |
+| 162 | `moveTo` | variable (inside `renderMoveOptions`) | The To dropdown, `<select id="move-to">` |
+| 164 | `moveFrom` | variable (inside `renderMoveOptions`) | The From dropdown, `<select id="move-from">` |
+| 166 | `availableOption` | variable (inside `renderMoveOptions`) | The `Available` option, made before the loop |
+| 171 | `option` | variable (inside the loop) | The current envelope's option for **To** |
+| 175 | `fromOption` | variable (inside the loop) | The current envelope's option for **From** (an element can only be in one place) |
+| 182 | `envForm` | variable | The add-envelope form |
+| 183–195 | the add-envelope submit listener | function | Empty-name check, then adds the envelope (line 180), saves (191), redraws (192), empties the box, shows `Added: <name>` |
+| 185 | `inputValue` | variable (inside the add-envelope listener) | The typed name, spaces removed |
+| 197 | `moneyInForm` | variable | The Money in form |
+| 198–214 | the Money in submit listener | function | Stops the reload, reads both boxes, checks the amount with `getAmountError`, then adds the money-in transaction (208), saves (209), redraws (210), empties both boxes, shows `Added: $…` |
+| 200 | `amountText` | variable (inside the Money in listener) | The text in the Amount box, spaces removed |
+| 201 | `descriptionText` | variable (inside the Money in listener) | The text in the Description box, spaces removed |
+| 202 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`, for the transaction and the message |
+| 203 | `amountError` | variable (inside the Money in listener) | `getAmountError(amountText)`: a message, or `""` |
+| 204–207 | the error `if` | inside the Money in listener | `amountError !== ""` → shows it in `money-in-message` and stops |
+| 216 | `moveForm` | variable | The Move money form, `<form id="move-form">` |
+| 217–253 | the Move submit listener | function connected to `moveForm` | Reads From / To / Amount; guards: no envelopes, bad amount, more than Available; turns `"available"` into `null`; then adds the move (248), saves (249), redraws (250), empties the Amount box, shows `Moved $…` |
+| 219 | `fromValue` | variable (inside the Move listener) | From's `.value`: `"available"` (or an envelope id, step 7) |
+| 220 | `toEnvelopeId` | variable (inside the Move listener) | To's `.value`: the chosen envelope's id, or `""` with no envelopes |
+| 221 | `amountText` | variable (inside the Move listener) | The move Amount text, spaces removed |
+| 222 | `amountCents` | variable (inside the Move listener) | `dollarsToCents(amountText)` |
+| 223–226 | no-envelope check | `if` (inside the Move listener) | `toEnvelopeId === ""` → `Add an envelope first.` |
+| 227–231 | amount check | inside the Move listener | `getAmountError(amountText)`, shown in `move-message` |
+| 232–235 | `fromEnvelopeId` | `let` (inside the Move listener) | Starts as `fromValue`; set to `null` when it's `"available"` |
+| 236–239 | not-enough-in-Available guard | `if` (inside the Move listener) | `fromEnvelopeId === null && amountCents > getAvailable(transactions)` → `Not enough in Available ($…).` |
+| 240–243 | same-envelope guard | `if` (inside the Move listener) | `fromEnvelopeId === toEnvelopeId` → `Choose two different envelopes.` |
+| 244–247 | not-enough-in-envelope guard | `if` (inside the Move listener) | `fromEnvelopeId !== null && amountCents > getEnvelopeBalance(fromEnvelopeId, transactions)` → `Not enough in that envelope ($…).` |
+| 255 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
+| 256 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 258–260 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 262–267 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 263 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
+| 269–274 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
+| 276–281 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
 
 ### Page elements (`index.html`)
 
@@ -210,9 +213,13 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 
 ## Small fixes
 
-- **Optional, looks only:** line 98 is `};`. The `;` after an `if` block's `}` isn't needed (it's harmless).
+- **Optional, looks only:** line 110 is `};`. The `;` after an `if` block's `}` isn't needed (it's harmless).
 
 (Dec 22: added the period on line 229 and the `;` on line 152.)
+
+### Worth knowing: calculate, don't store
+
+No balance is ever saved. Available, each envelope, and the Credit card line are all **recalculated from `transactions`** on every draw, so they can't drift out of sync.
 
 ### Worth knowing: the guard pattern
 
@@ -236,126 +243,114 @@ You added `placeholder` to all 3 boxes (Dec 16). A placeholder is gray **hint** 
 
 ### Worth knowing: code inside a listener vs. outside it
 
-Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 190) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
+Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 202) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 178) uses `createEnvelope`, which is written below it (line 246). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 190) uses `createEnvelope`, which is written below it (line 258). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
-Your click listeners (lines 116 and 133) are arrow functions, `() => { }`. Your submit listeners (lines 171, 186 and 205) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
+Your click listeners (lines 128 and 145) are arrow functions, `() => { }`. Your submit listeners (lines 183, 198 and 217) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
 
-### Worth knowing: why `envelope.name` still works after `splice` (line 140)
+### Worth knowing: why `envelope.name` still works after `splice` (line 152)
 
-`splice` on line 139 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 140 can still read its name.
+`splice` on line 151 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 152 can still read its name.
 
 ---
 
-## Next step (Chapter 5, step 2): `getCardBalance(transactions)`
+## Next step (Chapter 5, step 3): The Credit card line
 
-**Goal:** a function that calculates what's owed on the credit card: **+** every purchase paid with `"card"`, **−** every `"card payment"`. Cash purchases don't count.
+**Goal:** show two labeled lines at the top, `Available: $50.00` and `Credit card: $0.00`. Right now Available shows only the number, with no label.
 
-### New concept: none. Same shape as `getAvailable`
+### New concept: `<span>`, a labeled number
 
-`getAvailable` (lines 51–61) is the model: start at `0`, loop, add for one kind of transaction, subtract for another, return the total.
+A `<span>` is a small **inline** piece of text inside a line. Give the **number** its own `<span>` with an id, and keep the **label** outside it. `textContent` then replaces only what's inside the span, so the label stays.
 
-```js
-51  function getAvailable(transactions) {
-52    let total = 0
-53    for (let transaction of transactions) {
-54      if (transaction.type === "money in") {
-55        total += transaction.amountCents;
-56      } else if (transaction.type === "move" && transaction.fromEnvelopeId === null) {
-57        total -= transaction.amountCents;
-58      }
-59    }
-60    return total;
-61  };
-```
-
-| Transaction | `getAvailable` | `getCardBalance` |
+| HTML | JavaScript sets the id's text to `"$50.00"` | Page shows |
 |---|---|---|
-| Money in | + | — |
-| Move from Available | − | — |
-| Purchase, `paidWith: "card"` | — | **+** |
-| Purchase, `paidWith: "cash"` | — | — |
-| `type: "card payment"` (step 8) | — | **−** |
+| `<p id="available-amount"></p>` (now) | the whole `<p>` | `$50.00` |
+| `<p>Available: <span id="available-amount"></span></p>` | only the `<span>` | `Available: $50.00` |
+
+**Look-alike:** `<p>` starts a **new line** (a block); `<span>` stays **inside** the line (inline).
 
 ### Where
 
-Right after `getAvailable`, between lines 61 and 63:
+**`index.html`**, lines 13–14:
+
+```html
+13    <p id="available-amount">
+14    </p>
+```
+
+**`script.js`**, in `renderEnvelopes`:
 
 ```js
-61  };
-62
-    // ← new function here (empty line above and below)
-63  function getEnvelopeBalance(targetEnvelopeId, transactions) {
+117    document.getElementById("available-amount").textContent = formatCents(getAvailable(transactions));
+       // ← new line here
+118    const list = document.getElementById("envelope-list");
 ```
 
 ### What to write
 
-1. `function getCardBalance(transactions)`
-2. `let total = 0;`
-3. A `for...of` loop over `transactions` with `transaction`, the same as line 53.
-4. Inside it: `if` the type is `"purchase"` **and** `transaction.paidWith === "card"` → `total += transaction.amountCents;`
-5. `else if` the type is `"card payment"` → `total -= transaction.amountCents;`
-6. After the loop: `return total;`
+**`index.html`**, replacing lines 13–14:
+1. `<p>` with the text `Available: `, then a `<span>` with the id `available-amount` (empty), then `</p>`. All on one line.
+2. On the next line, the same shape: `Credit card: ` and a `<span>` with the id `card-amount`.
+
+**`script.js`**, between 117 and 118:
+
+3. Set the text of `card-amount` to `formatCents(getCardBalance(transactions))`. Same shape as line 117.
 
 ### Why there
 
 | Rule | Reason |
 |---|---|
-| Next to `getAvailable` | Both calculate a top line (Available, Credit card) |
-| `&& transaction.paidWith === "card"` | Without it, cash purchases would count as card debt |
-| `"card payment"` now, even though nothing creates it yet | Step 8 adds Pay card; this function will already handle it |
+| The id moves from `<p>` to `<span>` | Line 117 keeps working with **no change**: it still finds `available-amount` |
+| Label in the HTML, number from JavaScript | The label never changes; only the number does |
+| Line 118's spot in `renderEnvelopes` | Every change ends with `renderEnvelopes()`, so the card line updates with everything else |
 
-### Design notes: calculate, don't store
+### Design notes: separate the fixed part from the changing part
 
-**Pattern:** the card balance is **never saved**; it's recalculated from `transactions` every time. It can't drift out of sync, and deleting a transaction (Chapter 6) fixes every balance automatically.
+**Pattern:** the fixed text (the label) lives in HTML; only the changing part (the number) gets an id for JavaScript. Then JavaScript can never erase the label by accident.
 
-| Tool | Calculated, not stored |
+| Tool | Fixed label + changing value |
 |---|---|
-| Bank app | Balance = all deposits − all withdrawals |
-| Spreadsheet | `=SUM(B2:B50)` updates when a row changes |
-| Your app | `getAvailable`, `getEnvelopeBalance`, `getCardBalance` |
+| Bank app | "Balance:" + `$1,234.56` |
+| Weather app | "Feels like" + `28°` |
+| Your app | "Available:" + `$50.00`, "Credit card:" + `$0.00` |
 
 | If… | Result |
 |---|---|
-| ✅ Calculate from `transactions` | Always correct |
-| ❌ Keep a `cardBalance` variable and `+=` it in each listener | Miss one listener (or a delete) and the number is wrong forever |
+| ✅ Label outside the span | `Available: $50.00` |
+| ❌ Label inside the span: `<span id="available-amount">Available: </span>` | The label is erased on the first draw; the page shows just `$50.00` |
+| ❌ The id stays on the `<p>` and the label is in the `<p>` | Same: the label is erased |
 
 ### Checks
 
-Paste this made-up list into the Console first (your data isn't touched). It has $20 + $5 on the card, $15 in cash, and a $10 card payment:
-
-```js
-const cardList = [createPurchase(2000, "groceries", "env-test", "card"), createPurchase(1500, "lunch", "env-test", "cash"), createPurchase(500, "coffee", "env-test", "card"), { type: "card payment", amountCents: 1000 }];
-```
-
-| Console | Expected |
+| Do | Expected |
 |---|---|
-| `getCardBalance(cardList)` | `1500` ($20 + $5 − $10; the $15 cash lunch doesn't count) |
-| `getCardBalance([])` | `0` |
-| `getCardBalance(transactions)` | `0` (no card purchases yet) |
+| Reload | `Available: <your amount>` and `Credit card: $0.00`, each on its own line |
+| Add money `1` | Available goes up; the label stays |
+| Console: `document.getElementById("card-amount").textContent` | `"$0.00"` |
+| Console: `formatCents(getCardBalance(cardList))` (paste the `cardList` line from step 2 first) | `"$15.00"`, the format the line will show once real card purchases exist (step 6) |
 
-I tested this on a copy of your file: every row matched.
+I tested this on a copy of your files: both lines show with their labels, and the card line updates when a card purchase is added.
 
 ### Gotchas
 
 | Symptom | Fix |
 |---|---|
-| `getCardBalance(cardList)` gives `3000` | The `paidWith === "card"` check is missing (cash is counted) |
-| It gives `2500` | The card payment isn't subtracted: check `"card payment"` (with the space) and `-=` |
-| It gives `undefined` | `return total;` is missing or inside the loop |
+| Available shows `$50.00` with no label | The label is inside the span, or the id is still on the `<p>` |
+| `Credit card:` shows but no amount | The JavaScript line is missing, or the id isn't exactly `card-amount` |
+| The page is empty; Console: `Cannot set properties of null (setting 'textContent')` | An id typo: `available-amount` or `card-amount` doesn't match between the HTML and the JavaScript |
+| Both lines run together on one line | Each needs its own `<p>` |
 
-**Commit:** `Add getCardBalance`
+**Commit:** `Show the Credit card line`
 
 ---
 
 ## Coming up (Chapter 5)
 
-- **Step 3:** the Credit card line on the page, under Available
 - **Step 4–5:** purchase form (envelope, Paid with Cash / Credit card, amount, description) + its envelope dropdown
 - **Step 6:** purchase listener (overspend: warning, still goes through)
 - **Step 7:** negative balances in red

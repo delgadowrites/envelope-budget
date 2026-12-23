@@ -115,6 +115,7 @@ function loadData() {
 
 function renderEnvelopes() {
   document.getElementById("available-amount").textContent = formatCents(getAvailable(transactions));
+  document.getElementById("card-amount").textContent = formatCents(getCardBalance(transactions));
   const list = document.getElementById("envelope-list");
   list.replaceChildren();
   for (let envelope of envelopes) {
