@@ -2,7 +2,7 @@
 
 Open this file first when you come back. It says what works, what each part of your code is, and exactly what to do next.
 
-_Last updated: Tue Dec 22, 2026_
+_Last updated: Wed Dec 23, 2026_
 
 ---
 
@@ -11,14 +11,14 @@ _Last updated: Tue Dec 22, 2026_
 - **Done:** Chapters 1–3. Envelopes: add, rename, delete (protected when they have transactions). **Money in** from the page, with input checks. **Everything is saved** to `localStorage` after every change and **loaded when the page opens**. The app starts **blank** (no sample data): you're using it with your real data now.
 - **Chapter 4 done** (Dec 22). Moves work Available → envelope and envelope → envelope, with 5 guards: no envelope, bad amount, not enough in Available, same envelope, not enough in that envelope.
 - **Decided (Dec 22): cash + credit card.** Two lines at the top: **Available** (cash) and **Credit card** (what's owed, already taken from envelopes). Purchases pick Cash or Credit card; Pay card lowers the card line. One card in v1; the card line is always shown. Full rules in the spec.
-- **Chapter 5 so far:** steps 1–3 done: `createPurchase` builds purchase transactions (`paidWith: "cash"` or `"card"`), `getCardBalance` calculates what's owed on the card, and the page shows `Available: $…` and `Credit card: $…`.
-- **Next:** Chapter 5, step 4: **the purchase form** (details at the bottom).
+- **Chapter 5 so far:** steps 1–4 done: `createPurchase` builds purchase transactions (`paidWith: "cash"` or `"card"`), `getCardBalance` calculates what's owed on the card, the page shows `Available: $…` and `Credit card: $…`, and the **purchase form** is on the page (its button doesn't work yet).
+- **Next:** Chapter 5, step 5: **fill the purchase Envelope dropdown** (details at the bottom).
 - **⚠️ Real data:** don't run `localStorage.removeItem("envelope-budget")` unless you want to wipe everything. Backup (Export / Import) comes in Chapter 7.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
 
-Checked by running your code on Dec 22:
+Checked by running your code on Dec 23:
 
 | You do | The page does |
 |---|---|
@@ -107,6 +107,7 @@ Checked by running your code on Dec 22:
 | Console: `getCardBalance([])` / `getCardBalance(transactions)` | `0` / `0` |
 | Open the page | `Available: $…` and `Credit card: $0.00`, each on its own line |
 | A card purchase in `transactions`, then `renderEnvelopes()` | `Credit card: $20.00` |
+| Purchase form | Envelope (empty), Paid with (`Credit card` = `"card"`, `Cash` = `"cash"`), Amount, Description, `Add purchase`. Each label points to its own box; no duplicate ids |
 
 The rows above that mention Rent, Food or Travel were checked with the old sample data; the same behavior applies to your real envelopes.
 
@@ -206,13 +207,20 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 30 | `move-amount` | `<input inputmode="decimal" placeholder="500.00">` | The move Amount box |
 | 31 | — | `<button type="submit">` | `Move money` |
 | 33 | `move-message` | `<p>` | Messages for the Move money form |
-| 35–44 | `activity-screen` | `<section>` | The Activity screen: Money in (and the purchase form, step 4) |
+| 35–59 | `activity-screen` | `<section>` | The Activity screen: Money in and purchases |
 | 36–42 | `money-in-form` | `<form>` | The Money in form |
 | 38 | `money-in-amount` | `<input inputmode="decimal" placeholder="500.00">` | The Money in Amount box |
 | 40 | `money-in-description` | `<input placeholder="Paycheck">` | The Money in Description box |
 | 41 | — | `<button type="submit">` | `Add money` |
 | 43 | `money-in-message` | `<p>` | Messages for the Money in form |
-| 45 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
+| 44–57 | `purchase-form` | `<form>` | The purchase form |
+| 46 | `purchase-envelope` | `<select>` | Which envelope pays. Empty in the HTML; JavaScript fills it (step 5) |
+| 48–51 | `purchase-paid-with` | `<select>` | Fixed options: `card` (Credit card, default) and `cash` (Cash) |
+| 53 | `purchase-amount` | `<input inputmode="decimal" placeholder="25.00">` | The purchase Amount box |
+| 55 | `purchase-description` | `<input placeholder="Groceries">` | The purchase Description box |
+| 56 | — | `<button type="submit">` | `Add purchase` |
+| 58 | `purchase-message` | `<p>` | Messages for the purchase form |
+| 60 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
 
 ## Small fixes
 
@@ -262,97 +270,100 @@ Your click listeners (lines 129 and 146) are arrow functions, `() => { }`. Your 
 
 ---
 
-## Next step (Chapter 5, step 4): The purchase form
+## Next step (Chapter 5, step 5): Fill the purchase Envelope dropdown
 
-**Goal:** an **HTML-only** purchase form on the Activity screen, with an **Envelope** dropdown (empty for now), **Paid with** (`Credit card` / `Cash`), **Amount**, **Description**, and an `Add purchase` button. Step 5 fills the Envelope dropdown; step 6 makes the button work.
+**Goal:** the purchase form's **Envelope** dropdown lists every envelope, rebuilt on every draw like From and To. Because the function now fills more than the Move dropdowns, rename it from `renderMoveOptions` to **`renderEnvelopeOptions`**.
 
-### New concept: none. Fixed options in HTML, like `Available` was
+### New concept: renaming a function = change every place it's used
 
-`Paid with` never changes, so both options are written **in the HTML**. The envelopes do change, so their dropdown stays empty and JavaScript fills it (step 5).
+A function's name appears where it's **defined** and everywhere it's **called**. Rename one and not the other, and the call points at a name that no longer exists.
 
-| Option | `value` (for JavaScript) | Text (shown) |
+| Line | Now | After |
 |---|---|---|
-| 1st | `"card"` | `Credit card` |
-| 2nd | `"cash"` | `Cash` |
+| 159 (the call, in `renderEnvelopes`) | `renderMoveOptions();` | `renderEnvelopeOptions();` |
+| 162 (the definition) | `function renderMoveOptions() {` | `function renderEnvelopeOptions() {` |
 
-The values must be exactly `"card"` and `"cash"`, because `getCardBalance` checks `paidWith === "card"`. Card comes **first**, so it's the default (you mostly use the card).
+Tip: VS Code can find both: **Cmd + F**, type `renderMoveOptions`, and it shows `1 of 2`.
 
 ### Where
 
-**`index.html`**, in the Activity section, after the Money in message and before the section ends:
-
-```html
-43    <p id="money-in-message"></p>
-      <!-- ← new form here -->
-44  </section>
+```js
+159    renderMoveOptions();
+…
+162  function renderMoveOptions() {
+…
+165    const moveFrom = document.getElementById("move-from");
+166    moveFrom.replaceChildren();
+       // ← Part 2 here
+167    const availableOption = document.createElement("option");
+…
+179      moveFrom.append(fromOption);
+         // ← Part 3 here (inside the loop)
+180    }
 ```
 
 ### What to write
 
-1. `<form>` with the id `purchase-form`
-2. `<label>` `Envelope`, `for` `purchase-envelope` + an **empty** `<select>` with the id `purchase-envelope`
-3. `<label>` `Paid with`, `for` `purchase-paid-with` + a `<select>` with the id `purchase-paid-with` holding the 2 options from the table (card first)
-4. `<label>` `Amount`, `for` `purchase-amount` + an `<input>` with the id `purchase-amount`, `type="text"`, `inputmode="decimal"`, and a placeholder (e.g. `25.00`)
-5. `<label>` `Description`, `for` `purchase-description` + an `<input>` with the id `purchase-description`, `type="text"`, and a placeholder (e.g. `Groceries`)
-6. `<button type="submit">` `Add purchase`
-7. After `</form>`: an empty `<p>` with the id `purchase-message`
+**Part 1:** rename `renderMoveOptions` → `renderEnvelopeOptions` on lines 159 **and** 162.
 
-Your Money in form (lines 36–43) has the same shape for Amount and Description.
+**Part 2** (between 166 and 167):
+1. `const purchaseEnvelope` = the `purchase-envelope` dropdown, then `purchaseEnvelope.replaceChildren();`
+
+**Part 3** (between 179 and 180, inside the loop):
+
+2. `const purchaseOption` = a new `"option"`; `.value` = `envelope.id`, `.textContent` = `envelope.name`; append it to `purchaseEnvelope`.
 
 ### Why there
 
 | Rule | Reason |
 |---|---|
-| Activity screen, not Envelopes | Spec: logging money in and purchases lives on Activity |
-| After `money-in-message` | Each form's message stays right under its own form |
-| `value="card"` / `"cash"` exactly | `getCardBalance` (line 66) compares `paidWith` to `"card"` |
-| Every id starts with `purchase-` | No clash with `money-in-amount` or `move-amount`: ids must be unique |
+| Rename now | The name should say what it does: it fills **all** envelope dropdowns |
+| A 3rd option per envelope | One element, one place: To, From and purchase each need their own |
+| No `Available` in this dropdown | A purchase is always paid **from an envelope**, never from Available (spec rule 3) |
+| `replaceChildren()` before the loop | Same as the others: no copies on redraw |
 
-### Design notes: fixed choices vs. data choices
+### Design notes: names should match the job
 
-**Pattern:** if a dropdown's choices **never change**, write them in HTML. If they come from your **data**, build them in JavaScript.
+**Pattern:** when a function's job grows, rename it so the name still tells the truth. A future you reading `renderMoveOptions()` would never guess it also fills the purchase form.
 
-| Dropdown | Choices | Built in |
-|---|---|---|
-| Paid with | Credit card, Cash: always the same | HTML |
-| Purchase Envelope | your envelopes: change | JavaScript (step 5) |
-| Move From | `Available` + envelopes | JavaScript (step 7 of Ch 4) |
-| A shipping form's "Country" | fixed list | HTML |
+| Tool | Name that grew |
+|---|---|
+| A store's `sendOrderEmail` that now also texts | → `notifyCustomer` |
+| A game's `drawPlayer` that now draws enemies too | → `drawCharacters` |
+| Your app | `renderMoveOptions` → `renderEnvelopeOptions` |
 
 | If… | Result |
 |---|---|
-| ✅ Paid with in HTML | Simple; never needs updating |
-| ❌ Envelopes typed into the HTML | New, renamed or deleted envelopes never show up |
-| ❌ `value="Credit card"` instead of `"card"` | Card purchases save as `"Credit card"`, and the Credit card line stays $0.00 |
+| ✅ Rename both lines | Works; the name matches the job |
+| ❌ Rename only the definition (162) | Console: `Uncaught ReferenceError: renderMoveOptions is not defined` on every draw. The page loads without envelopes, and nothing else works |
+| ❌ Rename only the call (159) | Same error, with `renderEnvelopeOptions is not defined` |
 
 ### Checks
 
 | Do | Expected |
 |---|---|
-| Look below the Money in form | Envelope (empty), Paid with (`Credit card`), Amount, Description, `Add purchase` |
-| Open Paid with | `Credit card`, then `Cash` |
-| Console: `document.getElementById("purchase-paid-with").value` | `"card"` |
-| Choose `Cash`, then the same line | `"cash"` |
-| Click each label | The cursor goes to its own box (not a Money in box) |
-| Click `Add purchase` | The page reloads (no listener yet); your data is still there |
+| Open the purchase **Envelope** dropdown | Every envelope, same order as the list, no `Available` |
+| Choose the first one, Console: `document.getElementById("purchase-envelope").value === envelopes[0].id` | `true` |
+| Add / rename / delete an envelope | All 3 dropdowns update |
+| Open From and To | Unchanged |
+| Cmd + F `renderMoveOptions` in VS Code | `No results` |
 
-I tested this on a copy of your files: values, labels and unique ids all matched.
+I tested this on a copy of your files, including the half-renamed mistake (the `ReferenceError` above).
 
 ### Gotchas
 
 | Symptom | Fix |
 |---|---|
-| `.value` gives `"Credit card"` | The `value="card"` attribute is missing from the option |
-| Clicking `Amount` jumps to the Money in box | The label's `for` says `money-in-amount`; it should be `purchase-amount` |
-| Paid with shows `Cash` first | The options are in the wrong order |
+| `ReferenceError: renderMoveOptions is not defined` (or `renderEnvelopeOptions`) | One of the two lines wasn't renamed |
+| The purchase dropdown is empty, From and To are fine | Part 3 is missing, or appends to the wrong dropdown |
+| From or To loses its envelopes | `option` / `fromOption` was appended to `purchaseEnvelope` instead of creating `purchaseOption` |
 
-**Commit:** `Add the purchase form`
+**Commit:** `Fill the purchase Envelope dropdown`
 
 ---
 
 ## Coming up (Chapter 5)
 
-- **Step 5:** fill the purchase Envelope dropdown (in `renderMoveOptions`)
 - **Step 6:** purchase listener (overspend: warning, still goes through)
 - **Step 7:** negative balances in red
 - **Step 8:** Pay card (can't pay more than is owed)

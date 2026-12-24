@@ -156,14 +156,16 @@ function renderEnvelopes() {
     });
     list.append(item);
   }
-  renderMoveOptions();
+  renderEnvelopeOptions();
 };
 
-function renderMoveOptions() {
+function renderEnvelopeOptions() {
   const moveTo = document.getElementById("move-to");
   moveTo.replaceChildren();
   const moveFrom = document.getElementById("move-from");
   moveFrom.replaceChildren();
+  const purchaseEnvelope = document.getElementById("purchase-envelope");
+  purchaseEnvelope.replaceChildren();
   const availableOption = document.createElement("option");
   availableOption.value = "available";
   availableOption.textContent = "Available";
@@ -177,6 +179,10 @@ function renderMoveOptions() {
     fromOption.value = envelope.id;
     fromOption.textContent = envelope.name;
     moveFrom.append(fromOption);
+    const purchaseOption = document.createElement("option");
+    purchaseOption.value = envelope.id;
+    purchaseOption.textContent = envelope.name;
+    purchaseEnvelope.append(purchaseOption);
   }
 };
 
