@@ -41,6 +41,21 @@
       <button type="submit">Add money</button>
     </form>
     <p id="money-in-message"></p>
+    <form id="purchase-form">
+      <label for="purchase-envelope">Envelope</label>
+      <select id="purchase-envelope"></select>
+      <label for="purchase-paid-with">Paid with</label>
+      <select id="purchase-paid-with">
+        <option value="card">Credit card</option>
+        <option value="cash">Cash</option>
+      </select>
+      <label for="purchase-amount">Amount</label>
+      <input id="purchase-amount" type="text" inputmode="decimal" placeholder="25.00">
+      <label for="purchase-description">Description</label>
+      <input id="purchase-description" type="text" placeholder="Groceries">
+      <button type="submit">Add purchase</button>
+    </form>
+    <p id="purchase-message"></p>
   </section>
   <script src="script.js"></script>
 </body>

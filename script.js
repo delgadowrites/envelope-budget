@@ -107,7 +107,7 @@ function loadData() {
   const savedText = localStorage.getItem("envelope-budget");
   if (savedText === null) {
     return;
-  };
+  }
   const saved = JSON.parse(savedText);
   envelopes = saved.envelopes;
   transactions = saved.transactions;
