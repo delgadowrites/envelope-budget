@@ -2,7 +2,7 @@
 
 Open this file first when you come back. It says what works, what each part of your code is, and exactly what to do next.
 
-_Last updated: Thu Dec 24, 2026_
+_Last updated: Fri Dec 25, 2026_
 
 ---
 
@@ -11,14 +11,14 @@ _Last updated: Thu Dec 24, 2026_
 - **Done:** Chapters 1–3. Envelopes: add, rename, delete (protected when they have transactions). **Money in** from the page, with input checks. **Everything is saved** to `localStorage` after every change and **loaded when the page opens**. The app starts **blank** (no sample data): you're using it with your real data now.
 - **Chapter 4 done** (Dec 22). Moves work Available → envelope and envelope → envelope, with 5 guards: no envelope, bad amount, not enough in Available, same envelope, not enough in that envelope.
 - **Decided (Dec 22): cash + credit card.** Two lines at the top: **Available** (cash) and **Credit card** (what's owed, already taken from envelopes). Purchases pick Cash or Credit card; Pay card lowers the card line. One card in v1; the card line is always shown. Full rules in the spec.
-- **Chapter 5 so far:** steps 1–7 done. **Purchases work**: Cash lowers only the envelope; Credit card lowers the envelope and raises the Credit card line; overspending goes through with a warning, and **negative envelopes show in red**.
-- **Next:** Chapter 5, step 8: **`createCardPayment`** (details at the bottom).
+- **Chapter 5 so far:** steps 1–8 done. **Purchases work**: Cash lowers only the envelope; Credit card lowers the envelope and raises the Credit card line; overspending goes through with a warning, and **negative envelopes show in red**.
+- **Next:** Chapter 5, step 9: **the Pay card form (HTML)** (details at the bottom).
 - **⚠️ Real data:** don't run `localStorage.removeItem("envelope-budget")` unless you want to wipe everything. Backup (Export / Import) comes in Chapter 7.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
 
-Checked by running your code on Dec 24:
+Checked by running your code on Dec 25:
 
 | You do | The page does |
 |---|---|
@@ -116,6 +116,8 @@ Checked by running your code on Dec 24:
 | Purchase `abc` / empty | The usual amount messages; nothing changes |
 | Reload / delete Groceries | Balances stay / blocked |
 | An envelope below $0 | Shown in **red** (class `negative`, `styles.css`); back to normal at $0.00 or more |
+| Console: `createCardPayment(1000)` | `{id: "t-…", type: "card payment", amountCents: 1000, description: "card payment", date: "<today>"}` |
+| `getCardBalance` / `getAvailable` on a test list with a $30 card purchase and a $10 card payment | `2000` / `0` |
 
 The rows above that mention Rent, Food or Travel were checked with the old sample data; the same behavior applies to your real envelopes.
 
@@ -197,11 +199,12 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 288 | `balanceAfter` | variable (inside the purchase listener) | The envelope's balance after the purchase, for the warning |
 | 296 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
 | 297 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 299–301 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
-| 303–308 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
-| 304 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
-| 310–315 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
-| 317–322 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
+| 301–303 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 305–310 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 306 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
+| 312–317 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
+| 319–324 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
+| 326–331 | `createCardPayment(amountCents)` | function | Returns a new card payment: `{ id: "t-…", type: "card payment", amountCents, description: "card payment", date: today }`. No envelope and no `paidWith` |
 
 ### Page elements (`index.html`)
 
@@ -240,7 +243,8 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 
 ## Small fixes
 
-- **Optional, looks only:** line 110 is `};`. The `;` after an `if` block's `}` isn't needed (it's harmless).
+- **Optional, looks only:** lines 330 and 331 end in `}`, while `createPurchase` ends both in `};`. Both work.
+- **Optional, comment typo:** line 300 says `Funcitions` → `Functions`.
 
 (Dec 22: added the period on line 229 and the `;` on line 152.)
 
@@ -278,7 +282,7 @@ Code **outside** any function runs once, top to bottom, when the page loads. Cod
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 201) uses `createEnvelope`, which is written below it (line 299). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 201) uses `createEnvelope`, which is written below it (line 301). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
@@ -290,97 +294,121 @@ Your click listeners (lines 133 and 150) are arrow functions, `() => { }`. Your 
 
 ---
 
-## Next step (Chapter 5, step 8): `createCardPayment(amountCents)`
+## Next step (Chapter 5, step 9): the Pay card form (HTML)
 
-**Goal:** a function that builds one `"card payment"` transaction dated today. Paying the card lowers the **Credit card** line, and nothing else changes: no envelope, no Available. The Pay card form (steps 9–10) will call it.
+**Goal:** a small form where you type how much you paid on the card. Only `index.html` changes. The form does nothing useful yet; step 10 adds its listener.
 
-`getCardBalance` already subtracts card payments (line 68), so the Credit card line will work as soon as payments have this shape.
+### New concept: none. Your 5th form
 
-### New concept: none. Your 5th factory
+Same shape as your Money in form, minus the Description box. Your lines 36–43 today:
 
-The same shape as `createPurchase` (lines 317–322), with fewer properties: a card payment has no envelope and no `paidWith`.
+```html
+<form id="money-in-form">
+  <label for="money-in-amount">Amount</label>
+  <input id="money-in-amount" type="text" inputmode="decimal" placeholder="500.00">
+  <label for="money-in-description">Description</label>
+  <input id="money-in-description" type="text" placeholder="Paycheck">
+  <button type="submit">Add money</button>
+</form>
+<p id="money-in-message"></p>
+```
 
-| Property | Value |
+| Box | Why the Pay card form has it, or not |
 |---|---|
-| `id` | `"t-" + crypto.randomUUID()` |
-| `type` | `"card payment"` (copy it from line 68 so it matches exactly, with the space) |
-| `amountCents` | the parameter |
-| `description` | `"card payment"` (fixed text, like `"move"` in `createMove`) |
-| `date` | `today` |
+| Amount | Yes: `createCardPayment(amountCents)` needs it |
+| Description | No: `createCardPayment` always uses `"card payment"` |
+| Envelope | No: the money left the envelope when you made the purchase |
 
 ### Where
 
-At the very **bottom** of `script.js`, after `createPurchase`:
+`index.html`, inside `<section id="activity-screen">`, between lines 58 and 59:
 
-```js
-317  function createPurchase(amountCents, description, envelopeId, paidWith) {
-…
-322  };
-     // ← empty line, then the new function here
+```html
+57      </form>
+58      <p id="purchase-message"></p>
+        <!-- ← new code here -->
+59    </section>
 ```
 
 ### What to write
 
-1. On the line after an empty line below 322: create a function called `createCardPayment` with one parameter, `amountCents`.
-2. Inside it, **first line**: create a constant called `today`. Set it to `new Date().toLocaleDateString("en-CA")`, the same as line 318.
-3. **Next line**: return an object with the 5 properties from the table, in that order.
+1. **On a new line right below line 58:** create a form with the id `pay-card-form`.
+2. **Inside the form, first line:** create a label with the text `Amount`. Set its `for` to `pay-card-amount`.
+3. **Next line, right below the label:** create an input with these 4 attributes:
+   1. Set `id` to `pay-card-amount`.
+   2. Set `type` to `text`.
+   3. Set `inputmode` to `decimal`.
+   4. Set `placeholder` to `100.00`.
+4. **Next line, right below the input:** create a button with the type `submit` and the text `Pay card`.
+5. **Next line, right below the button:** close the form with `</form>`.
+6. **Next line, right below `</form>` and above `</section>`:** create an empty paragraph with the id `pay-card-message`.
+
+**Order after the change:**
+
+```
+58  purchase-message paragraph   (already there)
+59  form opens                   (pay-card-form)
+60    label
+61    input                      (pay-card-amount)
+62    button
+63  form closes
+64  message paragraph            (pay-card-message)
+65  </section>                   (already there)
+```
 
 ### Why there
 
 | Rule | Reason |
 |---|---|
-| Bottom, with the other `create…` functions | All of them build data objects |
-| `"card payment"` copied from line 68 | `"card-payment"` or `"Card payment"` would make `getCardBalance` skip it |
-| No `envelopeId` | Paying the card doesn't touch an envelope: that money already left it at purchase time |
+| Inside `activity-screen` | Paying the card is something that happened, like a purchase. It gets logged on the Activity screen |
+| Right after the purchase form | You buy with the card first, then pay it |
+| Message **outside** the form | Same as your other forms: the message sits below the form it belongs to |
 
-### Design notes: the shape decides what each balance sees
+### Design notes: one form per action
 
-**Pattern:** each balance function looks for certain `type`s, so a transaction's **shape** decides which balances it touches.
+**Pattern:** one form per action. Each form asks only for what its `create…` function needs.
 
-| Transaction | `getAvailable` | `getEnvelopeBalance` | `getCardBalance` |
-|---|---|---|---|
-| `"money in"` | + | — | — |
-| `"move"` | ± | ± | — |
-| `"purchase"` (card) | — | − | + |
-| `"card payment"` | — | — | **−** |
+**Why it fits:** Pay card needs 1 value and a purchase needs 4. One shared form would have to hide and show boxes.
 
-| Tool | Same idea |
+| Tool | Same pattern |
 |---|---|
-| Bank statement | Each line's type (deposit, fee, transfer) decides which total it counts toward |
-| Your app | Each `type` decides which top line or envelope changes |
+| Bank app | "Pay card" and "Transfer" are separate screens |
+| Zendesk | Different ticket forms show different fields |
 
-| If… | Result |
+| If the form goes… | Result |
 |---|---|
-| ✅ `type: "card payment"` | Only the Credit card line goes down |
-| ❌ `type: "purchase"` for a payment | The card goes **up** and an envelope goes down: the opposite of paying it |
+| ✅ After `purchase-message`, inside `activity-screen` | Shows with the other Activity forms |
+| ❌ Inside `purchase-form` | The browser ignores a form inside a form, so `getElementById("pay-card-form")` gives `null` |
+| ❌ After `</section>` | It would stay visible on both screens when the tab bar hides `activity-screen` in Chapter 6 |
 
 ### Checks
 
-These use made-up lists in `[ … ]`, so your data isn't touched. No backup needed.
+These only look at the page and save nothing. No backup needed.
 
-| # | Console | Expected |
+| # | Do this | Expected |
 |---|---|---|
-| 1 | `createCardPayment(1000)` | `{id: "t-…", type: "card payment", amountCents: 1000, description: "card payment", date: "<today>"}` |
-| 2 | `getCardBalance([createPurchase(3000, "food", "env-test", "card"), createCardPayment(1000)])` | `2000` ($30 on the card − $10 paid) |
-| 3 | `getAvailable([createPurchase(3000, "food", "env-test", "card"), createCardPayment(1000)])` | `0` (paying the card doesn't touch Available) |
-| 4 | `transactions.length` | Unchanged |
-
-I tested these on a copy of your file: every row matched.
+| 1 | Reload and look below the purchase form | `Amount` box with gray `100.00`, and a `Pay card` button |
+| 2 | Click the word `Amount` next to that box | The cursor jumps into the Pay card box |
+| 3 | Console: `document.getElementById("pay-card-amount").inputMode` | `"decimal"` |
+| 4 | Console: `document.querySelectorAll("#pay-card-amount").length` | `1` (the id is used once) |
+| 5 | Console: `document.getElementById("pay-card-message").textContent` | `""` |
+| 6 | Type `5`, click `Pay card` | The page reloads. Available, Credit card and envelopes are unchanged |
 
 ### Gotchas
 
 | Symptom | Fix |
 |---|---|
-| Row 2 gives `3000` | `type` isn't exactly `"card payment"` (check the space and the lowercase c) |
-| Row 1 gives `undefined` | The `return` is missing |
-| `Uncaught SyntaxError` when the page loads | A missing `}` or `;` around the new function: compare its shape to lines 317–322 |
+| Check 2 jumps to a different Amount box | The label's `for` still has the id of the form you copied. Set it to `pay-card-amount` |
+| Check 3 gives `"text"` or `""` | `inputmode` is missing or misspelled |
+| Check 4 gives `0` / `2` | `0`: the id is misspelled. `2`: two elements share the id |
+| Check 5 gives a `null` error | The paragraph's id isn't exactly `pay-card-message` |
+| Check 6 reloads the page | Expected for now. Step 10 adds `event.preventDefault()` |
 
-**Commit:** `Add createCardPayment`
+**Commit:** `Add Pay card form`
 
 ---
 
 ## Coming up (Chapter 5)
 
-- **Step 9:** the Pay card form (HTML)
 - **Step 10:** the Pay card listener, with a guard: can't pay more than is owed
-- **Step 11:** target progress bars
+- **Step 11:** target progress bars (this also needs a way to set an envelope's target: `targetCents` is always `null` today)
