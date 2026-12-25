@@ -126,6 +126,13 @@ function renderEnvelopes() {
     if (balanceCents < 0) {
       item.classList.add("negative");
     }
+    if (envelope.targetCents != null) {
+      item.append(" of " + formatCents(envelope.targetCents));
+      const progressBar = document.createElement("progress");
+      progressBar.max = envelope.targetCents;
+      progressBar.value = balanceCents;
+      item.append(progressBar);
+    }
     const renameButton = document.createElement("button");
     renameButton.textContent = "Rename";
     renameButton.className = "rename-button";
