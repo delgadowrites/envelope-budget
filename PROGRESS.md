@@ -11,8 +11,8 @@ _Last updated: Fri Dec 25, 2026_
 - **Done:** Chapters 1–3. Envelopes: add, rename, delete (protected when they have transactions). **Money in** from the page, with input checks. **Everything is saved** to `localStorage` after every change and **loaded when the page opens**. The app starts **blank** (no sample data): you're using it with your real data now.
 - **Chapter 4 done** (Dec 22). Moves work Available → envelope and envelope → envelope, with 5 guards: no envelope, bad amount, not enough in Available, same envelope, not enough in that envelope.
 - **Decided (Dec 22): cash + credit card.** Two lines at the top: **Available** (cash) and **Credit card** (what's owed, already taken from envelopes). Purchases pick Cash or Credit card; Pay card lowers the card line. One card in v1; the card line is always shown. Full rules in the spec.
-- **Chapter 5 so far:** steps 1–9 done. **Purchases work**: Cash lowers only the envelope; Credit card lowers the envelope and raises the Credit card line; overspending goes through with a warning, and **negative envelopes show in red**.
-- **Next:** Chapter 5, step 10: **the Pay card listener** (details at the bottom).
+- **Chapter 5 so far:** steps 1–10 done. **Purchases work**: Cash lowers only the envelope; Credit card lowers the envelope and raises the Credit card line; overspending goes through with a warning, and **negative envelopes show in red**. **Pay card works**: it lowers the Credit card line, and you can't pay more than you owe.
+- **Next:** Chapter 5, step 11: **the Target button** (details at the bottom).
 - **⚠️ Real data:** don't run `localStorage.removeItem("envelope-budget")` unless you want to wipe everything. Backup (Export / Import) comes in Chapter 7.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
@@ -118,7 +118,12 @@ Checked by running your code on Dec 25:
 | An envelope below $0 | Shown in **red** (class `negative`, `styles.css`); back to normal at $0.00 or more |
 | Console: `createCardPayment(1000)` | `{id: "t-…", type: "card payment", amountCents: 1000, description: "card payment", date: "<today>"}` |
 | `getCardBalance` / `getAvailable` on a test list with a $30 card purchase and a $10 card payment | `2000` / `0` |
-| Pay card form | `Amount` box (hint `100.00`, number pad on a phone) and `Pay card` button. The label points to its own box; no duplicate ids. No listener yet: clicking `Pay card` reloads the page and changes nothing |
+| Pay card form | `Amount` box (hint `100.00`, number pad on a phone) and `Pay card` button. The label points to its own box; no duplicate ids. |
+| Pay card empty / `abc` | The usual amount messages; nothing changes |
+| Pay card `25` when you owe $20.00 | Blocked: `That's more than you owe ($20.00).` |
+| Pay card `5`, then `15` | `Paid $5.00.` (Credit card $15.00), `Paid $15.00.` (Credit card $0.00). Available and envelopes unchanged |
+| Pay card `1` when you owe nothing | Blocked: `That's more than you owe ($0.00).` |
+| Reload after paying | The Credit card line stays |
 
 The rows above that mention Rent, Food or Travel were checked with the old sample data; the same behavior applies to your real envelopes.
 
@@ -198,14 +203,17 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 267–294 | the purchase submit listener | function connected to `purchaseForm` | Reads the 4 boxes; guards: no envelope, bad amount; adds the purchase (283), saves (284), redraws (285), empties both boxes; message `Spent $…`, plus a warning if the envelope went below $0 (288–293) |
 | 269–272 | `envelopeId`, `paidWith`, `amountText`, `descriptionText` | variables (inside the purchase listener) | The 4 boxes (the last 2 trimmed) |
 | 288 | `balanceAfter` | variable (inside the purchase listener) | The envelope's balance after the purchase, for the warning |
-| 296 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
-| 297 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 301–303 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
-| 305–310 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
-| 306 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
-| 312–317 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
-| 319–324 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
-| 326–331 | `createCardPayment(amountCents)` | function | Returns a new card payment: `{ id: "t-…", type: "card payment", amountCents, description: "card payment", date: today }`. No envelope and no `paidWith` |
+| 296 | `payCardFrom` | variable | The Pay card form, `<form id="pay-card-form">` |
+| 297–315 | the Pay card submit listener | function connected to `payCardFrom` | Reads the Amount box; guards: bad amount (302–305), more than you owe (306–309); adds the card payment (310), saves (311), redraws (312), empties the box, shows `Paid $….` |
+| 299–301 | `amountText`, `amountCents`, `amountError` | variables (inside the Pay card listener) | The typed text (trimmed), the same amount in cents, and the error message or `""` |
+| 317 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
+| 318 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 322–324 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 326–331 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 327 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
+| 333–338 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
+| 340–345 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
+| 347–352 | `createCardPayment(amountCents)` | function | Returns a new card payment: `{ id: "t-…", type: "card payment", amountCents, description: "card payment", date: today }`. No envelope and no `paidWith` |
 
 ### Page elements (`index.html`)
 
@@ -248,8 +256,9 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 
 ## Small fixes
 
-- **Optional, looks only:** lines 330 and 331 end in `}`, while `createPurchase` ends both in `};`. Both work.
-- **Optional, comment typo:** line 300 says `Funcitions` → `Functions`.
+- **Typo in a name:** `payCardFrom` → `payCardForm` on lines 296 and 297. It works today because both lines match, so change both together.
+- **Optional, looks only:** lines 351 and 352 end in `}`, while `createPurchase` ends both in `};`. Both work.
+- **Optional, comment typo:** line 321 says `Funcitions` → `Functions`.
 
 (Dec 22: added the period on line 229 and the `;` on line 152.)
 
@@ -287,7 +296,7 @@ Code **outside** any function runs once, top to bottom, when the page loads. Cod
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 201) uses `createEnvelope`, which is written below it (line 301). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 201) uses `createEnvelope`, which is written below it (line 322). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
@@ -299,118 +308,117 @@ Your click listeners (lines 133 and 150) are arrow functions, `() => { }`. Your 
 
 ---
 
-## Next step (Chapter 5, step 10): the Pay card listener
+## Next step (Chapter 5, step 11): the Target button
 
-**Goal:** make `Pay card` work. A payment lowers the **Credit card** line, and you can't pay more than you owe. Exact messages: `Paid $5.00.` and `That's more than you owe ($20.00).`
+**Goal:** a `Target` button on each envelope that saves its monthly target. Step 12 draws the progress bar from it. Messages: `Target for Groceries: $300.00` and `Target removed: Groceries`
 
-### New concept: none. 3 functions you already wrote do the work
+### New concept: `null` as "no target"
 
-| Function | What it gives you here |
+`null` means "nothing here on purpose". This step has 2 of them, and they mean different things:
+
+| Code | What `null` means |
 |---|---|
-| `getAmountError(amountText)` | An error message, or `""` if the amount is fine |
-| `getCardBalance(transactions)` | What you owe, in cents |
-| `createCardPayment(amountCents)` | The new `"card payment"` transaction |
+| `typedTarget === null` | You clicked **Cancel** in the prompt: change nothing |
+| `envelope.targetCents = null` | This envelope **has no target** (how every new envelope starts, line 323) |
+
+An empty prompt + OK gives `""`, not `null`. That's how the code tells "remove the target" from "Cancel".
 
 ### Where
 
-`script.js`, between the end of the purchase listener (line 294) and `loadData();` (line 296):
+`script.js`, inside the `for` loop of `renderEnvelopes`, between the end of the Rename listener (line 145) and `deleteButton` (line 146):
 
 ```js
-294  });
-295
-     // ← new code here, then one empty line
-296  loadData(); //loads all the data!
-297  renderEnvelopes(); //renders all the data!
+143        saveData();
+144        renderEnvelopes();
+145      });
+         // ← new code here
+146      const deleteButton = document.createElement("button");
 ```
 
 ### What to write
 
-**Connect the form**
+**Make the button** (same 4 lines as your `renameButton`, lines 129–132)
 
-1. **On a new line right below the empty line 295:** create a constant called `payCardForm`. Set it to the element with the id `pay-card-form`.
-2. **Next line:** add a `"submit"` listener to `payCardForm`, using `function (event) { }`. Everything in items 3–14 goes inside its `{ }`.
-3. **Inside the listener, first line:** call `event.preventDefault()`.
+1. **On a new line right below line 145:** create a constant called `targetButton`. Set it to a new `"button"` element.
+2. **Next line:** set `targetButton`'s `.textContent` to `"Target"`.
+3. **Next line:** set `targetButton`'s `.className` to `"target-button"`.
+4. **Next line:** append `targetButton` to `item`.
 
-**Get the amount.** The pattern for these 3 lines:
+**Ask for the target**
 
-```js
-const NAME = VALUE;
-```
+5. **Next line:** add a `"click"` listener to `targetButton`, using `() => { }`. Items 6–14 go inside its `{ }`.
+6. **Inside the listener, first line:** create a constant called `typedTarget`. Set it to `prompt( )` called with these 3 pieces joined with `+`: `"Monthly target for "`, then `envelope.name`, then `" (leave empty for no target):"`
+7. **Next line:** write an `if` that checks whether `typedTarget` is equal to `null`. Inside it: `return;`
+8. **Next line, right below that `if`'s closing `}`:** create a constant called `targetText`. Set it to `typedTarget`, trimmed.
 
-4. **Next line, right below `event.preventDefault();`:** create a constant called `amountText`. Set it to the `.value` of the element with the id `pay-card-amount`, **trimmed**.
-5. **Next line:** create a constant called `amountCents`. Set it to `dollarsToCents` called with `amountText`.
-6. **Next line:** create a constant called `amountError`. Set it to `getAmountError` called with `amountText`.
+**Empty: remove the target**
 
-**Guard 1: bad amount**
+9. **Next line:** write an `if` that checks whether `targetText` is equal to `""`. Inside it, 5 lines in this order:
+   1. Set `envelope.targetCents` to `null`.
+   2. Call `saveData()`.
+   3. Call `renderEnvelopes()`.
+   4. Set `envelope-message`'s `.textContent` to `"Target removed: "` joined with `envelope.name`.
+   5. `return;`
 
-7. **Next line, right below `amountError`:** write an `if` that checks whether `amountError` is not equal to `""`. Inside it:
-   1. First line: set `pay-card-message`'s `.textContent` to `amountError`.
-   2. Next line: `return;`
+**Guard: bad amount**
 
-**Guard 2: more than you owe**
-
-8. **Next line, right below guard 1's closing `}`:** write an `if` that checks whether `amountCents` is greater than `getCardBalance(transactions)`. Inside it:
-   1. First line: set `pay-card-message`'s `.textContent` to these 3 pieces joined with `+`: `"That's more than you owe ("`, then `formatCents(getCardBalance(transactions))`, then `")."`
-   2. Next line: `return;`
+10. **Next line, right below that `if`'s closing `}`:** create a constant called `targetError`. Set it to `getAmountError` called with `targetText`.
+11. **Next line:** write an `if` that checks whether `targetError` is not equal to `""`. Inside it:
+    1. First line: set `envelope-message`'s `.textContent` to `targetError`.
+    2. Next line: `return;`
 
 **Change → save → draw → message**
 
-9. **Next line, right below guard 2's closing `}`:** push `createCardPayment(amountCents)` into `transactions`.
-10. **Next line:** call `saveData()`.
-11. **Next line:** call `renderEnvelopes()`.
-12. **Next line:** set `pay-card-amount`'s `.value` to `""`.
-13. **Next line:** set `pay-card-message`'s `.textContent` to these 3 pieces joined with `+`: `"Paid "`, then `formatCents(amountCents)`, then `"."`
-14. **Next line:** close the listener with `});`. Leave one empty line between it and `loadData();`.
+12. **Next line, right below the guard's closing `}`:** set `envelope.targetCents` to `dollarsToCents` called with `targetText`.
+13. **Next 2 lines:** call `saveData()`, then on the line below it call `renderEnvelopes()`.
+14. **Next line:** set `envelope-message`'s `.textContent` to these 4 pieces joined with `+`: `"Target for "`, then `envelope.name`, then `": "`, then `formatCents(envelope.targetCents)`.
+15. **Next line:** close the listener with `});`. `const deleteButton` comes right after it.
 
 **Order after the change:**
 
 ```
-294  });                          (purchase listener ends)
-295  (empty line)
-296  payCardForm
-297  listener opens
-298    preventDefault
-299    amountText
-300    amountCents
-301    amountError
-302    guard 1: bad amount
-306    guard 2: more than you owe
-310    push
-311    saveData
-312    renderEnvelopes
-313    empty the box
-314    "Paid …" message
-315  });
-316  (empty line)
-317  loadData();                  (already there)
+145  });                     (Rename listener ends)
+146  targetButton            (4 lines: create, text, class, append)
+150  listener opens
+151    typedTarget
+152    if Cancel: return
+155    targetText
+156    if empty: remove the target, return
+163    targetError
+164    guard: bad amount
+168    envelope.targetCents
+169    saveData
+170    renderEnvelopes
+171    "Target for …" message
+172  });
+173  deleteButton            (already there)
 ```
 
 ### Why there
 
 | Rule | Reason |
 |---|---|
-| Both guards before `push` | A guard has to stop the payment before `transactions` changes |
-| Guard 1 before guard 2 | `99.999` gets the "2 decimal places" message, not the "more than you owe" one |
-| `push` before `saveData` and `renderEnvelopes` | Both use `transactions`, so the payment must already be in it |
-| Next to your other listeners | All forms get connected in one part of the file |
+| Inside the `for` loop | Each envelope needs its own button, and `item` and `envelope` only exist in there |
+| Between Rename and Delete | Buttons show in the order they're appended. Delete stays last, away from the others |
+| Cancel check before `.trim()` | `null` has no `.trim()`, so Cancel would crash the listener |
+| Empty check before `getAmountError` | `getAmountError("")` gives `"Type an amount."`, so you could never remove a target |
 
-### Design notes: a guard, not a warning
+### Design notes: store the setting, calculate the rest
 
-**Pattern:** a **guard** stops the action before anything changes.
+**Pattern:** a target is a **setting** on the envelope, not a transaction.
 
-**Why it fits:** overspending an envelope really happens, so purchases only warn. Paying more than you owe is almost always a typo, so this one stops.
+**Why it fits:** setting a target moves no money, so no balance changes. The progress will be calculated from the balance and the target on every draw, never saved.
 
 | Tool | Same pattern |
 |---|---|
-| Bank app | Blocks a transfer bigger than your balance |
-| Your Move money form | `Not enough in Available ($64.50).` |
+| Zendesk | The SLA goal is a setting. "Time left" is calculated from it |
+| Step counter app | You set 10,000 steps. The ring is calculated |
 
-| If… | Result |
+| If the new code goes… | Result |
 |---|---|
-| ✅ read → guards → change → save → draw → message | Works |
-| ❌ `push` above guard 2 | The payment is already in `transactions` when the guard runs, so a blocked payment still counts and the Credit card line can go below $0 |
-| ❌ `renderEnvelopes()` above `push` | The message says `Paid $5.00.` but the Credit card line shows the old number until the next change |
-| ❌ `saveData()` above `push` | It looks right, but the payment is gone after a reload |
+| ✅ Inside the loop, before `deleteButton` | `[Rename] [Target] [Delete]` on every envelope |
+| ❌ After the loop's closing `}` | `Uncaught ReferenceError: item is not defined`, and the dropdowns stay empty |
+| ❌ `saveData()` above `envelope.targetCents = …` | The message looks right, but the new target is gone after a reload |
 
 ### Checks
 
@@ -428,7 +436,7 @@ localStorage.getItem("envelope-budget-backup") !== null
 
 The second line must give `true`. If it doesn't, stop here.
 
-**Part B: start blank.** In the Console, then reload the page:
+**Part B: start blank.** Run this in the Console, then reload the page:
 
 ```js
 localStorage.removeItem("envelope-budget");
@@ -436,24 +444,22 @@ localStorage.removeItem("envelope-budget");
 
 You should see Available `$0.00`, Credit card `$0.00`, and no envelopes.
 
-**Part C: test.** Each row builds on the one before.
+**Part C: test.** Each row builds on the one before. After each row, run `envelopes[0].targetCents` in the Console.
 
-| # | Do this | Message | Credit card |
+| # | Do this | Message | `envelopes[0].targetCents` |
 |---|---|---|---|
-| 1 | Add an envelope called `Groceries` | `Added: Groceries` | $0.00 |
-| 2 | Money in: Amount `100`, click `Add money` | `Added: $100.00` | $0.00 |
-| 3 | Move: From `Available`, To `Groceries`, Amount `30`, click `Move money` | `Moved $30.00` | $0.00 |
-| 4 | Purchase: `Groceries`, `Credit card`, Amount `20`, click `Add purchase` | `Spent $20.00.` | **$20.00** |
-| 5 | Pay card: leave Amount empty, click `Pay card` | `Type an amount.` | $20.00 |
-| 6 | Pay card: `abc` | `Type the amount as a number, like 12.50.` | $20.00 |
-| 7 | Pay card: `25` | `That's more than you owe ($20.00).` | $20.00 |
-| 8 | Pay card: `5` | `Paid $5.00.` and the box empties | **$15.00** |
-| 9 | Pay card: `15` | `Paid $15.00.` | **$0.00** |
-| 10 | Pay card: `1` | `That's more than you owe ($0.00).` | $0.00 |
-| 11 | Reload the page | No message | $0.00 |
-| 12 | Console: `transactions.length` | `5` | $0.00 |
+| 1 | Add an envelope called `Groceries` | `Added: Groceries` | `null` |
+| 2 | Look at the envelope's buttons | `Rename`, `Target`, `Delete`, in that order | `null` |
+| 3 | Click `Target`, type `300`, OK | `Target for Groceries: $300.00` | `30000` |
+| 4 | Click `Target`, then Cancel | Doesn't change | `30000` |
+| 5 | Click `Target`, type `abc`, OK | `Type the amount as a number, like 12.50.` | `30000` |
+| 6 | Click `Target`, type `0`, OK | `The amount must be more than $0.` | `30000` |
+| 7 | Click `Target`, type `250.50`, OK | `Target for Groceries: $250.50` | `25050` |
+| 8 | Click `Target`, leave it empty, OK | `Target removed: Groceries` | `null` |
+| 9 | Click `Target`, type `300`, OK | `Target for Groceries: $300.00` | `30000` |
+| 10 | Reload the page | No message | `30000` |
 
-From row 4 to row 12, Available stays **$70.00** and Groceries stays **$10.00**.
+Available stays **$0.00** and Groceries stays **$0.00** the whole time.
 
 **Part D: restore your real data.** In the Console:
 
@@ -467,17 +473,16 @@ localStorage.setItem("envelope-budget", localStorage.getItem("envelope-budget-ba
 
 | Symptom | Fix |
 |---|---|
-| The page reloads when you click `Pay card` | `event.preventDefault();` is missing, or `payCardForm` has the wrong id |
-| `Uncaught SyntaxError` when the page loads | Use double quotes around `"That's more than you owe ("`. In single quotes, the `'` in `That's` ends the text early |
-| Row 7 says `Paid $25.00.` | Guard 2 is missing, or uses `<` instead of `>` |
-| Row 9 is blocked | Guard 2 uses `>=`. Paying exactly what you owe is allowed, so use `>` |
-| Row 7 shows `(2000)` instead of `($20.00)` | `formatCents( )` is missing around `getCardBalance(transactions)` |
-| Messages show up under the purchase form | An id still says `purchase-message`. Set it to `pay-card-message` |
+| Row 4: `Uncaught TypeError` that mentions `null` | The Cancel check is missing, or it's below `targetText` |
+| Row 8 says `Type an amount.` and the Console gives `25050` | Move the empty check above `targetError` |
+| Row 8 says `Type an amount.` and the Console gives `null` | `return;` is missing at the end of the empty check |
+| Row 3 gives `"300"` or `300` instead of `30000` | Use `dollarsToCents(targetText)`, not `targetText` |
+| Row 10 gives `null` | `saveData()` is missing, or it's above `envelope.targetCents = …` |
 
-**Commit:** `Add Pay card listener with guard`
+**Commit:** `Add Target button to envelopes`
 
 ---
 
 ## Coming up (Chapter 5)
 
-- **Step 11:** target progress bars (this also needs a way to set an envelope's target: `targetCents` is always `null` today)
+- **Step 12 (last of Chapter 5):** the progress bar: how full each envelope is compared with its target

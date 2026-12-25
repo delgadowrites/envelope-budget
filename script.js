@@ -112,7 +112,7 @@ function loadData() {
   envelopes = saved.envelopes;
   transactions = saved.transactions;
 };
-
+// RENDER ALL THE ENVELOPES
 function renderEnvelopes() {
   document.getElementById("available-amount").textContent = formatCents(getAvailable(transactions));
   document.getElementById("card-amount").textContent = formatCents(getCardBalance(transactions));
@@ -142,6 +142,33 @@ function renderEnvelopes() {
       envelope.name = cleanName;
       saveData();
       renderEnvelopes();
+    });
+    const targetButton = document.createElement("button");
+    targetButton.textContent = "Target";
+    targetButton.className = "target-button";
+    item.append(targetButton);
+    targetButton.addEventListener("click", () => {
+      const typedTarget = prompt("Monthly target for " + envelope.name + " (leave empty for no target):");
+      if (typedTarget === null) {
+        return;
+      }
+      const targetText = typedTarget.trim();
+      if (targetText === "") {
+        envelope.targetCents = null;
+        saveData();
+        renderEnvelopes();
+        document.getElementById("envelope-message").textContent = "Target removed: " + envelope.name;
+        return;
+      }
+      const targetError = getAmountError(targetText);
+      if (targetError !== "") {
+        document.getElementById("envelope-message").textContent = targetError;
+        return;
+      }
+      envelope.targetCents = dollarsToCents(targetText);
+      saveData();
+      renderEnvelopes();
+      document.getElementById("envelope-message").textContent = "Target for " + envelope.name + ": " + formatCents(envelope.targetCents);
     });
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "Delete";
