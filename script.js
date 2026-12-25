@@ -120,8 +120,12 @@ function renderEnvelopes() {
   list.replaceChildren();
   for (let envelope of envelopes) {
     const item = document.createElement("li");
-    const balanceText = formatCents(getEnvelopeBalance(envelope.id, transactions));
+    const balanceCents = getEnvelopeBalance(envelope.id, transactions);
+    const balanceText = formatCents(balanceCents);
     item.textContent = envelope.name + " " + balanceText;
+    if (balanceCents < 0) {
+      item.classList.add("negative");
+    }
     const renameButton = document.createElement("button");
     renameButton.textContent = "Rename";
     renameButton.className = "rename-button";
@@ -259,9 +263,41 @@ moveForm.addEventListener("submit", function (event) {
   document.getElementById("move-message").textContent = "Moved " + formatCents(amountCents);
 });
 
+const purchaseForm = document.getElementById("purchase-form");
+purchaseForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const envelopeId = document.getElementById("purchase-envelope").value;
+  const paidWith = document.getElementById("purchase-paid-with").value;
+  const amountText = document.getElementById("purchase-amount").value.trim();
+  const descriptionText = document.getElementById("purchase-description").value.trim();
+  const amountCents = dollarsToCents(amountText);
+  if (envelopeId === "") {
+    document.getElementById("purchase-message").textContent = "Add an envelope first.";
+    return;
+  }
+  const amountError = getAmountError(amountText);
+  if (amountError !== "") {
+    document.getElementById("purchase-message").textContent = amountError;
+    return;
+  }
+  transactions.push(createPurchase(amountCents, descriptionText, envelopeId, paidWith));
+  saveData();
+  renderEnvelopes();
+  document.getElementById("purchase-amount").value = "";
+  document.getElementById("purchase-description").value = "";
+  const balanceAfter = getEnvelopeBalance(envelopeId, transactions);
+  if (balanceAfter < 0) {
+    document.getElementById("purchase-message").textContent = "Spent " + formatCents(amountCents) + ". Warning: that envelope is now at " + formatCents(balanceAfter) + ".";
+  } else {
+    document.getElementById("purchase-message").textContent = "Spent " + formatCents(amountCents) + ".";
+  }
+});
+
 loadData(); //loads all the data!
 renderEnvelopes(); //renders all the data!
 
+
+//Factory Funcitions
 function createEnvelope(name) {
   return { id: "env-" + crypto.randomUUID(), name: name, targetCents: null };
 };
@@ -286,3 +322,10 @@ function createPurchase(amountCents, description, envelopeId, paidWith) {
     id: "t-" + crypto.randomUUID(), type: "purchase", amountCents: amountCents, description: description, date: today, envelopeId: envelopeId, paidWith: paidWith
   };
 };
+
+function createCardPayment(amountCents) {
+  const today = new Date().toLocaleDateString("en-CA");
+  return {
+    id: "t-" + crypto.randomUUID(), type: "card payment", amountCents: amountCents, description: "card payment", date: today
+  }
+}
