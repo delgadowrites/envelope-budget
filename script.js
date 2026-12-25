@@ -293,6 +293,27 @@ purchaseForm.addEventListener("submit", function (event) {
   }
 });
 
+const payCardFrom = document.getElementById("pay-card-form");
+payCardFrom.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const amountText = document.getElementById("pay-card-amount").value.trim();
+  const amountCents = dollarsToCents(amountText);
+  const amountError = getAmountError(amountText);
+  if (amountError !== "") {
+    document.getElementById("pay-card-message").textContent = amountError;
+    return;
+  }
+  if (amountCents > getCardBalance(transactions)) {
+    document.getElementById("pay-card-message").textContent = "That's more than you owe (" + formatCents(getCardBalance(transactions)) + ").";
+    return;
+  }
+  transactions.push(createCardPayment(amountCents));
+  saveData();
+  renderEnvelopes();
+  document.getElementById("pay-card-amount").value = "";
+  document.getElementById("pay-card-message").textContent = "Paid " + formatCents(amountCents) + ".";
+});
+
 loadData(); //loads all the data!
 renderEnvelopes(); //renders all the data!
 

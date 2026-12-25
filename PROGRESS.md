@@ -11,8 +11,8 @@ _Last updated: Fri Dec 25, 2026_
 - **Done:** Chapters 1–3. Envelopes: add, rename, delete (protected when they have transactions). **Money in** from the page, with input checks. **Everything is saved** to `localStorage` after every change and **loaded when the page opens**. The app starts **blank** (no sample data): you're using it with your real data now.
 - **Chapter 4 done** (Dec 22). Moves work Available → envelope and envelope → envelope, with 5 guards: no envelope, bad amount, not enough in Available, same envelope, not enough in that envelope.
 - **Decided (Dec 22): cash + credit card.** Two lines at the top: **Available** (cash) and **Credit card** (what's owed, already taken from envelopes). Purchases pick Cash or Credit card; Pay card lowers the card line. One card in v1; the card line is always shown. Full rules in the spec.
-- **Chapter 5 so far:** steps 1–8 done. **Purchases work**: Cash lowers only the envelope; Credit card lowers the envelope and raises the Credit card line; overspending goes through with a warning, and **negative envelopes show in red**.
-- **Next:** Chapter 5, step 9: **the Pay card form (HTML)** (details at the bottom).
+- **Chapter 5 so far:** steps 1–9 done. **Purchases work**: Cash lowers only the envelope; Credit card lowers the envelope and raises the Credit card line; overspending goes through with a warning, and **negative envelopes show in red**.
+- **Next:** Chapter 5, step 10: **the Pay card listener** (details at the bottom).
 - **⚠️ Real data:** don't run `localStorage.removeItem("envelope-budget")` unless you want to wipe everything. Backup (Export / Import) comes in Chapter 7.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
@@ -118,6 +118,7 @@ Checked by running your code on Dec 25:
 | An envelope below $0 | Shown in **red** (class `negative`, `styles.css`); back to normal at $0.00 or more |
 | Console: `createCardPayment(1000)` | `{id: "t-…", type: "card payment", amountCents: 1000, description: "card payment", date: "<today>"}` |
 | `getCardBalance` / `getAvailable` on a test list with a $30 card purchase and a $10 card payment | `2000` / `0` |
+| Pay card form | `Amount` box (hint `100.00`, number pad on a phone) and `Pay card` button. The label points to its own box; no duplicate ids. No listener yet: clicking `Pay card` reloads the page and changes nothing |
 
 The rows above that mention Rent, Food or Travel were checked with the old sample data; the same behavior applies to your real envelopes.
 
@@ -226,7 +227,7 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 30 | `move-amount` | `<input inputmode="decimal" placeholder="500.00">` | The move Amount box |
 | 31 | — | `<button type="submit">` | `Move money` |
 | 33 | `move-message` | `<p>` | Messages for the Move money form |
-| 35–59 | `activity-screen` | `<section>` | The Activity screen: Money in and purchases |
+| 35–65 | `activity-screen` | `<section>` | The Activity screen: Money in, purchases and Pay card |
 | 36–42 | `money-in-form` | `<form>` | The Money in form |
 | 38 | `money-in-amount` | `<input inputmode="decimal" placeholder="500.00">` | The Money in Amount box |
 | 40 | `money-in-description` | `<input placeholder="Paycheck">` | The Money in Description box |
@@ -239,7 +240,11 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 55 | `purchase-description` | `<input placeholder="Groceries">` | The purchase Description box |
 | 56 | — | `<button type="submit">` | `Add purchase` |
 | 58 | `purchase-message` | `<p>` | Messages for the purchase form |
-| 60 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
+| 59–63 | `pay-card-form` | `<form>` | The Pay card form |
+| 61 | `pay-card-amount` | `<input inputmode="decimal" placeholder="100.00">` | The Pay card Amount box |
+| 62 | — | `<button type="submit">` | `Pay card` |
+| 64 | `pay-card-message` | `<p>` | Messages for the Pay card form |
+| 66 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
 
 ## Small fixes
 
@@ -294,121 +299,185 @@ Your click listeners (lines 133 and 150) are arrow functions, `() => { }`. Your 
 
 ---
 
-## Next step (Chapter 5, step 9): the Pay card form (HTML)
+## Next step (Chapter 5, step 10): the Pay card listener
 
-**Goal:** a small form where you type how much you paid on the card. Only `index.html` changes. The form does nothing useful yet; step 10 adds its listener.
+**Goal:** make `Pay card` work. A payment lowers the **Credit card** line, and you can't pay more than you owe. Exact messages: `Paid $5.00.` and `That's more than you owe ($20.00).`
 
-### New concept: none. Your 5th form
+### New concept: none. 3 functions you already wrote do the work
 
-Same shape as your Money in form, minus the Description box. Your lines 36–43 today:
-
-```html
-<form id="money-in-form">
-  <label for="money-in-amount">Amount</label>
-  <input id="money-in-amount" type="text" inputmode="decimal" placeholder="500.00">
-  <label for="money-in-description">Description</label>
-  <input id="money-in-description" type="text" placeholder="Paycheck">
-  <button type="submit">Add money</button>
-</form>
-<p id="money-in-message"></p>
-```
-
-| Box | Why the Pay card form has it, or not |
+| Function | What it gives you here |
 |---|---|
-| Amount | Yes: `createCardPayment(amountCents)` needs it |
-| Description | No: `createCardPayment` always uses `"card payment"` |
-| Envelope | No: the money left the envelope when you made the purchase |
+| `getAmountError(amountText)` | An error message, or `""` if the amount is fine |
+| `getCardBalance(transactions)` | What you owe, in cents |
+| `createCardPayment(amountCents)` | The new `"card payment"` transaction |
 
 ### Where
 
-`index.html`, inside `<section id="activity-screen">`, between lines 58 and 59:
+`script.js`, between the end of the purchase listener (line 294) and `loadData();` (line 296):
 
-```html
-57      </form>
-58      <p id="purchase-message"></p>
-        <!-- ← new code here -->
-59    </section>
+```js
+294  });
+295
+     // ← new code here, then one empty line
+296  loadData(); //loads all the data!
+297  renderEnvelopes(); //renders all the data!
 ```
 
 ### What to write
 
-1. **On a new line right below line 58:** create a form with the id `pay-card-form`.
-2. **Inside the form, first line:** create a label with the text `Amount`. Set its `for` to `pay-card-amount`.
-3. **Next line, right below the label:** create an input with these 4 attributes:
-   1. Set `id` to `pay-card-amount`.
-   2. Set `type` to `text`.
-   3. Set `inputmode` to `decimal`.
-   4. Set `placeholder` to `100.00`.
-4. **Next line, right below the input:** create a button with the type `submit` and the text `Pay card`.
-5. **Next line, right below the button:** close the form with `</form>`.
-6. **Next line, right below `</form>` and above `</section>`:** create an empty paragraph with the id `pay-card-message`.
+**Connect the form**
+
+1. **On a new line right below the empty line 295:** create a constant called `payCardForm`. Set it to the element with the id `pay-card-form`.
+2. **Next line:** add a `"submit"` listener to `payCardForm`, using `function (event) { }`. Everything in items 3–14 goes inside its `{ }`.
+3. **Inside the listener, first line:** call `event.preventDefault()`.
+
+**Get the amount.** The pattern for these 3 lines:
+
+```js
+const NAME = VALUE;
+```
+
+4. **Next line, right below `event.preventDefault();`:** create a constant called `amountText`. Set it to the `.value` of the element with the id `pay-card-amount`, **trimmed**.
+5. **Next line:** create a constant called `amountCents`. Set it to `dollarsToCents` called with `amountText`.
+6. **Next line:** create a constant called `amountError`. Set it to `getAmountError` called with `amountText`.
+
+**Guard 1: bad amount**
+
+7. **Next line, right below `amountError`:** write an `if` that checks whether `amountError` is not equal to `""`. Inside it:
+   1. First line: set `pay-card-message`'s `.textContent` to `amountError`.
+   2. Next line: `return;`
+
+**Guard 2: more than you owe**
+
+8. **Next line, right below guard 1's closing `}`:** write an `if` that checks whether `amountCents` is greater than `getCardBalance(transactions)`. Inside it:
+   1. First line: set `pay-card-message`'s `.textContent` to these 3 pieces joined with `+`: `"That's more than you owe ("`, then `formatCents(getCardBalance(transactions))`, then `")."`
+   2. Next line: `return;`
+
+**Change → save → draw → message**
+
+9. **Next line, right below guard 2's closing `}`:** push `createCardPayment(amountCents)` into `transactions`.
+10. **Next line:** call `saveData()`.
+11. **Next line:** call `renderEnvelopes()`.
+12. **Next line:** set `pay-card-amount`'s `.value` to `""`.
+13. **Next line:** set `pay-card-message`'s `.textContent` to these 3 pieces joined with `+`: `"Paid "`, then `formatCents(amountCents)`, then `"."`
+14. **Next line:** close the listener with `});`. Leave one empty line between it and `loadData();`.
 
 **Order after the change:**
 
 ```
-58  purchase-message paragraph   (already there)
-59  form opens                   (pay-card-form)
-60    label
-61    input                      (pay-card-amount)
-62    button
-63  form closes
-64  message paragraph            (pay-card-message)
-65  </section>                   (already there)
+294  });                          (purchase listener ends)
+295  (empty line)
+296  payCardForm
+297  listener opens
+298    preventDefault
+299    amountText
+300    amountCents
+301    amountError
+302    guard 1: bad amount
+306    guard 2: more than you owe
+310    push
+311    saveData
+312    renderEnvelopes
+313    empty the box
+314    "Paid …" message
+315  });
+316  (empty line)
+317  loadData();                  (already there)
 ```
 
 ### Why there
 
 | Rule | Reason |
 |---|---|
-| Inside `activity-screen` | Paying the card is something that happened, like a purchase. It gets logged on the Activity screen |
-| Right after the purchase form | You buy with the card first, then pay it |
-| Message **outside** the form | Same as your other forms: the message sits below the form it belongs to |
+| Both guards before `push` | A guard has to stop the payment before `transactions` changes |
+| Guard 1 before guard 2 | `99.999` gets the "2 decimal places" message, not the "more than you owe" one |
+| `push` before `saveData` and `renderEnvelopes` | Both use `transactions`, so the payment must already be in it |
+| Next to your other listeners | All forms get connected in one part of the file |
 
-### Design notes: one form per action
+### Design notes: a guard, not a warning
 
-**Pattern:** one form per action. Each form asks only for what its `create…` function needs.
+**Pattern:** a **guard** stops the action before anything changes.
 
-**Why it fits:** Pay card needs 1 value and a purchase needs 4. One shared form would have to hide and show boxes.
+**Why it fits:** overspending an envelope really happens, so purchases only warn. Paying more than you owe is almost always a typo, so this one stops.
 
 | Tool | Same pattern |
 |---|---|
-| Bank app | "Pay card" and "Transfer" are separate screens |
-| Zendesk | Different ticket forms show different fields |
+| Bank app | Blocks a transfer bigger than your balance |
+| Your Move money form | `Not enough in Available ($64.50).` |
 
-| If the form goes… | Result |
+| If… | Result |
 |---|---|
-| ✅ After `purchase-message`, inside `activity-screen` | Shows with the other Activity forms |
-| ❌ Inside `purchase-form` | The browser ignores a form inside a form, so `getElementById("pay-card-form")` gives `null` |
-| ❌ After `</section>` | It would stay visible on both screens when the tab bar hides `activity-screen` in Chapter 6 |
+| ✅ read → guards → change → save → draw → message | Works |
+| ❌ `push` above guard 2 | The payment is already in `transactions` when the guard runs, so a blocked payment still counts and the Credit card line can go below $0 |
+| ❌ `renderEnvelopes()` above `push` | The message says `Paid $5.00.` but the Credit card line shows the old number until the next change |
+| ❌ `saveData()` above `push` | It looks right, but the payment is gone after a reload |
 
 ### Checks
 
-These only look at the page and save nothing. No backup needed.
+These need a blank app. Do A, B, C, D in order.
 
-| # | Do this | Expected |
-|---|---|---|
-| 1 | Reload and look below the purchase form | `Amount` box with gray `100.00`, and a `Pay card` button |
-| 2 | Click the word `Amount` next to that box | The cursor jumps into the Pay card box |
-| 3 | Console: `document.getElementById("pay-card-amount").inputMode` | `"decimal"` |
-| 4 | Console: `document.querySelectorAll("#pay-card-amount").length` | `1` (the id is used once) |
-| 5 | Console: `document.getElementById("pay-card-message").textContent` | `""` |
-| 6 | Type `5`, click `Pay card` | The page reloads. Available, Credit card and envelopes are unchanged |
+**Part A: back up your real data.** In the Console:
+
+```js
+localStorage.setItem("envelope-budget-backup", localStorage.getItem("envelope-budget"));
+```
+
+```js
+localStorage.getItem("envelope-budget-backup") !== null
+```
+
+The second line must give `true`. If it doesn't, stop here.
+
+**Part B: start blank.** In the Console, then reload the page:
+
+```js
+localStorage.removeItem("envelope-budget");
+```
+
+You should see Available `$0.00`, Credit card `$0.00`, and no envelopes.
+
+**Part C: test.** Each row builds on the one before.
+
+| # | Do this | Message | Credit card |
+|---|---|---|---|
+| 1 | Add an envelope called `Groceries` | `Added: Groceries` | $0.00 |
+| 2 | Money in: Amount `100`, click `Add money` | `Added: $100.00` | $0.00 |
+| 3 | Move: From `Available`, To `Groceries`, Amount `30`, click `Move money` | `Moved $30.00` | $0.00 |
+| 4 | Purchase: `Groceries`, `Credit card`, Amount `20`, click `Add purchase` | `Spent $20.00.` | **$20.00** |
+| 5 | Pay card: leave Amount empty, click `Pay card` | `Type an amount.` | $20.00 |
+| 6 | Pay card: `abc` | `Type the amount as a number, like 12.50.` | $20.00 |
+| 7 | Pay card: `25` | `That's more than you owe ($20.00).` | $20.00 |
+| 8 | Pay card: `5` | `Paid $5.00.` and the box empties | **$15.00** |
+| 9 | Pay card: `15` | `Paid $15.00.` | **$0.00** |
+| 10 | Pay card: `1` | `That's more than you owe ($0.00).` | $0.00 |
+| 11 | Reload the page | No message | $0.00 |
+| 12 | Console: `transactions.length` | `5` | $0.00 |
+
+From row 4 to row 12, Available stays **$70.00** and Groceries stays **$10.00**.
+
+**Part D: restore your real data.** In the Console:
+
+```js
+localStorage.setItem("envelope-budget", localStorage.getItem("envelope-budget-backup"));
+```
+
+**Reload right away, before clicking anything.** Your real envelopes and balances are back.
 
 ### Gotchas
 
 | Symptom | Fix |
 |---|---|
-| Check 2 jumps to a different Amount box | The label's `for` still has the id of the form you copied. Set it to `pay-card-amount` |
-| Check 3 gives `"text"` or `""` | `inputmode` is missing or misspelled |
-| Check 4 gives `0` / `2` | `0`: the id is misspelled. `2`: two elements share the id |
-| Check 5 gives a `null` error | The paragraph's id isn't exactly `pay-card-message` |
-| Check 6 reloads the page | Expected for now. Step 10 adds `event.preventDefault()` |
+| The page reloads when you click `Pay card` | `event.preventDefault();` is missing, or `payCardForm` has the wrong id |
+| `Uncaught SyntaxError` when the page loads | Use double quotes around `"That's more than you owe ("`. In single quotes, the `'` in `That's` ends the text early |
+| Row 7 says `Paid $25.00.` | Guard 2 is missing, or uses `<` instead of `>` |
+| Row 9 is blocked | Guard 2 uses `>=`. Paying exactly what you owe is allowed, so use `>` |
+| Row 7 shows `(2000)` instead of `($20.00)` | `formatCents( )` is missing around `getCardBalance(transactions)` |
+| Messages show up under the purchase form | An id still says `purchase-message`. Set it to `pay-card-message` |
 
-**Commit:** `Add Pay card form`
+**Commit:** `Add Pay card listener with guard`
 
 ---
 
 ## Coming up (Chapter 5)
 
-- **Step 10:** the Pay card listener, with a guard: can't pay more than is owed
 - **Step 11:** target progress bars (this also needs a way to set an envelope's target: `targetCents` is always `null` today)
