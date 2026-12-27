@@ -89,6 +89,18 @@ function getEnvelopeBalance(targetEnvelopeId, transactions) {
   return balance;
 };
 
+function getEnvelopeName(targetEnvelopeId, envelopes) {
+  if (targetEnvelopeId === null) {
+    return "Available";
+  }
+  for (let envelope of envelopes) {
+    if (envelope.id === targetEnvelopeId) {
+      return envelope.name;
+    }
+  }
+  return "Unknown envelope"
+};
+
 function hasTransactions(targetEnvelopeId, transactions) {
   for (let transaction of transactions) {
     if (transaction.envelopeId === targetEnvelopeId || transaction.toEnvelopeId === targetEnvelopeId || transaction.fromEnvelopeId === targetEnvelopeId) {
