@@ -98,7 +98,24 @@ function getEnvelopeName(targetEnvelopeId, envelopes) {
       return envelope.name;
     }
   }
-  return "Unknown envelope"
+  return "Unknown envelope";
+};
+
+function getTransactionText(transaction, envelopes) {
+  if (transaction.type === "move") {
+    return "Move: " + getEnvelopeName(transaction.fromEnvelopeId, envelopes) + " → " + getEnvelopeName(transaction.toEnvelopeId, envelopes);
+  }
+  if (transaction.type === "card payment") {
+    return "Card payment";
+  }
+  let text = "Money in";
+  if (transaction.type === "purchase") {
+    text = getEnvelopeName(transaction.envelopeId, envelopes) + " (" + transaction.paidWith + ")";
+  }
+  if (transaction.description !== "") {
+    text += ": " + transaction.description;
+  }
+  return text;
 };
 
 function hasTransactions(targetEnvelopeId, transactions) {
@@ -138,7 +155,7 @@ function renderEnvelopes() {
     if (balanceCents < 0) {
       item.classList.add("negative");
     }
-    if (envelope.targetCents != null) {
+    if (envelope.targetCents !== null) {
       item.append(" of " + formatCents(envelope.targetCents));
       const progressBar = document.createElement("progress");
       progressBar.max = envelope.targetCents;
@@ -242,7 +259,7 @@ function renderTransactions() {
   transactionList.replaceChildren();
   for (let transaction of transactions) {
     const item = document.createElement("li");
-    item.textContent = transaction.date + " " + transaction.description + " " + formatCents(transaction.amountCents);
+    item.textContent = transaction.date + " " + getTransactionText(transaction, envelopes) + " " + formatCents(transaction.amountCents);
     transactionList.prepend(item);
   }
 };
@@ -350,8 +367,8 @@ purchaseForm.addEventListener("submit", function (event) {
   }
 });
 
-const payCardFrom = document.getElementById("pay-card-form");
-payCardFrom.addEventListener("submit", function (event) {
+const payCardForm = document.getElementById("pay-card-form");
+payCardForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const amountText = document.getElementById("pay-card-amount").value.trim();
   const amountCents = dollarsToCents(amountText);
