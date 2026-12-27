@@ -195,6 +195,7 @@ function renderEnvelopes() {
     list.append(item);
   }
   renderEnvelopeOptions();
+  renderTransactions();
 };
 
 function renderEnvelopeOptions() {
@@ -221,6 +222,16 @@ function renderEnvelopeOptions() {
     purchaseOption.value = envelope.id;
     purchaseOption.textContent = envelope.name;
     purchaseEnvelope.append(purchaseOption);
+  }
+};
+// new function here
+function renderTransactions() {
+  const transactionList = document.getElementById("transaction-list");
+  transactionList.replaceChildren();
+  for (let transaction of transactions) {
+    const item = document.createElement("li");
+    item.textContent = transaction.date + " " + transaction.description + " " + formatCents(transaction.amountCents);
+    transactionList.prepend(item);
   }
 };
 
