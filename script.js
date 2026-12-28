@@ -260,6 +260,16 @@ function renderTransactions() {
   for (let transaction of transactions) {
     const item = document.createElement("li");
     item.textContent = transaction.date + " " + getTransactionText(transaction, envelopes) + " " + formatCents(transaction.amountCents);
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete"
+    deleteButton.className = "delete-button"
+    item.append(deleteButton);
+    deleteButton.addEventListener("click", () => {
+      const index = transactions.indexOf(transaction);
+      transactions.splice(index, 1);
+      saveData();
+      renderEnvelopes();
+    });
     transactionList.prepend(item);
   }
 };
