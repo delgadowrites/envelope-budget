@@ -9,6 +9,10 @@
 </head>
 
 <body>
+  <nav>
+    <button type="button" id="envelopes-tab">Envelopes</button>
+    <button type="button" id="activity-tab">Activity</button>
+  </nav>
   <section id="envelopes-screen">
     <p>Available: <span id="available-amount"></span></p>
     <p>Credit card: <span id="card-amount"></span></p>
@@ -32,7 +36,7 @@
     </form>
     <p id="move-message"></p>
   </section>
-  <section id="activity-screen">
+  <section id="activity-screen" hidden>
     <form id="money-in-form">
       <label for="money-in-amount">Amount</label>
       <input id="money-in-amount" type="text" inputmode="decimal" placeholder="500.00">

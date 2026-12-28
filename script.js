@@ -398,6 +398,18 @@ payCardForm.addEventListener("submit", function (event) {
   document.getElementById("pay-card-message").textContent = "Paid " + formatCents(amountCents) + ".";
 });
 
+const envelopesTab = document.getElementById("envelopes-tab");
+envelopesTab.addEventListener("click", () => {
+  document.getElementById("envelopes-screen").hidden = false;
+  document.getElementById("activity-screen").hidden = true;
+});
+
+const activityTab = document.getElementById("activity-tab");
+activityTab.addEventListener("click", () => {
+  document.getElementById("envelopes-screen").hidden = true;
+  document.getElementById("activity-screen").hidden = false;
+});
+
 loadData(); //loads all the data!
 renderEnvelopes(); //renders all the data!
 
