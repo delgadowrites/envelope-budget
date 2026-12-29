@@ -15,7 +15,8 @@ _Last updated: Tue Dec 29, 2026_
 - **Chapter 6 done** (Dec 27). The **Transactions** list shows every transaction, newest at the top, and says what happened, like `Move: Available → Groceries`. Each one has a **Delete** button, and its money goes back where it came from. **Two tabs** switch between Envelopes and Activity.
 - **Chapter 7 done** (Dec 29). **Export** downloads your data as `envelope-budget.json`, and **Import** loads it back in. A wrong file changes nothing, and the app asks before replacing.
 - **Design done** (Dec 29). Claude did the last 2 parts: the spans in `renderTransactions`, and highlighting the open tab. The CSS is in `styles.css`; all the colors are at the top of that file.
-- **Next:** Chapter 8, step 1: **put the app online** (details at the bottom).
+- **Chapter 8 so far:** step 1 done (Dec 29). The app is online at `https://delgadowrites.github.io/envelope-budget/`. Every push updates it.
+- **Next:** Chapter 8, step 2: **the app on your phone** (details at the bottom).
 - **Test data only:** you wipe the app with `localStorage.removeItem("envelope-budget")` before each test. No backup needed.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
@@ -288,47 +289,48 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 7 | — | `<link rel="stylesheet" href="styles.css">` | Loads `styles.css`, which holds the whole design |
 | 8 | — | `<title>` | The browser tab's text |
 | 9 | — | `<link rel="icon">` | The browser tab's icon, `lildude.png` |
-| 13–16 | — | `<nav>` | The two tab buttons |
-| 14 | `envelopes-tab` | `<button type="button">` | Shows the Envelopes screen |
-| 15 | `activity-tab` | `<button type="button">` | Shows the Activity screen |
-| 17–41 | `envelopes-screen` | `<section>` | Holds everything on the Envelopes screen |
-| 18 | `available-amount` | `<span>` inside `<p>Available: …</p>` | The Available number. JavaScript fills it (script line 146) |
-| 19 | `card-amount` | `<span>` inside `<p>Credit card: …</p>` | The Credit card number. JavaScript fills it (script line 147) |
-| 20 | `add-envelope-heading` | `<h2>` | `Add an envelope`. The id is for `styles.css` |
-| 21–25 | `add-envelope-form` | `<form>` | The add-envelope form |
-| 23 | `envelope-name-input` | `<input>` | The box where you type a new envelope's name |
-| 26 | `envelope-message` | `<p>` | Messages like `Added: Pets`, `Deleted: Pets`, `Can't delete Food: …` |
-| 27–28 | `envelope-list` | `<ul>` | The envelope list. JavaScript fills it |
+| 10 | — | `<link rel="apple-touch-icon">` | The iPhone Home Screen icon, `home-screen-icon.png` |
+| 14–17 | — | `<nav>` | The two tab buttons |
+| 15 | `envelopes-tab` | `<button type="button">` | Shows the Envelopes screen |
+| 16 | `activity-tab` | `<button type="button">` | Shows the Activity screen |
+| 18–42 | `envelopes-screen` | `<section>` | Holds everything on the Envelopes screen |
+| 19 | `available-amount` | `<span>` inside `<p>Available: …</p>` | The Available number. JavaScript fills it (script line 146) |
+| 20 | `card-amount` | `<span>` inside `<p>Credit card: …</p>` | The Credit card number. JavaScript fills it (script line 147) |
+| 21 | `add-envelope-heading` | `<h2>` | `Add an envelope`. The id is for `styles.css` |
+| 22–26 | `add-envelope-form` | `<form>` | The add-envelope form |
+| 24 | `envelope-name-input` | `<input>` | The box where you type a new envelope's name |
+| 27 | `envelope-message` | `<p>` | Messages like `Added: Pets`, `Deleted: Pets`, `Can't delete Food: …` |
+| 28–29 | `envelope-list` | `<ul>` | The envelope list. JavaScript fills it |
 | — | class `rename-button` / `delete-button` | `<button>` | One of each inside every envelope's `<li>`. JavaScript creates them |
-| 29 | `move-heading` | `<h2>` | `Move money`. The id is for `styles.css` |
-| 30–39 | `move-form` | `<form>` | The Move money form |
-| 32–33 | `move-from` | `<select>` | From. Empty in the HTML; JavaScript fills it with `Available` + envelopes |
-| 35 | `move-to` | `<select>` | To. Empty in the HTML; JavaScript fills it with envelopes |
-| 37 | `move-amount` | `<input inputmode="decimal">` | The move Amount box |
-| 38 | — | `<button type="submit">` | `Move money` |
-| 40 | `move-message` | `<p>` | Messages for the Move money form |
-| 42–82 | `activity-screen` | `<section hidden>` | The Activity screen: Money in, purchases, Pay card and Transactions |
-| 44–50 | `money-in-form` | `<form>` | The Money in form |
-| 46 | `money-in-amount` | `<input inputmode="decimal">` | The Money in Amount box |
-| 48 | `money-in-description` | `<input>` | The Money in Description box |
-| 49 | — | `<button type="submit">` | `Add money` |
-| 51 | `money-in-message` | `<p>` | Messages for the Money in form |
-| 53–66 | `purchase-form` | `<form>` | The purchase form |
-| 55 | `purchase-envelope` | `<select>` | Which envelope pays. Empty in the HTML; JavaScript fills it (step 5) |
-| 57–60 | `purchase-paid-with` | `<select>` | Fixed options: `card` (Credit card, default) and `cash` (Cash) |
-| 62 | `purchase-amount` | `<input inputmode="decimal">` | The purchase Amount box |
-| 64 | `purchase-description` | `<input>` | The purchase Description box |
-| 65 | — | `<button type="submit">` | `Add purchase` |
-| 67 | `purchase-message` | `<p>` | Messages for the purchase form |
-| 69–73 | `pay-card-form` | `<form>` | The Pay card form |
-| 71 | `pay-card-amount` | `<input inputmode="decimal">` | The Pay card Amount box |
-| 72 | — | `<button type="submit">` | `Pay card` |
-| 74 | `pay-card-message` | `<p>` | Messages for the Pay card form |
-| 76 | `transaction-list` | `<ul>` | The Transactions list. JavaScript fills it |
-| 78 | `export-button` | `<button type="button">` | `Export` |
-| 80 | `import-file` | `<input type="file" accept=".json">` | The Import file picker |
-| 81 | `backup-message` | `<p>` | Messages for Export and Import |
-| 83 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
+| 30 | `move-heading` | `<h2>` | `Move money`. The id is for `styles.css` |
+| 31–40 | `move-form` | `<form>` | The Move money form |
+| 33–34 | `move-from` | `<select>` | From. Empty in the HTML; JavaScript fills it with `Available` + envelopes |
+| 36 | `move-to` | `<select>` | To. Empty in the HTML; JavaScript fills it with envelopes |
+| 38 | `move-amount` | `<input inputmode="decimal">` | The move Amount box |
+| 39 | — | `<button type="submit">` | `Move money` |
+| 41 | `move-message` | `<p>` | Messages for the Move money form |
+| 43–83 | `activity-screen` | `<section hidden>` | The Activity screen: Money in, purchases, Pay card and Transactions |
+| 45–51 | `money-in-form` | `<form>` | The Money in form |
+| 47 | `money-in-amount` | `<input inputmode="decimal">` | The Money in Amount box |
+| 49 | `money-in-description` | `<input>` | The Money in Description box |
+| 50 | — | `<button type="submit">` | `Add money` |
+| 52 | `money-in-message` | `<p>` | Messages for the Money in form |
+| 54–67 | `purchase-form` | `<form>` | The purchase form |
+| 56 | `purchase-envelope` | `<select>` | Which envelope pays. Empty in the HTML; JavaScript fills it (step 5) |
+| 58–61 | `purchase-paid-with` | `<select>` | Fixed options: `card` (Credit card, default) and `cash` (Cash) |
+| 63 | `purchase-amount` | `<input inputmode="decimal">` | The purchase Amount box |
+| 65 | `purchase-description` | `<input>` | The purchase Description box |
+| 66 | — | `<button type="submit">` | `Add purchase` |
+| 68 | `purchase-message` | `<p>` | Messages for the purchase form |
+| 70–74 | `pay-card-form` | `<form>` | The Pay card form |
+| 72 | `pay-card-amount` | `<input inputmode="decimal">` | The Pay card Amount box |
+| 73 | — | `<button type="submit">` | `Pay card` |
+| 75 | `pay-card-message` | `<p>` | Messages for the Pay card form |
+| 77 | `transaction-list` | `<ul>` | The Transactions list. JavaScript fills it |
+| 79 | `export-button` | `<button type="button">` | `Export` |
+| 81 | `import-file` | `<input type="file" accept=".json">` | The Import file picker |
+| 82 | `backup-message` | `<p>` | Messages for Export and Import |
+| 84 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
 
 ## Small fixes
 
@@ -386,54 +388,61 @@ Your click listeners (lines 179 and 223) are arrow functions, `() => { }`. Your 
 
 ---
 
-## Next step (Chapter 8, step 1): put the app online
+## Next step (Chapter 8, step 2): the app on your phone
 
-**Goal:** your app opens at `https://delgadowrites.github.io/envelope-budget/`, on any phone or computer. No code to write.
-
-GitHub Pages is GitHub's free hosting: it takes the files in your repo and serves them as a website. Every time you push, the site updates.
+**Goal:** the app opens from your iPhone's Home Screen like a normal app, and everything in it works there. No code to write.
 
 ### What to do
 
-**Part 1: in the Terminal, inside `envelope-budget`**
+**Part 1: on your computer, in the Terminal, inside `envelope-budget`**
 
-1. Commit and push:
+1. Commit and push the new icon, then wait a few minutes for the site to update:
 
 ```bash
 git add .
-git commit -m "Finish design"
+git commit -m "Add Home Screen icon"
 git push
 ```
 
-**Part 2: on GitHub**
+**Part 2: on your iPhone**
 
-2. Open `https://github.com/delgadowrites/envelope-budget`.
-3. Click **Settings** (in the row of tabs under the repo's name).
-4. In the left sidebar, click **Pages**.
-5. Under **Build and deployment**, find **Source**. Choose **Deploy from a branch**.
-6. Under **Branch**, choose `main` in the first dropdown. Leave the second one on `/ (root)`.
-7. Click **Save**.
-8. Wait a few minutes, then reload that page. The site's address shows at the top.
+2. In **Safari**, open `https://delgadowrites.github.io/envelope-budget/`.
+3. Tap the **Share** button. If you don't see it, tap the **three dots** next to the address bar, then **Share**.
+4. Scroll down and tap **Add to Home Screen**.
+5. If you see a switch called **Open as Web App**, leave it on.
+6. Tap **Add**.
+
+**From now on, open the app only from its icon.** The icon and Safari each keep their own data, so what you add in one doesn't show in the other.
 
 ### Checks
 
+Do all of these in the app you opened **from the icon**. Each row builds on the one before.
+
 | # | Do this | Expected |
 |---|---|---|
-| 1 | Open `https://delgadowrites.github.io/envelope-budget/` on your computer | The Envelopes screen with the full design. It starts blank, because each web address has its own saved data |
-| 2 | Look at the browser tab | `Envelope Budget` with your icon |
-| 3 | Add an envelope, then reload | The envelope is still there |
-| 4 | Open the same address on your phone | The app, blank again. Your phone has its own data |
+| 1 | Look at the icon | The green guy on yellow |
+| 2 | Tap the icon | The app fills the screen, with no address bar. It starts blank |
+| 3 | Add an envelope called `Groceries` | It shows as a colored envelope |
+| 4 | Tap `Activity`. Money in: Amount `500`, Description `Paycheck` | A number pad opens for Amount. Then `Added: $500.00` |
+| 5 | Tap `Envelopes`. Move `100` from `Available` to `Groceries` | Available $400.00, Groceries $100.00 |
+| 6 | Tap `Target` on Groceries, type `200`, OK | `of $200.00`, bar half full |
+| 7 | Tap `Activity`. Purchase: `Groceries`, `Credit card`, Amount `120`, Description `Wegmans` | `Spent $120.00. Warning: that envelope is now at -$20.00.` |
+| 8 | Tap `Envelopes` | Groceries -$20.00 in dark red, Credit card $120.00 |
+| 9 | Close the app completely, then open it again | Everything is still there |
+| 10 | Tap `Activity`, then `Export` | iPhone offers to save or share `envelope-budget.json`. Save it to **Files** |
+| 11 | Delete the `Wegmans` transaction, then `Import` the file and tap OK | `Wegmans` is back |
 
 ### Gotchas
 
 | Symptom | Fix |
 |---|---|
-| The Pages screen says to upgrade or make the repo public | The repo is private. On GitHub's free plan, Pages needs a public repo. Everything in the folder becomes visible, including `PROGRESS.md`. The money you type into the app is never in the repo |
-| 404 page | Wait a few more minutes. Then check that Branch is `main` and `/ (root)` |
-| An old version shows | Reload with `Cmd` + `Shift` + `R` |
+| Row 1: the icon is a screenshot of the page or an old picture | The site hadn't updated yet. Delete the icon, wait a few minutes, and add it again |
+| Row 10: nothing happens, or you get stuck on a file screen | A known iPhone problem with Home Screen apps. Close and reopen the app, and tell Claude what you saw. The fix is a small change to Export |
+| Tapping a box zooms the page in | Tell Claude which box |
 
 ---
 
 ## Coming up (Chapter 8)
 
-- **Step 2:** add it to your phone's Home Screen and test everything there, including Export and Import
 - **Step 3 (the last one):** the README
+- If Export doesn't work from the icon, fixing it comes first
