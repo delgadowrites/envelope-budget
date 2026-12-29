@@ -17,6 +17,7 @@
   <section id="envelopes-screen">
     <p>Available: <span id="available-amount"></span></p>
     <p>Credit card: <span id="card-amount"></span></p>
+    <h2 id="add-envelope-heading">Add an envelope</h2>
     <form id="add-envelope-form">
       <label for="envelope-name-input">Envelope name</label>
       <input id="envelope-name-input" type="text">
@@ -25,6 +26,7 @@
     <p id="envelope-message"></p>
     <ul id="envelope-list">
     </ul>
+    <h2 id="move-heading">Move money</h2>
     <form id="move-form">
       <label for="move-from">From</label>
       <select id="move-from">
@@ -38,6 +40,7 @@
     <p id="move-message"></p>
   </section>
   <section id="activity-screen" hidden>
+    <h2>Money in</h2>
     <form id="money-in-form">
       <label for="money-in-amount">Amount</label>
       <input id="money-in-amount" type="text" inputmode="decimal">
@@ -46,6 +49,7 @@
       <button type="submit">Add money</button>
     </form>
     <p id="money-in-message"></p>
+    <h2>Purchase</h2>
     <form id="purchase-form">
       <label for="purchase-envelope">Envelope</label>
       <select id="purchase-envelope"></select>
@@ -61,6 +65,7 @@
       <button type="submit">Add purchase</button>
     </form>
     <p id="purchase-message"></p>
+    <h2>Pay card</h2>
     <form id="pay-card-form">
       <label for="pay-card-amount">Amount</label>
       <input id="pay-card-amount" type="text" inputmode="decimal">
