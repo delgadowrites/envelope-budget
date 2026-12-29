@@ -410,6 +410,17 @@ activityTab.addEventListener("click", () => {
   document.getElementById("activity-screen").hidden = false;
 });
 
+const exportButton = document.getElementById("export-button");
+exportButton.addEventListener("click", () => {
+  const data = { envelopes: envelopes, transactions: transactions };
+  const file = new Blob([JSON.stringify(data)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "envelope-budget.json";
+  link.click();
+  document.getElementById("backup-message").textContent = "Exported: envelope-budget.json";
+});
+
 loadData(); //loads all the data!
 renderEnvelopes(); //renders all the data!
 
