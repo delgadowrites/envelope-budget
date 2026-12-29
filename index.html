@@ -5,7 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="styles.css" />
-  <title>Document</title>
+  <title>Envelope Budget</title>
+  <link rel="icon" type="image/x-icon" href="/lildude.png">
 </head>
 
 <body>
@@ -18,7 +19,7 @@
     <p>Credit card: <span id="card-amount"></span></p>
     <form id="add-envelope-form">
       <label for="envelope-name-input">Envelope name</label>
-      <input id="envelope-name-input" type="text" placeholder="Pets">
+      <input id="envelope-name-input" type="text">
       <button type="submit">Add envelope</button>
     </form>
     <p id="envelope-message"></p>
@@ -31,7 +32,7 @@
       <label for="move-to">To</label>
       <select id="move-to"></select>
       <label for="move-amount">Amount</label>
-      <input type="text" inputmode="decimal" id="move-amount" placeholder="500.00">
+      <input type="text" inputmode="decimal" id="move-amount">
       <button type="submit">Move money</button>
     </form>
     <p id="move-message"></p>
@@ -39,9 +40,9 @@
   <section id="activity-screen" hidden>
     <form id="money-in-form">
       <label for="money-in-amount">Amount</label>
-      <input id="money-in-amount" type="text" inputmode="decimal" placeholder="500.00">
+      <input id="money-in-amount" type="text" inputmode="decimal">
       <label for="money-in-description">Description</label>
-      <input id="money-in-description" type="text" placeholder="Paycheck">
+      <input id="money-in-description" type="text">
       <button type="submit">Add money</button>
     </form>
     <p id="money-in-message"></p>
@@ -54,15 +55,15 @@
         <option value="cash">Cash</option>
       </select>
       <label for="purchase-amount">Amount</label>
-      <input id="purchase-amount" type="text" inputmode="decimal" placeholder="25.00">
+      <input id="purchase-amount" type="text" inputmode="decimal">
       <label for="purchase-description">Description</label>
-      <input id="purchase-description" type="text" placeholder="Groceries">
+      <input id="purchase-description" type="text">
       <button type="submit">Add purchase</button>
     </form>
     <p id="purchase-message"></p>
     <form id="pay-card-form">
       <label for="pay-card-amount">Amount</label>
-      <input id="pay-card-amount" type="text" inputmode="decimal" placeholder="100.00">
+      <input id="pay-card-amount" type="text" inputmode="decimal">
       <button type="submit">Pay card</button>
     </form>
     <p id="pay-card-message"></p>
