@@ -420,6 +420,18 @@ exportButton.addEventListener("click", () => {
   link.click();
   document.getElementById("backup-message").textContent = "Exported: envelope-budget.json";
 });
+const importFile = document.getElementById("import-file");
+importFile.addEventListener("change", async () => {
+  const file = importFile.files[0];
+  const text = await file.text();
+  const saved = JSON.parse(text);
+  envelopes = saved.envelopes;
+  transactions = saved.transactions;
+  saveData();
+  renderEnvelopes();
+  importFile.value = ""
+  document.getElementById("backup-message").textContent = "Imported: " + file.name;
+});
 
 loadData(); //loads all the data!
 renderEnvelopes(); //renders all the data!
