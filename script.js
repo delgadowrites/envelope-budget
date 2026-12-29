@@ -424,12 +424,27 @@ const importFile = document.getElementById("import-file");
 importFile.addEventListener("change", async () => {
   const file = importFile.files[0];
   const text = await file.text();
-  const saved = JSON.parse(text);
+  importFile.value = "";
+  //const saved = JSON.parse(text);
+  let saved;
+  try {
+    saved = JSON.parse(text);
+  } catch {
+    document.getElementById("backup-message").textContent = "That file isn't a backup from this app. Please try again.";
+    return;
+  }
+  if (saved.envelopes === undefined || saved.transactions === undefined) {
+    document.getElementById("backup-message").textContent = "That file isn't a back up from this app. Please try again."
+    return;
+  }
+  if (confirm("Replace everything in the app with this backup?") === false) {
+    document.getElementById("backup-message").textContent = "Import canceled.";
+    return;
+  }
   envelopes = saved.envelopes;
   transactions = saved.transactions;
   saveData();
   renderEnvelopes();
-  importFile.value = ""
   document.getElementById("backup-message").textContent = "Imported: " + file.name;
 });
 

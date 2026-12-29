@@ -2,7 +2,7 @@
 
 Open this file first when you come back. It says what works, what each part of your code is, and exactly what to do next.
 
-_Last updated: Mon Dec 28, 2026_
+_Last updated: Tue Dec 29, 2026_
 
 ---
 
@@ -13,14 +13,14 @@ _Last updated: Mon Dec 28, 2026_
 - **Decided (Dec 22): cash + credit card.** Two lines at the top: **Available** (cash) and **Credit card** (what's owed, already taken from envelopes). Purchases pick Cash or Credit card; Pay card lowers the card line. One card in v1; the card line is always shown. Full rules in the spec.
 - **Chapter 5 done** (Dec 25). **Purchases work**: Cash lowers only the envelope; Credit card lowers the envelope and raises the Credit card line; overspending goes through with a warning, and **negative envelopes show in red**. **Pay card works**: it lowers the Credit card line, and you can't pay more than you owe. Each envelope can have a **target** with a **progress bar**.
 - **Chapter 6 done** (Dec 27). The **Transactions** list shows every transaction, newest at the top, and says what happened, like `Move: Available → Groceries`. Each one has a **Delete** button, and its money goes back where it came from. **Two tabs** switch between Envelopes and Activity.
-- **Chapter 7 so far:** step 1 done. **Export** downloads your data as `envelope-budget.json`.
-- **Next:** Chapter 7, step 2: **the Import button** (details at the bottom).
+- **Chapter 7 so far:** steps 1–2 done. **Export** downloads your data as `envelope-budget.json`, and **Import** loads it back in.
+- **Next:** Chapter 7, step 3: **the Import checks** (details at the bottom).
 - **Test data only:** you wipe the app with `localStorage.removeItem("envelope-budget")` before each test. No backup needed.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
 ## What works right now
 
-Checked by running your code on Dec 28:
+Checked by running your code on Dec 29:
 
 | You do | The page does |
 |---|---|
@@ -146,6 +146,8 @@ Checked by running your code on Dec 28:
 | Click `Activity` / `Envelopes` | Shows that screen, hides the other. The tab buttons stay |
 | Change something on one screen, then switch | The other screen is up to date |
 | Click `Export` | `envelope-budget.json` downloads with all envelopes and transactions. Message: `Exported: envelope-budget.json` |
+| Import `envelope-budget.json` | Its envelopes and transactions replace what was in the app, and stay after a reload. Message: `Imported: envelope-budget.json` |
+| Import the same file twice | Works both times |
 | Console: `getEnvelopeName` with a test list (Rent = `"env-a"`, Food = `"env-b"`) | `"env-a"` → `"Rent"`, `"env-b"` → `"Food"`, `null` → `"Available"`, `"env-z"` → `"Unknown envelope"` |
 
 The rows above that mention Rent, Food or Travel were checked with the old sample data; the same behavior applies to your real envelopes.
@@ -256,14 +258,19 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 415 | `data` | variable (inside the Export listener) | The object being exported: `{ envelopes, transactions }` |
 | 416 | `file` | variable (inside the Export listener) | The file in memory, a `Blob` |
 | 417 | `link` | variable (inside the Export listener) | The download link, never shown on the page |
-| 424 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
-| 425 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 429–431 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
-| 433–438 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
-| 434 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
-| 440–445 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
-| 447–452 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
-| 454–459 | `createCardPayment(amountCents)` | function | Returns a new card payment: `{ id: "t-…", type: "card payment", amountCents, description: "card payment", date: today }`. No envelope and no `paidWith` |
+| 423 | `importFile` | variable | The file input, `<input type="file" id="import-file">` |
+| 424–434 | the Import change listener | `async` arrow function | Reads the picked file (425–427), replaces `envelopes` and `transactions` (428–429), saves (430), redraws (431), empties the file input (432), shows the message (433) |
+| 425 | `file` | variable (inside the Import listener) | The picked file |
+| 426 | `text` | variable (inside the Import listener) | The file's text |
+| 427 | `saved` | variable (inside the Import listener) | The object made from the text: `{ envelopes, transactions }` |
+| 436 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
+| 437 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 441–443 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 445–450 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 446 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
+| 452–457 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
+| 459–464 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
+| 466–471 | `createCardPayment(amountCents)` | function | Returns a new card payment: `{ id: "t-…", type: "card payment", amountCents, description: "card payment", date: today }`. No envelope and no `paidWith` |
 
 ### Page elements (`index.html`)
 
@@ -288,7 +295,7 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 34 | `move-amount` | `<input inputmode="decimal" placeholder="500.00">` | The move Amount box |
 | 35 | — | `<button type="submit">` | `Move money` |
 | 37 | `move-message` | `<p>` | Messages for the Move money form |
-| 39–74 | `activity-screen` | `<section hidden>` | The Activity screen: Money in, purchases, Pay card and Transactions |
+| 39–76 | `activity-screen` | `<section hidden>` | The Activity screen: Money in, purchases, Pay card and Transactions |
 | 40–46 | `money-in-form` | `<form>` | The Money in form |
 | 42 | `money-in-amount` | `<input inputmode="decimal" placeholder="500.00">` | The Money in Amount box |
 | 44 | `money-in-description` | `<input placeholder="Paycheck">` | The Money in Description box |
@@ -307,14 +314,15 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 68 | `pay-card-message` | `<p>` | Messages for the Pay card form |
 | 70 | `transaction-list` | `<ul>` | The Transactions list. JavaScript fills it |
 | 72 | `export-button` | `<button type="button">` | `Export` |
-| 73 | `backup-message` | `<p>` | Messages for Export |
-| 75 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
+| 74 | `import-file` | `<input type="file" accept=".json">` | The Import file picker |
+| 75 | `backup-message` | `<p>` | Messages for Export and Import |
+| 77 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
 
 ## Small fixes
 
 - **Optional, looks only:** lines 264 and 265 have no `;` at the end. They work, but your other lines have one.
 - **Optional:** line 256 is a leftover `// new function here` comment. You can delete it, or change it to say what the function does.
-- **Optional, comment typo:** line 428 says `Funcitions` → `Functions`.
+- **Optional, comment typo:** line 440 says `Funcitions` → `Functions`.
 
 ### Worth knowing: `=` sets, `===` checks
 
@@ -354,7 +362,7 @@ Code **outside** any function runs once, top to bottom, when the page loads. Cod
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 285) uses `createEnvelope`, which is written below it (line 429). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 285) uses `createEnvelope`, which is written below it (line 441). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
@@ -366,66 +374,94 @@ Your click listeners (lines 169 and 213) are arrow functions, `() => { }`. Your 
 
 ---
 
-## Next step (Chapter 7, step 2): the Import button
+## Next step (Chapter 7, step 3): the Import checks
 
-**Goal:** choose a backup file, and its envelopes and transactions replace what's in the app. Message: `Imported: envelope-budget.json`
+**Goal:** a wrong file shows a message and changes nothing, and the app asks before it replaces your data. This is the last step of Chapter 7.
 
-### New concept: `async` and `await`
+Messages: `That file isn't a backup from this app.` and `Import canceled.`
 
-Reading a file takes a moment. `await` makes the code wait until the text is ready before running the next line.
+### New concept: `try` and `catch`
+
+`JSON.parse` causes an error when the text isn't JSON, and an error stops the listener. `try` / `catch` lets you decide what happens instead.
+
+```js
+try {
+  // code that might cause an error
+} catch {
+  // runs only if there was an error
+}
+```
+
+Also new:
 
 | Syntax | What it does |
 |---|---|
-| `async () => { }` | An arrow function that's allowed to use `await` inside |
-| `await file.text()` | Reads the file and waits for its text |
-
-New syntax for file inputs:
-
-| Syntax | What it does |
-|---|---|
-| `<input type="file" accept=".json">` | A button that opens the file picker. `accept` limits it to `.json` files |
-| `"change"` | The event that happens when someone picks a file |
-| `importFile.files[0]` | The first file that was picked |
-| `file.name` | The file's name |
+| `confirm("Question?")` | Shows the question with OK and Cancel. Gives `true` for OK, `false` for Cancel |
+| `let saved;` | Creates a variable with no value yet. A variable created inside `try { }` only exists inside it, so this one is created above |
+| `undefined` | What you get from a property that doesn't exist, like `saved.envelopes` on the wrong file |
 
 ### What to write
 
-**1. `index.html`, between lines 72 and 73: the file input**
+All in `script.js`, inside the Import listener. Do these in order.
 
-```html
-72      <button type="button" id="export-button">Export</button>
-        <!-- ← new code here -->
-73      <p id="backup-message"></p>
-```
-
-- **First line:** create a label with the text `Import`. Set its `for` to `import-file`.
-- **Next line:** create an input with the id `import-file`, the type `file`, and `accept` set to `.json`.
-
-**2. `script.js`, between the empty line 423 and line 424: the listener**
+**1. Line 432: move it up**
 
 ```js
-422  });
-423
-     // ← new code here
-424  loadData(); //loads all the data!
+426    const text = await file.text();
+       // ← move line 432 here
+427    const saved = JSON.parse(text);
+…
+432    importFile.value = ""
 ```
 
-- **First line:** create a constant called `importFile`. Set it to the element with the id `import-file`.
-- **Next line:** add a `"change"` listener to `importFile`, using `async () => { }`.
-- **Next line, inside the listener:** create a constant called `file`. Set it to the first item in `importFile.files`.
-- **Next line:** create a constant called `text`. Set it to `await`, then `file.text()`.
-- **Next line:** create a constant called `saved`. Set it to `JSON.parse` called with `text`.
-- **Next line:** set `envelopes` to `saved.envelopes`. No `const`: the variable already exists.
-- **Next line:** set `transactions` to `saved.transactions`. No `const` here either.
-- **Next line:** call `saveData()`.
-- **Next line:** call `renderEnvelopes()`.
-- **Next line:** set `importFile`'s `.value` to `""`. This lets you pick the same file again later.
-- **Next line:** set `backup-message`'s `.textContent` to `"Imported: "` joined with `file.name`.
-- **Next line:** close the listener with `});`. Leave one empty line before `loadData();`.
+- Cut line 432 and paste it right below line 426. Add the missing `;`.
+
+**2. Line 428: replace it with `try` / `catch`**
+
+```js
+427    importFile.value = "";
+428    const saved = JSON.parse(text);     // ← replace this line
+429    envelopes = saved.envelopes;
+```
+
+- **First line:** create a `let` variable called `saved`, with no value.
+- **Next line:** open a `try` block.
+- **Next line, inside `try`:** set `saved` to `JSON.parse` called with `text`. No `const` or `let`.
+- **Next line:** close `try` and open `catch`.
+- **Next line, inside `catch`:** set `backup-message`'s `.textContent` to `"That file isn't a backup from this app."`
+- **Next line:** `return;`
+- **Next line:** close `catch` with `}`.
+
+**3. Right below the `catch` block's `}`: two checks**
+
+```js
+    }                                // the catch block ends
+    // ← new code here
+    envelopes = saved.envelopes;
+```
+
+The first check, for a JSON file that isn't a backup:
+
+- **First line:** write an `if` that checks whether `saved.envelopes` is equal to `undefined`, **or** `saved.transactions` is equal to `undefined`. "Or" is `||`.
+- **Next line, inside the `if`:** set `backup-message`'s `.textContent` to `"That file isn't a backup from this app."`
+- **Next line:** `return;`
+- **Next line:** close the `if` with `}`.
+
+The second check, right below it, asks before replacing:
+
+- **First line:** write an `if` that checks whether `confirm("Replace everything in the app with this backup?")` is equal to `false`.
+- **Next line, inside the `if`:** set `backup-message`'s `.textContent` to `"Import canceled."`
+- **Next line:** `return;`
+- **Next line:** close the `if` with `}`. `envelopes = saved.envelopes;` comes right after it.
 
 ### Checks
 
-Delete any `envelope-budget.json` from your Downloads folder first, so you know which file is the new one.
+**Make 2 wrong files** in VS Code. Save both in your Downloads folder, and delete any old `envelope-budget.json` there.
+
+| File name | What's in it |
+|---|---|
+| `broken.json` | `hello` |
+| `other.json` | `{ "color": "blue" }` |
 
 **Start blank.** Run this in the Console, then reload the page:
 
@@ -438,29 +474,31 @@ Each row builds on the one before.
 | # | Do this | Expected |
 |---|---|---|
 | 1 | Add an envelope called `Groceries` | `Added: Groceries` |
-| 2 | Click `Activity`. Money in: Amount `500`, Description `Paycheck` | `Added: $500.00` |
+| 2 | Click `Activity`. Money in: Amount `500`, Description `Paycheck` | 1 line in Transactions |
 | 3 | Click `Export` | `envelope-budget.json` downloads |
-| 4 | Run the `removeItem` line above again, then reload | Available $0.00, no envelopes |
-| 5 | Click `Activity`, then use `Import` to pick `envelope-budget.json` | `Imported: envelope-budget.json`, and `Money in: Paycheck $500.00` is back in Transactions |
-| 6 | Click `Envelopes` | Available **$500.00**, and `Groceries` is back |
-| 7 | Reload the page | Still Available $500.00 and `Groceries` |
-| 8 | Click `Activity`, delete the `Paycheck` line, then import the same file again | The `Paycheck` line comes back |
+| 4 | Money in: Amount `25`, Description `Gift` | 2 lines in Transactions |
+| 5 | Import `broken.json` | `That file isn't a backup from this app.` Still 2 lines |
+| 6 | Import `other.json` | Same message. Still 2 lines |
+| 7 | Import `envelope-budget.json`, then click Cancel | `Import canceled.` Still 2 lines |
+| 8 | Import `envelope-budget.json`, then click OK | `Imported: envelope-budget.json`. Only the `Paycheck` line is left |
+| 9 | Reload the page | Available **$500.00**, and `Groceries` is there |
 
 ### Gotchas
 
 | Symptom | Fix |
 |---|---|
-| `Uncaught SyntaxError` that mentions `await` when the page loads | `async` is missing before `() => {` |
-| `SyntaxError: JSON.parse` in the Console after picking the file | `await` is missing before `file.text()` |
-| Row 5: the message shows, but the list stays empty | `const` or `let` is in front of `envelopes` or `transactions`. Remove it |
-| Row 7: everything is gone after the reload | `saveData();` is missing |
-| Row 8: nothing happens the second time | `importFile.value = "";` is missing |
+| `ReferenceError: saved is not defined` | `saved` was created inside `try`. Put `let saved;` above `try` |
+| Row 5: no message, and `SyntaxError: JSON.parse` in the Console | `JSON.parse(text)` is still outside `try` |
+| Row 6: the question shows up | The `undefined` check is missing, it's below the `confirm` check, or its `return;` is missing |
+| Row 5: the message shows, but so does `TypeError: saved is undefined` in the Console | `return;` is missing inside `catch` |
+| Row 8: nothing happens | `importFile.value = "";` is still at the bottom. Move it right below `const text` |
 
-**Commit:** `Add Import button`
+**Commit:** `Add checks to Import`
 
 ---
 
 ## Coming up
 
-- **Step 3 (last of Chapter 7):** Import checks: a wrong file shows a message, and the app asks before replacing your data
-- Then design (CSS), then **Chapter 8, Ship**
+- **Chapter 7 is done after this step.**
+- **Design (CSS):** Claude helps directly with this part
+- **Chapter 8, Ship:** GitHub Pages, Home Screen setup, README
