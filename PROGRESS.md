@@ -14,8 +14,8 @@ _Last updated: Tue Dec 29, 2026_
 - **Chapter 5 done** (Dec 25). **Purchases work**: Cash lowers only the envelope; Credit card lowers the envelope and raises the Credit card line; overspending goes through with a warning, and **negative envelopes show in red**. **Pay card works**: it lowers the Credit card line, and you can't pay more than you owe. Each envelope can have a **target** with a **progress bar**.
 - **Chapter 6 done** (Dec 27). The **Transactions** list shows every transaction, newest at the top, and says what happened, like `Move: Available → Groceries`. Each one has a **Delete** button, and its money goes back where it came from. **Two tabs** switch between Envelopes and Activity.
 - **Chapter 7 done** (Dec 29). **Export** downloads your data as `envelope-budget.json`, and **Import** loads it back in. A wrong file changes nothing, and the app asks before replacing.
-- **Design so far:** step 1 done (Dec 29). The CSS is in `styles.css`; all the colors are at the top of that file.
-- **Next:** Design, step 2: **form headings and the page's title** (details at the bottom).
+- **Design so far:** steps 1–2 done (Dec 29). The CSS is in `styles.css`; all the colors are at the top of that file.
+- **Next:** Design, step 3: **style each part of an envelope** (details at the bottom).
 - **Test data only:** you wipe the app with `localStorage.removeItem("envelope-budget")` before each test. No backup needed.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
@@ -262,18 +262,18 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 416 | `file` | variable (inside the Export listener) | The file in memory, a `Blob` |
 | 417 | `link` | variable (inside the Export listener) | The download link, never shown on the page |
 | 423 | `importFile` | variable | The file input, `<input type="file" id="import-file">` |
-| 424–449 | the Import change listener | `async` arrow function | Reads the picked file (425–426), empties the file input (427), stops for a file that isn't JSON (430–435) or isn't a backup (436–439), asks before replacing (440–443), then replaces the data (444–445), saves (446), redraws (447), shows the message (448) |
+| 424–448 | the Import change listener | `async` arrow function | Reads the picked file (425–426), empties the file input (427), stops for a file that isn't JSON (429–434) or isn't a backup (435–438), asks before replacing (439–442), then replaces the data (443–444), saves (445), redraws (446), shows the message (447) |
 | 425 | `file` | variable (inside the Import listener) | The picked file |
 | 426 | `text` | variable (inside the Import listener) | The file's text |
-| 429 | `saved` | `let` (inside the Import listener) | The object made from the text: `{ envelopes, transactions }` |
-| 451 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
-| 452 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 456–458 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
-| 460–465 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
-| 461 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
-| 467–472 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
-| 474–479 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
-| 481–486 | `createCardPayment(amountCents)` | function | Returns a new card payment: `{ id: "t-…", type: "card payment", amountCents, description: "card payment", date: today }`. No envelope and no `paidWith` |
+| 428 | `saved` | `let` (inside the Import listener) | The object made from the text: `{ envelopes, transactions }` |
+| 450 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
+| 451 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 455–457 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 459–464 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 460 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
+| 466–471 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
+| 473–478 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
+| 480–485 | `createCardPayment(amountCents)` | function | Returns a new card payment: `{ id: "t-…", type: "card payment", amountCents, description: "card payment", date: today }`. No envelope and no `paidWith` |
 
 ### Page elements (`index.html`)
 
@@ -281,53 +281,55 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 |---|---|---|---|
 | 7 | — | `<link rel="stylesheet" href="styles.css">` | Loads `styles.css`, which holds the whole design |
 | 8 | — | `<title>` | The browser tab's text |
-| 12–15 | — | `<nav>` | The two tab buttons |
-| 13 | `envelopes-tab` | `<button type="button">` | Shows the Envelopes screen |
-| 14 | `activity-tab` | `<button type="button">` | Shows the Activity screen |
-| 16–38 | `envelopes-screen` | `<section>` | Holds everything on the Envelopes screen |
-| 17 | `available-amount` | `<span>` inside `<p>Available: …</p>` | The Available number. JavaScript fills it (script line 146) |
-| 18 | `card-amount` | `<span>` inside `<p>Credit card: …</p>` | The Credit card number. JavaScript fills it (script line 147) |
-| 19–23 | `add-envelope-form` | `<form>` | The add-envelope form |
-| 21 | `envelope-name-input` | `<input placeholder="Pets">` | The box where you type a new envelope's name |
-| 24 | `envelope-message` | `<p>` | Messages like `Added: Pets`, `Deleted: Pets`, `Can't delete Food: …` |
-| 25–26 | `envelope-list` | `<ul>` | The envelope list. JavaScript fills it |
+| 9 | — | `<link rel="icon">` | The browser tab's icon, `lildude.png` |
+| 13–16 | — | `<nav>` | The two tab buttons |
+| 14 | `envelopes-tab` | `<button type="button">` | Shows the Envelopes screen |
+| 15 | `activity-tab` | `<button type="button">` | Shows the Activity screen |
+| 17–41 | `envelopes-screen` | `<section>` | Holds everything on the Envelopes screen |
+| 18 | `available-amount` | `<span>` inside `<p>Available: …</p>` | The Available number. JavaScript fills it (script line 146) |
+| 19 | `card-amount` | `<span>` inside `<p>Credit card: …</p>` | The Credit card number. JavaScript fills it (script line 147) |
+| 20 | `add-envelope-heading` | `<h2>` | `Add an envelope`. The id is for `styles.css` |
+| 21–25 | `add-envelope-form` | `<form>` | The add-envelope form |
+| 23 | `envelope-name-input` | `<input>` | The box where you type a new envelope's name |
+| 26 | `envelope-message` | `<p>` | Messages like `Added: Pets`, `Deleted: Pets`, `Can't delete Food: …` |
+| 27–28 | `envelope-list` | `<ul>` | The envelope list. JavaScript fills it |
 | — | class `rename-button` / `delete-button` | `<button>` | One of each inside every envelope's `<li>`. JavaScript creates them |
-| 27–36 | `move-form` | `<form>` | The Move money form |
-| 29–30 | `move-from` | `<select>` | From. Empty in the HTML; JavaScript fills it with `Available` + envelopes |
-| 32 | `move-to` | `<select>` | To. Empty in the HTML; JavaScript fills it with envelopes |
-| 34 | `move-amount` | `<input inputmode="decimal" placeholder="500.00">` | The move Amount box |
-| 35 | — | `<button type="submit">` | `Move money` |
-| 37 | `move-message` | `<p>` | Messages for the Move money form |
-| 39–76 | `activity-screen` | `<section hidden>` | The Activity screen: Money in, purchases, Pay card and Transactions |
-| 40–46 | `money-in-form` | `<form>` | The Money in form |
-| 42 | `money-in-amount` | `<input inputmode="decimal" placeholder="500.00">` | The Money in Amount box |
-| 44 | `money-in-description` | `<input placeholder="Paycheck">` | The Money in Description box |
-| 45 | — | `<button type="submit">` | `Add money` |
-| 47 | `money-in-message` | `<p>` | Messages for the Money in form |
-| 48–61 | `purchase-form` | `<form>` | The purchase form |
-| 50 | `purchase-envelope` | `<select>` | Which envelope pays. Empty in the HTML; JavaScript fills it (step 5) |
-| 52–55 | `purchase-paid-with` | `<select>` | Fixed options: `card` (Credit card, default) and `cash` (Cash) |
-| 57 | `purchase-amount` | `<input inputmode="decimal" placeholder="25.00">` | The purchase Amount box |
-| 59 | `purchase-description` | `<input placeholder="Groceries">` | The purchase Description box |
-| 60 | — | `<button type="submit">` | `Add purchase` |
-| 62 | `purchase-message` | `<p>` | Messages for the purchase form |
-| 63–67 | `pay-card-form` | `<form>` | The Pay card form |
-| 65 | `pay-card-amount` | `<input inputmode="decimal" placeholder="100.00">` | The Pay card Amount box |
-| 66 | — | `<button type="submit">` | `Pay card` |
-| 68 | `pay-card-message` | `<p>` | Messages for the Pay card form |
-| 70 | `transaction-list` | `<ul>` | The Transactions list. JavaScript fills it |
-| 72 | `export-button` | `<button type="button">` | `Export` |
-| 74 | `import-file` | `<input type="file" accept=".json">` | The Import file picker |
-| 75 | `backup-message` | `<p>` | Messages for Export and Import |
-| 77 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
+| 29 | `move-heading` | `<h2>` | `Move money`. The id is for `styles.css` |
+| 30–39 | `move-form` | `<form>` | The Move money form |
+| 32–33 | `move-from` | `<select>` | From. Empty in the HTML; JavaScript fills it with `Available` + envelopes |
+| 35 | `move-to` | `<select>` | To. Empty in the HTML; JavaScript fills it with envelopes |
+| 37 | `move-amount` | `<input inputmode="decimal">` | The move Amount box |
+| 38 | — | `<button type="submit">` | `Move money` |
+| 40 | `move-message` | `<p>` | Messages for the Move money form |
+| 42–82 | `activity-screen` | `<section hidden>` | The Activity screen: Money in, purchases, Pay card and Transactions |
+| 44–50 | `money-in-form` | `<form>` | The Money in form |
+| 46 | `money-in-amount` | `<input inputmode="decimal">` | The Money in Amount box |
+| 48 | `money-in-description` | `<input>` | The Money in Description box |
+| 49 | — | `<button type="submit">` | `Add money` |
+| 51 | `money-in-message` | `<p>` | Messages for the Money in form |
+| 53–66 | `purchase-form` | `<form>` | The purchase form |
+| 55 | `purchase-envelope` | `<select>` | Which envelope pays. Empty in the HTML; JavaScript fills it (step 5) |
+| 57–60 | `purchase-paid-with` | `<select>` | Fixed options: `card` (Credit card, default) and `cash` (Cash) |
+| 62 | `purchase-amount` | `<input inputmode="decimal">` | The purchase Amount box |
+| 64 | `purchase-description` | `<input>` | The purchase Description box |
+| 65 | — | `<button type="submit">` | `Add purchase` |
+| 67 | `purchase-message` | `<p>` | Messages for the purchase form |
+| 69–73 | `pay-card-form` | `<form>` | The Pay card form |
+| 71 | `pay-card-amount` | `<input inputmode="decimal">` | The Pay card Amount box |
+| 72 | — | `<button type="submit">` | `Pay card` |
+| 74 | `pay-card-message` | `<p>` | Messages for the Pay card form |
+| 76 | `transaction-list` | `<ul>` | The Transactions list. JavaScript fills it |
+| 78 | `export-button` | `<button type="button">` | `Export` |
+| 80 | `import-file` | `<input type="file" accept=".json">` | The Import file picker |
+| 81 | `backup-message` | `<p>` | Messages for Export and Import |
+| 83 | — | `<script src="script.js">` | Loads your JavaScript, last thing inside `<body>` |
 
 ## Small fixes
 
-- **Spelling on the page:** line 437 says `back up`, and line 433 says `backup`. Use `backup` in both. Line 437 is also missing its `;`.
-- **Leftover:** line 428 is the old `//const saved = …` line. You can delete it.
+- **Icon path, matters for Chapter 8:** `index.html` line 9 has `href="/lildude.png"`. On GitHub Pages the `/` looks outside your project folder, so the icon won't show. Use `href="lildude.png"`, and `type="image/png"` because the file is a PNG.
 - **Optional, looks only:** lines 264 and 265 have no `;` at the end. They work, but your other lines have one.
 - **Optional:** line 256 is a leftover `// new function here` comment. You can delete it, or change it to say what the function does.
-- **Optional, comment typo:** line 455 says `Funcitions` → `Functions`.
+- **Optional, comment typo:** line 454 says `Funcitions` → `Functions`.
 
 ### Worth knowing: `=` sets, `===` checks
 
@@ -379,104 +381,116 @@ Your click listeners (lines 169 and 213) are arrow functions, `() => { }`. Your 
 
 ---
 
-## Next step (Design, step 2): form headings and the page's title
+## Next step (Design, step 3): style each part of an envelope
 
-**Goal:** every form gets a heading above it, and the browser tab says `Envelope Budget`. Only `index.html` changes.
+**Goal:** the name sits on the left, the balance is big on the right, and `of $400.00` is small next to it. To style them separately, each one needs its own element.
 
-### New concept: ids that CSS uses
+### New concept: `<span>`
 
-`styles.css` moves the Envelopes screen's forms below the envelopes. It finds each heading by its id, so 2 headings need an id.
+`<span>` is an element for a piece of text inside a line. It looks like nothing by itself. Its class tells `styles.css` how to style it.
 
-| In `index.html` | In `styles.css` |
+| Class | What `styles.css` does with it |
 |---|---|
-| `id="move-heading"` | `#move-heading { order: 3; }` |
-
-`#` means "the element with this id". `order` sets its place on the screen: a smaller number shows higher up.
+| `envelope-name` | Pushes everything after it to the right |
+| `envelope-balance` | Big and bold. Dark red below $0 |
+| `envelope-target` | Small |
 
 ### What to write
 
-All in `index.html`. Go from the bottom of the file to the top, so the line numbers stay right.
+All in `script.js`, inside the `for` loop of `renderEnvelopes`. You **delete 2 old lines** and write new lines in their place. Do Part 1 first, so the line numbers stay right.
 
-The pattern for the first 3:
+Every span uses the same 4 lines:
 
-```html
-<h2>TEXT</h2>
+```js
+const NAME = document.createElement("span");
+NAME.textContent = TEXT;
+NAME.className = "CLASS";
+item.append(NAME);
 ```
 
-**1. Right above line 63**
+**Part 1: the target (line 159)**
 
-```html
-63      <form id="pay-card-form">
+Delete this whole line:
+
+```js
+159        item.append(" of " + formatCents(envelope.targetCents));
 ```
 
-- Create an `<h2>` with the text `Pay card`.
+In the empty space it leaves, write these 4 lines:
 
-**2. Right above line 48**
+1. Create a constant called `targetSpan`. Set it to a new `"span"` element.
+2. Set `targetSpan`'s `.textContent` to `"of "` joined with `formatCents(envelope.targetCents)`.
+3. Set `targetSpan`'s `.className` to `"envelope-target"`.
+4. Append `targetSpan` to `item`.
 
-```html
-48      <form id="purchase-form">
+When you're done, the lines around it look like this:
+
+```js
+    if (envelope.targetCents !== null) {
+      // your 4 new lines
+      const progressBar = document.createElement("progress");
 ```
 
-- Create an `<h2>` with the text `Purchase`.
+**Part 2: the name and the balance (line 154)**
 
-**3. Right above line 40**
+Delete this whole line:
 
-```html
-40      <form id="money-in-form">
+```js
+154      item.textContent = envelope.name + " " + balanceText;
 ```
 
-- Create an `<h2>` with the text `Money in`.
+In the empty space it leaves, write these 8 lines:
 
-**4. Right above line 27**
+1. Create a constant called `nameSpan`. Set it to a new `"span"` element.
+2. Set `nameSpan`'s `.textContent` to `envelope.name`.
+3. Set `nameSpan`'s `.className` to `"envelope-name"`.
+4. Append `nameSpan` to `item`.
+5. Create a constant called `balanceSpan`. Set it to a new `"span"` element.
+6. Set `balanceSpan`'s `.textContent` to `balanceText`.
+7. Set `balanceSpan`'s `.className` to `"envelope-balance"`.
+8. Append `balanceSpan` to `item`.
 
-```html
-27      <form id="move-form">
+When you're done, the lines around it look like this:
+
+```js
+    const balanceText = formatCents(balanceCents);
+    // your 8 new lines
+    if (balanceCents < 0) {
 ```
-
-- Create an `<h2>` with the id `move-heading` and the text `Move money`.
-
-**5. Right above line 19**
-
-```html
-19      <form id="add-envelope-form">
-```
-
-- Create an `<h2>` with the id `add-envelope-heading` and the text `Add an envelope`.
-
-**6. Line 8**
-
-```html
-8     <title>Document</title>
-```
-
-- Replace the text `Document` with `Envelope Budget`.
 
 ### Checks
 
-To see the page at phone size in Firefox, press `Cmd` + `Option` + `M`. Press it again to go back.
+**Start blank.** Run this in the Console, then reload the page:
 
-| # | Do this | Expected |
+```js
+localStorage.removeItem("envelope-budget");
+```
+
+Each row builds on the one before.
+
+| # | Do this | Expected on the envelope |
 |---|---|---|
-| 1 | Reload and look at the browser tab | `Envelope Budget` |
-| 2 | Look at the Envelopes screen, from top to bottom | Available, Credit card, your envelopes, `Move money` and its form, `Add an envelope` and its form |
-| 3 | Click `Activity` | `Money in`, `Purchase` and `Pay card`, each right above its form. Then `Transactions` and `Backup` |
-| 4 | Console: `document.querySelectorAll("h2").length` | `7` |
+| 1 | Add an envelope called `Groceries` | `Groceries` on the left, a big `$0.00` on the right |
+| 2 | Click `Target`, type `200`, OK | A small `of $200.00` to the right of the balance, and an empty bar below |
+| 3 | On `Activity`, Money in: Amount `500`. On `Envelopes`, move `50` from `Available` to `Groceries` | `$50.00` `of $200.00`, bar a quarter full |
+| 4 | On `Activity`, Purchase: `Groceries`, Amount `60` | On `Envelopes`: `-$10.00` in dark red. `Groceries` and `of $200.00` stay dark blue |
+| 5 | Click `Rename`, type `Food`, OK | `Food` on the left |
 
 ### Gotchas
 
 | Symptom | Fix |
 |---|---|
-| `Move money` or `Add an envelope` shows above your envelopes | Its id is missing or misspelled: `move-heading`, `add-envelope-heading` |
-| The page has no colors at all | `styles.css` didn't load. Reload with `Cmd` + `Shift` + `R` |
-| Check 4 gives less than `7` | A heading is missing |
+| The name and balance are stuck together on the left | `nameSpan`'s class isn't exactly `envelope-name` |
+| The whole line is red in row 4 | `balanceSpan`'s class isn't exactly `envelope-balance` |
+| The balance shows twice | The old line 154 is still there. Delete it |
+| `SyntaxError` that mentions `redeclaration of const` | Two constants have the same name. The new ones are `targetSpan`, `nameSpan` and `balanceSpan` |
 
-**Commit:** `Add form headings and page title`
+**Commit:** `Style envelope name, balance and target`
 
 ---
 
 ## Coming up (Design)
 
-- **Step 3:** JavaScript: separate `<span>`s for an envelope's name, balance and target
 - **Step 4:** JavaScript: the same for a transaction's text, amount and date
 - **Step 5:** JavaScript: highlight the open tab
 - Then **Chapter 8, Ship:** GitHub Pages, Home Screen setup, README

@@ -151,12 +151,22 @@ function renderEnvelopes() {
     const item = document.createElement("li");
     const balanceCents = getEnvelopeBalance(envelope.id, transactions);
     const balanceText = formatCents(balanceCents);
-    item.textContent = envelope.name + " " + balanceText;
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = envelope.name;
+    nameSpan.className = "envelope-name";
+    item.append(nameSpan);
+    const balanceSpan = document.createElement("span");
+    balanceSpan.textContent = balanceText;
+    balanceSpan.className = "envelope-balance";
+    item.append(balanceSpan);
     if (balanceCents < 0) {
       item.classList.add("negative");
     }
     if (envelope.targetCents !== null) {
-      item.append(" of " + formatCents(envelope.targetCents));
+      const targetSpan = document.createElement("span");
+      targetSpan.textContent = "of " + formatCents(envelope.targetCents);
+      targetSpan.className = "envelope-target";
+      item.append(targetSpan);
       const progressBar = document.createElement("progress");
       progressBar.max = envelope.targetCents;
       progressBar.value = balanceCents;
