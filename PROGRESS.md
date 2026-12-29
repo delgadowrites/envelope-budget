@@ -15,8 +15,8 @@ _Last updated: Tue Dec 29, 2026_
 - **Chapter 6 done** (Dec 27). The **Transactions** list shows every transaction, newest at the top, and says what happened, like `Move: Available → Groceries`. Each one has a **Delete** button, and its money goes back where it came from. **Two tabs** switch between Envelopes and Activity.
 - **Chapter 7 done** (Dec 29). **Export** downloads your data as `envelope-budget.json`, and **Import** loads it back in. A wrong file changes nothing, and the app asks before replacing.
 - **Design done** (Dec 29). Claude did the last 2 parts: the spans in `renderTransactions`, and highlighting the open tab. The CSS is in `styles.css`; all the colors are at the top of that file.
-- **Chapter 8 so far:** step 1 done (Dec 29). The app is online at `https://delgadowrites.github.io/envelope-budget/`. Every push updates it.
-- **Next:** Chapter 8, step 2: **the app on your phone** (details at the bottom).
+- **Chapter 8 done** (Dec 29). The app is online at `https://delgadowrites.github.io/envelope-budget/`, and every push updates it. It works from the iPhone Home Screen, including Export and Import. The README is written.
+- **Next:** use it for a month (details at the bottom).
 - **Test data only:** you wipe the app with `localStorage.removeItem("envelope-budget")` before each test. No backup needed.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
@@ -388,61 +388,15 @@ Your click listeners (lines 179 and 223) are arrow functions, `() => { }`. Your 
 
 ---
 
-## Next step (Chapter 8, step 2): the app on your phone
+## Next: use it for a month
 
-**Goal:** the app opens from your iPhone's Home Screen like a normal app, and everything in it works there. No code to write.
+All 8 chapters are built. v1 is **done** when you and your sister have each used it for one full month.
 
-### What to do
-
-**Part 1: on your computer, in the Terminal, inside `envelope-budget`**
-
-1. Commit and push the new icon, then wait a few minutes for the site to update:
-
-```bash
-git add .
-git commit -m "Add Home Screen icon"
-git push
-```
-
-**Part 2: on your iPhone**
-
-2. In **Safari**, open `https://delgadowrites.github.io/envelope-budget/`.
-3. Tap the **Share** button. If you don't see it, tap the **three dots** next to the address bar, then **Share**.
-4. Scroll down and tap **Add to Home Screen**.
-5. If you see a switch called **Open as Web App**, leave it on.
-6. Tap **Add**.
-
-**From now on, open the app only from its icon.** The icon and Safari each keep their own data, so what you add in one doesn't show in the other.
-
-### Checks
-
-Do all of these in the app you opened **from the icon**. Each row builds on the one before.
-
-| # | Do this | Expected |
-|---|---|---|
-| 1 | Look at the icon | The green guy on yellow |
-| 2 | Tap the icon | The app fills the screen, with no address bar. It starts blank |
-| 3 | Add an envelope called `Groceries` | It shows as a colored envelope |
-| 4 | Tap `Activity`. Money in: Amount `500`, Description `Paycheck` | A number pad opens for Amount. Then `Added: $500.00` |
-| 5 | Tap `Envelopes`. Move `100` from `Available` to `Groceries` | Available $400.00, Groceries $100.00 |
-| 6 | Tap `Target` on Groceries, type `200`, OK | `of $200.00`, bar half full |
-| 7 | Tap `Activity`. Purchase: `Groceries`, `Credit card`, Amount `120`, Description `Wegmans` | `Spent $120.00. Warning: that envelope is now at -$20.00.` |
-| 8 | Tap `Envelopes` | Groceries -$20.00 in dark red, Credit card $120.00 |
-| 9 | Close the app completely, then open it again | Everything is still there |
-| 10 | Tap `Activity`, then `Export` | iPhone offers to save or share `envelope-budget.json`. Save it to **Files** |
-| 11 | Delete the `Wegmans` transaction, then `Import` the file and tap OK | `Wegmans` is back |
-
-### Gotchas
-
-| Symptom | Fix |
+| # | Do this |
 |---|---|
-| Row 1: the icon is a screenshot of the page or an old picture | The site hadn't updated yet. Delete the icon, wait a few minutes, and add it again |
-| Row 10: nothing happens, or you get stuck on a file screen | A known iPhone problem with Home Screen apps. Close and reopen the app, and tell Claude what you saw. The fix is a small change to Export |
-| Tapping a box zooms the page in | Tell Claude which box |
+| 1 | Delete your test data, then enter your real balances. Do it in the app you open from the icon |
+| 2 | Send your sister the link: `https://delgadowrites.github.io/envelope-budget/`. The README has the iPhone steps |
+| 3 | Tap `Export` once a week, and before you change any code. The file is your only backup |
+| 4 | Write down anything that annoys either of you. That becomes the v2 list |
 
----
-
-## Coming up (Chapter 8)
-
-- **Step 3 (the last one):** the README
-- If Export doesn't work from the icon, fixing it comes first
+**Already waiting for v2:** monthly overview, search, editing a transaction, due dates on targets, several cards, a shared budget.
