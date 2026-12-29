@@ -14,8 +14,8 @@ _Last updated: Tue Dec 29, 2026_
 - **Chapter 5 done** (Dec 25). **Purchases work**: Cash lowers only the envelope; Credit card lowers the envelope and raises the Credit card line; overspending goes through with a warning, and **negative envelopes show in red**. **Pay card works**: it lowers the Credit card line, and you can't pay more than you owe. Each envelope can have a **target** with a **progress bar**.
 - **Chapter 6 done** (Dec 27). The **Transactions** list shows every transaction, newest at the top, and says what happened, like `Move: Available → Groceries`. Each one has a **Delete** button, and its money goes back where it came from. **Two tabs** switch between Envelopes and Activity.
 - **Chapter 7 done** (Dec 29). **Export** downloads your data as `envelope-budget.json`, and **Import** loads it back in. A wrong file changes nothing, and the app asks before replacing.
-- **Design so far:** steps 1–2 done (Dec 29). The CSS is in `styles.css`; all the colors are at the top of that file.
-- **Next:** Design, step 3: **style each part of an envelope** (details at the bottom).
+- **Design done** (Dec 29). Claude did the last 2 parts: the spans in `renderTransactions`, and highlighting the open tab. The CSS is in `styles.css`; all the colors are at the top of that file.
+- **Next:** Chapter 8, step 1: **put the app online** (details at the bottom).
 - **Test data only:** you wipe the app with `localStorage.removeItem("envelope-budget")` before each test. No backup needed.
 - **roadmap.sh:** all 15 JavaScript Foundations lessons done, including Just Enough Browser JavaScript (the DOM, events).
 
@@ -185,95 +185,101 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 | 135–143 | `loadData()` | function | Reads `"envelope-budget"`; if nothing is saved, stops; otherwise `JSON.parse`s it and replaces `envelopes` and `transactions` |
 | 136 | `savedText` | variable (inside `loadData`) | The saved text, or `null` if nothing is saved |
 | 140 | `saved` | variable (inside `loadData`) | The parsed object: `{ envelopes: […], transactions: […] }` |
-| 145–228 | `renderEnvelopes()` | function | Builds the page: shows Available (line 146) and the Credit card line (line 147), empties the list, adds one `<li>` (with Rename, Target and Delete buttons) per envelope, then rebuilds the To dropdown |
+| 145–238 | `renderEnvelopes()` | function | Builds the page: shows Available (line 146) and the Credit card line (line 147), empties the list, adds one `<li>` (with Rename, Target and Delete buttons) per envelope, then rebuilds the To dropdown |
 | 148 | `list` | variable (inside `renderEnvelopes`) | The Envelope list, `<ul id="envelope-list">` |
 | 150 | `envelope` | loop variable (inside `renderEnvelopes`) | The current envelope object on each pass of the loop |
 | 151 | `item` | variable (inside the loop) | The new `<li>` for the current envelope |
 | 152 | `balanceCents` | variable (inside the loop) | The current envelope's balance in cents, e.g. `-500` |
 | 153 | `balanceText` | variable (inside the loop) | `formatCents(balanceCents)`, e.g. `"-$5.00"` |
-| 155–157 | the red `if` | inside the loop | `balanceCents < 0` → `item.classList.add("negative")` |
-| 158–164 | the target `if` | inside the loop | Only when the envelope has a target: adds ` of $…` (159) and the progress bar (160–163) |
-| 160 | `progressBar` | variable (inside the target `if`) | The `<progress>` element. `.max` is the target, `.value` is the balance |
-| 165 | `renameButton` | variable (inside the loop) | The current envelope's Rename button |
-| 169–181 | the Rename click listener | arrow function | Asks for a name, stops on Cancel or blank, otherwise changes `envelope.name` (line 178), saves (179), redraws (180) |
-| 170 | `typedName` | variable (inside the Rename listener) | What `prompt` returned, or `null` on Cancel |
-| 174 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
-| 182 | `targetButton` | variable (inside the loop) | The current envelope's Target button |
-| 186–208 | the Target click listener | arrow function | Asks for a monthly target. Cancel stops (188–190); empty removes the target (192–198); a bad amount shows a message (200–203); otherwise sets `envelope.targetCents` (204), saves (205), redraws (206), shows `Target for <name>: $…` |
-| 187 | `typedTarget` | variable (inside the Target listener) | What `prompt` returned, or `null` on Cancel |
-| 191 | `targetText` | variable (inside the Target listener) | `typedTarget` without spaces at the start and end |
-| 199 | `targetError` | variable (inside the Target listener) | `getAmountError(targetText)`: a message, or `""` |
-| 209 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button |
-| 213–223 | the Delete click listener | arrow function | Blocked with `Can't delete <name>: it has transactions.` (lines 214–217); otherwise removes it (line 219), shows `Deleted: <name>`, saves (221), redraws (222) |
-| 218 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes` |
-| 226 | `renderEnvelopeOptions();` | call (inside `renderEnvelopes`, after the loop) | Rebuilds the To dropdown on every draw |
-| 227 | `renderTransactions();` | call (inside `renderEnvelopes`, after the loop) | Redraws the Transactions list on every draw |
-| 230–255 | `renderEnvelopeOptions()` | function | Rebuilds all 3 envelope dropdowns: From (`Available` + envelopes), To and purchase Envelope (envelopes). value = `envelope.id`, text = `envelope.name` |
-| 231 | `moveTo` | variable (inside `renderEnvelopeOptions`) | The To dropdown, `<select id="move-to">` |
-| 233 | `moveFrom` | variable (inside `renderEnvelopeOptions`) | The From dropdown, `<select id="move-from">` |
-| 235 | `purchaseEnvelope` | variable (inside `renderEnvelopeOptions`) | The purchase Envelope dropdown, `<select id="purchase-envelope">` |
-| 237 | `availableOption` | variable (inside `renderEnvelopeOptions`) | The `Available` option, made before the loop |
-| 242 | `option` | variable (inside the loop) | The current envelope's option for **To** |
-| 246 | `fromOption` | variable (inside the loop) | The current envelope's option for **From** (an element can only be in one place) |
-| 250 | `purchaseOption` | variable (inside the loop) | The current envelope's option for the **purchase** dropdown |
-| 257–275 | `renderTransactions()` | function | Empties the Transactions list, then adds one line per transaction, newest at the top |
-| 258 | `transactionList` | variable (inside `renderTransactions`) | The Transactions list, `<ul id="transaction-list">` |
-| 260 | `transaction` | loop variable (inside `renderTransactions`) | The current transaction on each pass of the loop |
-| 261 | `item` | variable (inside the loop) | The new `<li>` for the current transaction |
-| 263 | `deleteButton` | variable (inside the loop) | The current transaction's Delete button |
-| 267–272 | the transaction Delete click listener | arrow function | Finds the transaction's position (268), removes it (269), saves (270), redraws (271) |
-| 268 | `index` | variable (inside the transaction Delete listener) | This transaction's position in `transactions` |
-| 277 | `envForm` | variable | The add-envelope form |
-| 278–290 | the add-envelope submit listener | function | Empty-name check, then adds the envelope (line 285), saves (286), redraws (287), empties the box, shows `Added: <name>` |
-| 280 | `inputValue` | variable (inside the add-envelope listener) | The typed name, spaces removed |
-| 292 | `moneyInForm` | variable | The Money in form |
-| 293–309 | the Money in submit listener | function | Stops the reload, reads both boxes, checks the amount with `getAmountError`, then adds the money-in transaction (303), saves (304), redraws (305), empties both boxes, shows `Added: $…` |
-| 295 | `amountText` | variable (inside the Money in listener) | The text in the Amount box, spaces removed |
-| 296 | `descriptionText` | variable (inside the Money in listener) | The text in the Description box, spaces removed |
-| 297 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`, for the transaction and the message |
-| 298 | `amountError` | variable (inside the Money in listener) | `getAmountError(amountText)`: a message, or `""` |
-| 299–302 | the error `if` | inside the Money in listener | `amountError !== ""` → shows it in `money-in-message` and stops |
-| 311 | `moveForm` | variable | The Move money form, `<form id="move-form">` |
-| 312–348 | the Move submit listener | function connected to `moveForm` | Reads From / To / Amount; guards: no envelopes, bad amount, more than Available; turns `"available"` into `null`; then adds the move (343), saves (344), redraws (345), empties the Amount box, shows `Moved $…` |
-| 314 | `fromValue` | variable (inside the Move listener) | From's `.value`: `"available"` (or an envelope id, step 7) |
-| 315 | `toEnvelopeId` | variable (inside the Move listener) | To's `.value`: the chosen envelope's id, or `""` with no envelopes |
-| 316 | `amountText` | variable (inside the Move listener) | The move Amount text, spaces removed |
-| 317 | `amountCents` | variable (inside the Move listener) | `dollarsToCents(amountText)` |
-| 318–321 | no-envelope check | `if` (inside the Move listener) | `toEnvelopeId === ""` → `Add an envelope first.` |
-| 322–326 | amount check | inside the Move listener | `getAmountError(amountText)`, shown in `move-message` |
-| 327–330 | `fromEnvelopeId` | `let` (inside the Move listener) | Starts as `fromValue`; set to `null` when it's `"available"` |
-| 331–334 | not-enough-in-Available guard | `if` (inside the Move listener) | `fromEnvelopeId === null && amountCents > getAvailable(transactions)` → `Not enough in Available ($…).` |
-| 335–338 | same-envelope guard | `if` (inside the Move listener) | `fromEnvelopeId === toEnvelopeId` → `Choose two different envelopes.` |
-| 339–342 | not-enough-in-envelope guard | `if` (inside the Move listener) | `fromEnvelopeId !== null && amountCents > getEnvelopeBalance(fromEnvelopeId, transactions)` → `Not enough in that envelope ($…).` |
-| 350 | `purchaseForm` | variable | The purchase form, `<form id="purchase-form">` |
-| 351–378 | the purchase submit listener | function connected to `purchaseForm` | Reads the 4 boxes; guards: no envelope, bad amount; adds the purchase (367), saves (368), redraws (369), empties both boxes; message `Spent $…`, plus a warning if the envelope went below $0 (372–377) |
-| 353–356 | `envelopeId`, `paidWith`, `amountText`, `descriptionText` | variables (inside the purchase listener) | The 4 boxes (the last 2 trimmed) |
-| 372 | `balanceAfter` | variable (inside the purchase listener) | The envelope's balance after the purchase, for the warning |
-| 380 | `payCardForm` | variable | The Pay card form, `<form id="pay-card-form">` |
-| 381–399 | the Pay card submit listener | function connected to `payCardForm` | Reads the Amount box; guards: bad amount (386–389), more than you owe (390–393); adds the card payment (394), saves (395), redraws (396), empties the box, shows `Paid $….` |
-| 383–385 | `amountText`, `amountCents`, `amountError` | variables (inside the Pay card listener) | The typed text (trimmed), the same amount in cents, and the error message or `""` |
-| 401 | `envelopesTab` | variable | The Envelopes tab button |
-| 402–405 | the Envelopes tab click listener | arrow function | Shows `envelopes-screen`, hides `activity-screen` |
-| 407 | `activityTab` | variable | The Activity tab button |
-| 408–411 | the Activity tab click listener | arrow function | Hides `envelopes-screen`, shows `activity-screen` |
-| 413 | `exportButton` | variable | The Export button |
-| 414–422 | the Export click listener | arrow function | Downloads all the data as `envelope-budget.json`: collects it (415), makes the file (416), makes a link to it (417–419), clicks the link (420), shows the message (421) |
-| 415 | `data` | variable (inside the Export listener) | The object being exported: `{ envelopes, transactions }` |
-| 416 | `file` | variable (inside the Export listener) | The file in memory, a `Blob` |
-| 417 | `link` | variable (inside the Export listener) | The download link, never shown on the page |
-| 423 | `importFile` | variable | The file input, `<input type="file" id="import-file">` |
-| 424–448 | the Import change listener | `async` arrow function | Reads the picked file (425–426), empties the file input (427), stops for a file that isn't JSON (429–434) or isn't a backup (435–438), asks before replacing (439–442), then replaces the data (443–444), saves (445), redraws (446), shows the message (447) |
-| 425 | `file` | variable (inside the Import listener) | The picked file |
-| 426 | `text` | variable (inside the Import listener) | The file's text |
-| 428 | `saved` | `let` (inside the Import listener) | The object made from the text: `{ envelopes, transactions }` |
-| 450 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
-| 451 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
-| 455–457 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
-| 459–464 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
-| 460 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
-| 466–471 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
-| 473–478 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
-| 480–485 | `createCardPayment(amountCents)` | function | Returns a new card payment: `{ id: "t-…", type: "card payment", amountCents, description: "card payment", date: today }`. No envelope and no `paidWith` |
+| 162–164 | the red `if` | inside the loop | `balanceCents < 0` → `item.classList.add("negative")` |
+| 154 | `nameSpan` | variable (inside the loop) | The `<span>` with the envelope's name |
+| 158 | `balanceSpan` | variable (inside the loop) | The `<span>` with the balance |
+| 165–174 | the target `if` | inside the loop | Only when the envelope has a target: adds `of $…` (166–169) and the progress bar (170–173) |
+| 166 | `targetSpan` | variable (inside the target `if`) | The `<span>` with `of $…` |
+| 170 | `progressBar` | variable (inside the target `if`) | The `<progress>` element. `.max` is the target, `.value` is the balance |
+| 175 | `renameButton` | variable (inside the loop) | The current envelope's Rename button |
+| 179–191 | the Rename click listener | arrow function | Asks for a name, stops on Cancel or blank, otherwise changes `envelope.name` (line 188), saves (189), redraws (190) |
+| 180 | `typedName` | variable (inside the Rename listener) | What `prompt` returned, or `null` on Cancel |
+| 184 | `cleanName` | variable (inside the Rename listener) | `typedName` without spaces at the start and end |
+| 192 | `targetButton` | variable (inside the loop) | The current envelope's Target button |
+| 196–218 | the Target click listener | arrow function | Asks for a monthly target. Cancel stops (198–200); empty removes the target (202–208); a bad amount shows a message (210–213); otherwise sets `envelope.targetCents` (214), saves (215), redraws (216), shows `Target for <name>: $…` |
+| 197 | `typedTarget` | variable (inside the Target listener) | What `prompt` returned, or `null` on Cancel |
+| 201 | `targetText` | variable (inside the Target listener) | `typedTarget` without spaces at the start and end |
+| 209 | `targetError` | variable (inside the Target listener) | `getAmountError(targetText)`: a message, or `""` |
+| 219 | `deleteButton` | variable (inside the loop) | The current envelope's Delete button |
+| 223–233 | the Delete click listener | arrow function | Blocked with `Can't delete <name>: it has transactions.` (lines 224–227); otherwise removes it (line 229), shows `Deleted: <name>`, saves (231), redraws (232) |
+| 228 | `index` | variable (inside the Delete listener) | This envelope's position in `envelopes` |
+| 236 | `renderEnvelopeOptions();` | call (inside `renderEnvelopes`, after the loop) | Rebuilds the To dropdown on every draw |
+| 237 | `renderTransactions();` | call (inside `renderEnvelopes`, after the loop) | Redraws the Transactions list on every draw |
+| 240–265 | `renderEnvelopeOptions()` | function | Rebuilds all 3 envelope dropdowns: From (`Available` + envelopes), To and purchase Envelope (envelopes). value = `envelope.id`, text = `envelope.name` |
+| 241 | `moveTo` | variable (inside `renderEnvelopeOptions`) | The To dropdown, `<select id="move-to">` |
+| 243 | `moveFrom` | variable (inside `renderEnvelopeOptions`) | The From dropdown, `<select id="move-from">` |
+| 245 | `purchaseEnvelope` | variable (inside `renderEnvelopeOptions`) | The purchase Envelope dropdown, `<select id="purchase-envelope">` |
+| 247 | `availableOption` | variable (inside `renderEnvelopeOptions`) | The `Available` option, made before the loop |
+| 252 | `option` | variable (inside the loop) | The current envelope's option for **To** |
+| 256 | `fromOption` | variable (inside the loop) | The current envelope's option for **From** (an element can only be in one place) |
+| 260 | `purchaseOption` | variable (inside the loop) | The current envelope's option for the **purchase** dropdown |
+| 267–296 | `renderTransactions()` | function | Empties the Transactions list, then adds one line per transaction, newest at the top |
+| 268 | `transactionList` | variable (inside `renderTransactions`) | The Transactions list, `<ul id="transaction-list">` |
+| 270 | `transaction` | loop variable (inside `renderTransactions`) | The current transaction on each pass of the loop |
+| 271 | `item` | variable (inside the loop) | The new `<li>` for the current transaction |
+| 272 | `textSpan` | variable (inside the loop) | The `<span>` with what happened |
+| 276 | `amountSpan` | variable (inside the loop) | The `<span>` with the amount |
+| 280 | `dateSpan` | variable (inside the loop) | The `<span>` with the date |
+| 284 | `deleteButton` | variable (inside the loop) | The current transaction's Delete button |
+| 288–293 | the transaction Delete click listener | arrow function | Finds the transaction's position (289), removes it (290), saves (291), redraws (292) |
+| 289 | `index` | variable (inside the transaction Delete listener) | This transaction's position in `transactions` |
+| 298 | `envForm` | variable | The add-envelope form |
+| 299–311 | the add-envelope submit listener | function | Empty-name check, then adds the envelope (line 306), saves (307), redraws (308), empties the box, shows `Added: <name>` |
+| 301 | `inputValue` | variable (inside the add-envelope listener) | The typed name, spaces removed |
+| 313 | `moneyInForm` | variable | The Money in form |
+| 314–330 | the Money in submit listener | function | Stops the reload, reads both boxes, checks the amount with `getAmountError`, then adds the money-in transaction (324), saves (325), redraws (326), empties both boxes, shows `Added: $…` |
+| 316 | `amountText` | variable (inside the Money in listener) | The text in the Amount box, spaces removed |
+| 317 | `descriptionText` | variable (inside the Money in listener) | The text in the Description box, spaces removed |
+| 318 | `amountCents` | variable (inside the Money in listener) | `dollarsToCents(amountText)`, for the transaction and the message |
+| 319 | `amountError` | variable (inside the Money in listener) | `getAmountError(amountText)`: a message, or `""` |
+| 320–323 | the error `if` | inside the Money in listener | `amountError !== ""` → shows it in `money-in-message` and stops |
+| 332 | `moveForm` | variable | The Move money form, `<form id="move-form">` |
+| 333–369 | the Move submit listener | function connected to `moveForm` | Reads From / To / Amount; guards: no envelopes, bad amount, more than Available; turns `"available"` into `null`; then adds the move (364), saves (365), redraws (366), empties the Amount box, shows `Moved $…` |
+| 335 | `fromValue` | variable (inside the Move listener) | From's `.value`: `"available"` (or an envelope id, step 7) |
+| 336 | `toEnvelopeId` | variable (inside the Move listener) | To's `.value`: the chosen envelope's id, or `""` with no envelopes |
+| 337 | `amountText` | variable (inside the Move listener) | The move Amount text, spaces removed |
+| 338 | `amountCents` | variable (inside the Move listener) | `dollarsToCents(amountText)` |
+| 339–342 | no-envelope check | `if` (inside the Move listener) | `toEnvelopeId === ""` → `Add an envelope first.` |
+| 343–347 | amount check | inside the Move listener | `getAmountError(amountText)`, shown in `move-message` |
+| 348–351 | `fromEnvelopeId` | `let` (inside the Move listener) | Starts as `fromValue`; set to `null` when it's `"available"` |
+| 352–355 | not-enough-in-Available guard | `if` (inside the Move listener) | `fromEnvelopeId === null && amountCents > getAvailable(transactions)` → `Not enough in Available ($…).` |
+| 356–359 | same-envelope guard | `if` (inside the Move listener) | `fromEnvelopeId === toEnvelopeId` → `Choose two different envelopes.` |
+| 360–363 | not-enough-in-envelope guard | `if` (inside the Move listener) | `fromEnvelopeId !== null && amountCents > getEnvelopeBalance(fromEnvelopeId, transactions)` → `Not enough in that envelope ($…).` |
+| 371 | `purchaseForm` | variable | The purchase form, `<form id="purchase-form">` |
+| 372–399 | the purchase submit listener | function connected to `purchaseForm` | Reads the 4 boxes; guards: no envelope, bad amount; adds the purchase (388), saves (389), redraws (390), empties both boxes; message `Spent $…`, plus a warning if the envelope went below $0 (393–398) |
+| 374–377 | `envelopeId`, `paidWith`, `amountText`, `descriptionText` | variables (inside the purchase listener) | The 4 boxes (the last 2 trimmed) |
+| 393 | `balanceAfter` | variable (inside the purchase listener) | The envelope's balance after the purchase, for the warning |
+| 401 | `payCardForm` | variable | The Pay card form, `<form id="pay-card-form">` |
+| 402–420 | the Pay card submit listener | function connected to `payCardForm` | Reads the Amount box; guards: bad amount (407–410), more than you owe (411–414); adds the card payment (415), saves (416), redraws (417), empties the box, shows `Paid $….` |
+| 404–406 | `amountText`, `amountCents`, `amountError` | variables (inside the Pay card listener) | The typed text (trimmed), the same amount in cents, and the error message or `""` |
+| 422 | `envelopesTab` | variable | The Envelopes tab button |
+| 423–428 | the Envelopes tab click listener | arrow function | Shows `envelopes-screen`, hides `activity-screen`, highlights this tab with the class `active` |
+| 430 | `activityTab` | variable | The Activity tab button |
+| 431–436 | the Activity tab click listener | arrow function | Hides `envelopes-screen`, shows `activity-screen`, highlights this tab with the class `active` |
+| 438 | `exportButton` | variable | The Export button |
+| 439–447 | the Export click listener | arrow function | Downloads all the data as `envelope-budget.json`: collects it (440), makes the file (441), makes a link to it (442–444), clicks the link (445), shows the message (446) |
+| 440 | `data` | variable (inside the Export listener) | The object being exported: `{ envelopes, transactions }` |
+| 441 | `file` | variable (inside the Export listener) | The file in memory, a `Blob` |
+| 442 | `link` | variable (inside the Export listener) | The download link, never shown on the page |
+| 448 | `importFile` | variable | The file input, `<input type="file" id="import-file">` |
+| 449–473 | the Import change listener | `async` arrow function | Reads the picked file (450–451), empties the file input (452), stops for a file that isn't JSON (454–459) or isn't a backup (460–463), asks before replacing (464–467), then replaces the data (468–469), saves (470), redraws (471), shows the message (472) |
+| 450 | `file` | variable (inside the Import listener) | The picked file |
+| 451 | `text` | variable (inside the Import listener) | The file's text |
+| 453 | `saved` | `let` (inside the Import listener) | The object made from the text: `{ envelopes, transactions }` |
+| 475 | `loadData();` | function call | Loads the save once when the page opens, before the first draw |
+| 476 | `renderEnvelopes();` | function call | Builds the page once when it first loads |
+| 480–482 | `createEnvelope(name)` | function | Returns a new envelope object: `{ id: "env-…", name: name, targetCents: null }` |
+| 484–489 | `createMoneyIn(amountCents, description)` | function | Returns a new transaction: `{ id: "t-…", type: "money in", amountCents, description, date: today }` |
+| 485 | `today` | variable (inside `createMoneyIn`) | Today's date as `"2026-12-20"`, from `new Date().toLocaleDateString("en-CA")` (local time, not UTC) |
+| 491–496 | `createMove(amountCents, fromEnvelopeId, toEnvelopeId)` | function | Returns a new transaction: `{ id: "t-…", type: "move", amountCents, description: "move", date: today, fromEnvelopeId, toEnvelopeId }`. `fromEnvelopeId` is `null` for "from Available" |
+| 498–503 | `createPurchase(amountCents, description, envelopeId, paidWith)` | function | Returns a new purchase: `{ id: "t-…", type: "purchase", amountCents, description, date: today, envelopeId, paidWith }`. `paidWith` is `"cash"` or `"card"` |
+| 505–510 | `createCardPayment(amountCents)` | function | Returns a new card payment: `{ id: "t-…", type: "card payment", amountCents, description: "card payment", date: today }`. No envelope and no `paidWith` |
 
 ### Page elements (`index.html`)
 
@@ -326,10 +332,9 @@ The rows above that mention Rent, Food or Travel were checked with the old sampl
 
 ## Small fixes
 
-- **Icon path, matters for Chapter 8:** `index.html` line 9 has `href="/lildude.png"`. On GitHub Pages the `/` looks outside your project folder, so the icon won't show. Use `href="lildude.png"`, and `type="image/png"` because the file is a PNG.
-- **Optional, looks only:** lines 264 and 265 have no `;` at the end. They work, but your other lines have one.
-- **Optional:** line 256 is a leftover `// new function here` comment. You can delete it, or change it to say what the function does.
-- **Optional, comment typo:** line 454 says `Funcitions` → `Functions`.
+- **Optional, looks only:** lines 285 and 286 have no `;` at the end. They work, but your other lines have one.
+- **Optional:** line 266 is a leftover `// new function here` comment. You can delete it, or change it to say what the function does.
+- **Optional, comment typo:** line 479 says `Funcitions` → `Functions`.
 
 ### Worth knowing: `=` sets, `===` checks
 
@@ -365,132 +370,70 @@ You added `placeholder` to all 3 boxes (Dec 16). A placeholder is gray **hint** 
 
 ### Worth knowing: code inside a listener vs. outside it
 
-Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 297) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
+Code **outside** any function runs once, top to bottom, when the page loads. Code **inside** a listener's `{ }` runs later, each time the event happens. `amountCents` (line 318) must be inside the Money in listener, because it needs what was just typed, and `amountText` only exists in there.
 
 ### Worth knowing: why `createEnvelope` works even though it's at the bottom
 
-Your add-envelope listener (line 285) uses `createEnvelope`, which is written below it (line 456). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
+Your add-envelope listener (line 306) uses `createEnvelope`, which is written below it (line 481). It still works because JavaScript reads every `function name() { }` declaration before it runs any code. That's called hoisting. It only applies to functions written with the `function` keyword, not to `const` variables.
 
 ### Worth knowing: `() => { }` vs `function () { }`
 
-Your click listeners (lines 169 and 213) are arrow functions, `() => { }`. Your submit listeners (lines 278, 293, 312 and 351) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
+Your click listeners (lines 179 and 223) are arrow functions, `() => { }`. Your submit listeners (lines 299, 314, 333 and 372) use `function (event) { }`. For these listeners they work the same way; arrow functions are just a shorter way to write a function.
 
-### Worth knowing: why `envelope.name` still works after `splice` (line 220)
+### Worth knowing: why `envelope.name` still works after `splice` (line 230)
 
-`splice` on line 219 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 220 can still read its name.
+`splice` on line 229 takes the envelope object out of the array, but the `envelope` variable still holds that object. So line 230 can still read its name.
 
 ---
 
-## Next step (Design, step 3): style each part of an envelope
+## Next step (Chapter 8, step 1): put the app online
 
-**Goal:** the name sits on the left, the balance is big on the right, and `of $400.00` is small next to it. To style them separately, each one needs its own element.
+**Goal:** your app opens at `https://delgadowrites.github.io/envelope-budget/`, on any phone or computer. No code to write.
 
-### New concept: `<span>`
+GitHub Pages is GitHub's free hosting: it takes the files in your repo and serves them as a website. Every time you push, the site updates.
 
-`<span>` is an element for a piece of text inside a line. It looks like nothing by itself. Its class tells `styles.css` how to style it.
+### What to do
 
-| Class | What `styles.css` does with it |
-|---|---|
-| `envelope-name` | Pushes everything after it to the right |
-| `envelope-balance` | Big and bold. Dark red below $0 |
-| `envelope-target` | Small |
+**Part 1: in the Terminal, inside `envelope-budget`**
 
-### What to write
+1. Commit and push:
 
-All in `script.js`, inside the `for` loop of `renderEnvelopes`. You **delete 2 old lines** and write new lines in their place. Do Part 1 first, so the line numbers stay right.
-
-Every span uses the same 4 lines:
-
-```js
-const NAME = document.createElement("span");
-NAME.textContent = TEXT;
-NAME.className = "CLASS";
-item.append(NAME);
+```bash
+git add .
+git commit -m "Finish design"
+git push
 ```
 
-**Part 1: the target (line 159)**
+**Part 2: on GitHub**
 
-Delete this whole line:
-
-```js
-159        item.append(" of " + formatCents(envelope.targetCents));
-```
-
-In the empty space it leaves, write these 4 lines:
-
-1. Create a constant called `targetSpan`. Set it to a new `"span"` element.
-2. Set `targetSpan`'s `.textContent` to `"of "` joined with `formatCents(envelope.targetCents)`.
-3. Set `targetSpan`'s `.className` to `"envelope-target"`.
-4. Append `targetSpan` to `item`.
-
-When you're done, the lines around it look like this:
-
-```js
-    if (envelope.targetCents !== null) {
-      // your 4 new lines
-      const progressBar = document.createElement("progress");
-```
-
-**Part 2: the name and the balance (line 154)**
-
-Delete this whole line:
-
-```js
-154      item.textContent = envelope.name + " " + balanceText;
-```
-
-In the empty space it leaves, write these 8 lines:
-
-1. Create a constant called `nameSpan`. Set it to a new `"span"` element.
-2. Set `nameSpan`'s `.textContent` to `envelope.name`.
-3. Set `nameSpan`'s `.className` to `"envelope-name"`.
-4. Append `nameSpan` to `item`.
-5. Create a constant called `balanceSpan`. Set it to a new `"span"` element.
-6. Set `balanceSpan`'s `.textContent` to `balanceText`.
-7. Set `balanceSpan`'s `.className` to `"envelope-balance"`.
-8. Append `balanceSpan` to `item`.
-
-When you're done, the lines around it look like this:
-
-```js
-    const balanceText = formatCents(balanceCents);
-    // your 8 new lines
-    if (balanceCents < 0) {
-```
+2. Open `https://github.com/delgadowrites/envelope-budget`.
+3. Click **Settings** (in the row of tabs under the repo's name).
+4. In the left sidebar, click **Pages**.
+5. Under **Build and deployment**, find **Source**. Choose **Deploy from a branch**.
+6. Under **Branch**, choose `main` in the first dropdown. Leave the second one on `/ (root)`.
+7. Click **Save**.
+8. Wait a few minutes, then reload that page. The site's address shows at the top.
 
 ### Checks
 
-**Start blank.** Run this in the Console, then reload the page:
-
-```js
-localStorage.removeItem("envelope-budget");
-```
-
-Each row builds on the one before.
-
-| # | Do this | Expected on the envelope |
+| # | Do this | Expected |
 |---|---|---|
-| 1 | Add an envelope called `Groceries` | `Groceries` on the left, a big `$0.00` on the right |
-| 2 | Click `Target`, type `200`, OK | A small `of $200.00` to the right of the balance, and an empty bar below |
-| 3 | On `Activity`, Money in: Amount `500`. On `Envelopes`, move `50` from `Available` to `Groceries` | `$50.00` `of $200.00`, bar a quarter full |
-| 4 | On `Activity`, Purchase: `Groceries`, Amount `60` | On `Envelopes`: `-$10.00` in dark red. `Groceries` and `of $200.00` stay dark blue |
-| 5 | Click `Rename`, type `Food`, OK | `Food` on the left |
+| 1 | Open `https://delgadowrites.github.io/envelope-budget/` on your computer | The Envelopes screen with the full design. It starts blank, because each web address has its own saved data |
+| 2 | Look at the browser tab | `Envelope Budget` with your icon |
+| 3 | Add an envelope, then reload | The envelope is still there |
+| 4 | Open the same address on your phone | The app, blank again. Your phone has its own data |
 
 ### Gotchas
 
 | Symptom | Fix |
 |---|---|
-| The name and balance are stuck together on the left | `nameSpan`'s class isn't exactly `envelope-name` |
-| The whole line is red in row 4 | `balanceSpan`'s class isn't exactly `envelope-balance` |
-| The balance shows twice | The old line 154 is still there. Delete it |
-| `SyntaxError` that mentions `redeclaration of const` | Two constants have the same name. The new ones are `targetSpan`, `nameSpan` and `balanceSpan` |
-
-**Commit:** `Style envelope name, balance and target`
+| The Pages screen says to upgrade or make the repo public | The repo is private. On GitHub's free plan, Pages needs a public repo. Everything in the folder becomes visible, including `PROGRESS.md`. The money you type into the app is never in the repo |
+| 404 page | Wait a few more minutes. Then check that Branch is `main` and `/ (root)` |
+| An old version shows | Reload with `Cmd` + `Shift` + `R` |
 
 ---
 
-## Coming up (Design)
+## Coming up (Chapter 8)
 
-- **Step 4:** JavaScript: the same for a transaction's text, amount and date
-- **Step 5:** JavaScript: highlight the open tab
-- Then **Chapter 8, Ship:** GitHub Pages, Home Screen setup, README
+- **Step 2:** add it to your phone's Home Screen and test everything there, including Export and Import
+- **Step 3 (the last one):** the README

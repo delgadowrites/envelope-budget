@@ -269,7 +269,18 @@ function renderTransactions() {
   transactionList.replaceChildren();
   for (let transaction of transactions) {
     const item = document.createElement("li");
-    item.textContent = transaction.date + " " + getTransactionText(transaction, envelopes) + " " + formatCents(transaction.amountCents);
+    const textSpan = document.createElement("span");
+    textSpan.textContent = getTransactionText(transaction, envelopes);
+    textSpan.className = "transaction-text";
+    item.append(textSpan);
+    const amountSpan = document.createElement("span");
+    amountSpan.textContent = formatCents(transaction.amountCents);
+    amountSpan.className = "transaction-amount";
+    item.append(amountSpan);
+    const dateSpan = document.createElement("span");
+    dateSpan.textContent = transaction.date;
+    dateSpan.className = "transaction-date";
+    item.append(dateSpan);
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "Delete"
     deleteButton.className = "delete-button"
@@ -412,12 +423,16 @@ const envelopesTab = document.getElementById("envelopes-tab");
 envelopesTab.addEventListener("click", () => {
   document.getElementById("envelopes-screen").hidden = false;
   document.getElementById("activity-screen").hidden = true;
+  envelopesTab.classList.add("active"); //highlight this tab
+  activityTab.classList.remove("active");
 });
 
 const activityTab = document.getElementById("activity-tab");
 activityTab.addEventListener("click", () => {
   document.getElementById("envelopes-screen").hidden = true;
   document.getElementById("activity-screen").hidden = false;
+  activityTab.classList.add("active"); //highlight this tab
+  envelopesTab.classList.remove("active");
 });
 
 const exportButton = document.getElementById("export-button");
